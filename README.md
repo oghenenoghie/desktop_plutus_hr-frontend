@@ -149,4 +149,4 @@ Any accounting UI change planned there applies to this app and to `plutus-hr-sys
 
 ## What's scaffolded vs. stubbed
 
-Every backend list/read endpoint is wired up and rendering real data. Write actions are wired where they're a single click (leave/expense approvals, statutory filing/remittance, benefit lookups). Multi-field create forms are done for the two that unblock everything else — **New Employee** (`/employees/new`) and **New Pay Run** (`/payroll/new`). Still not built: new loan/expense/benefit application forms — that's the natural next slice of work on top of this scaffold.
+Every backend list/read endpoint is wired up and rendering real data. Write actions are wired where they're a single click (leave/expense approvals, statutory filing/remittance, benefit lookups). Multi-field create forms are available for **New Employee** (`/employees/new`), **New Pay Run** (`/payroll/new`), employee loan requests, employee benefit applications and employee expense claims. Expense claim submission includes receipt URL and payment-method options.

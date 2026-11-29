@@ -36,7 +36,7 @@ import { useAuth } from "@/lib/auth/auth-context";
 import { currencyLabel, formatDate, formatMoney, fromMinorUnits, toMinorUnits } from "@/lib/format";
 import { useApiResource } from "@/lib/hooks";
 import { withCreated } from "@/lib/records";
-import type { ApprovalInstance, Bill, ChartAccount, GoodsReceipt, Vendor } from "@/lib/types";
+import type { ApprovalInstance, Bill, BillPayment, ChartAccount, GoodsReceipt, Vendor } from "@/lib/types";
 
 export default function BillsPage() {
   const bills = useApiResource(() => billsApi.list());
@@ -722,7 +722,7 @@ function BillPaymentModal({
                   </div>
                 </div>
                 {!payment.reversal_of_id && !reversed ? (
-                  <Button size="sm" variant="danger" disabled={submitting || bill.status === "void"} onClick={() => reversePayment(payment)}>
+                  <Button size="sm" variant="secondary" className="border-bad text-bad" disabled={submitting || bill.status === "void"} onClick={() => reversePayment(payment)}>
                     Reverse payment
                   </Button>
                 ) : null}

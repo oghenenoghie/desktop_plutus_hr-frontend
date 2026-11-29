@@ -1334,6 +1334,21 @@ export interface AccountingSettingsUpdateBody {
   lock_date?: string | null;
 }
 
+
+export interface PostingAccountMapping {
+  role: string;
+  chart_account_id: string;
+  account_code: string;
+  account_number: string;
+  account_name: string;
+  account_type: AccountType;
+  updated_at: string;
+}
+
+export interface PostingAccountMappingUpdateBody {
+  chart_account_id: string;
+}
+
 // --- vendors / bills ---
 
 export interface Vendor {

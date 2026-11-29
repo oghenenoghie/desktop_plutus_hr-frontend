@@ -2,6 +2,8 @@ import { apiFetch, downloadAuthenticatedFile, uploadFile } from "@/lib/api/clien
 import type {
   AccountingSettings,
   AccountingSettingsUpdateBody,
+  PostingAccountMapping,
+  PostingAccountMappingUpdateBody,
   AgingLine,
   AnnualTaxReconciliationLine,
   ApiKey,
@@ -648,6 +650,12 @@ export const accountingSettingsApi = {
   get: () => apiFetch<AccountingSettings>("/accounting-settings"),
   update: (body: AccountingSettingsUpdateBody) =>
     apiFetch<AccountingSettings>("/accounting-settings", { method: "PATCH", body }),
+};
+
+export const postingAccountMappingsApi = {
+  list: () => apiFetch<PostingAccountMapping[]>("/posting-account-mappings"),
+  update: (role: string, body: PostingAccountMappingUpdateBody) =>
+    apiFetch<PostingAccountMapping>(`/posting-account-mappings/${role}`, { method: "PUT", body }),
 };
 
 // --- vendors ---

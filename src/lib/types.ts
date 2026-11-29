@@ -1365,7 +1365,7 @@ export interface VendorUpdateBody {
   address?: string | null;
 }
 
-export type BillStatus = "draft" | "approved" | "paid" | "void";
+export type BillStatus = "draft" | "approved" | "partially_paid" | "paid" | "void";
 
 export type WhtCategoryCode = "goods" | "services";
 
@@ -1392,7 +1392,21 @@ export interface Bill {
   // D2: the goods receipt this bill invoices, if any.
   goods_receipt_id: string | null;
   status: BillStatus;
+  paid_minor: number;
+  outstanding_minor: number;
   paid_at: string | null;
+  created_at: string;
+}
+
+export interface BillPayment {
+  id: string;
+  bill_id: string;
+  amount_minor: number;
+  payment_date: string;
+  cash_account_code: string;
+  journal_entry_id: string;
+  reversal_of_id: string | null;
+  reason: string | null;
   created_at: string;
 }
 

@@ -122,7 +122,10 @@ export default function ChartOfAccountsPage() {
                     <tr key={account.id}>
                       <Td className="font-mono text-[13px] font-bold">{account.account_number}</Td>
                       <Td>
-                        <span className="font-bold">{account.name}</span>
+                        <span style={{ paddingLeft: `${Math.max(0, account.level - 1) * 16}px` }}>
+                          <span className="font-bold">{account.name}</span>
+                          {!account.is_posting ? <Badge tone="neutral">Group</Badge> : null}
+                        </span>
                         <span className="ml-2 font-mono text-[11px] text-ink-soft">{account.code}</span>
                       </Td>
                       <Td>{TYPE_LABELS[account.type]}</Td>

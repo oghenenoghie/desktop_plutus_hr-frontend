@@ -45,7 +45,6 @@ export function AccountCreateModal({
   }, []);
 
   useEffect(() => {
-    setParentId("");
     let cancelled = false;
     chartAccountsApi
       .nextNumber(category)
@@ -89,7 +88,10 @@ export function AccountCreateModal({
           <Select
             id="new-account-category"
             value={category}
-            onChange={(event) => setCategory(event.target.value as AccountCategory)}
+            onChange={(event) => {
+              setCategory(event.target.value as AccountCategory);
+              setParentId("");
+            }}
           >
             {options.map((entry) => (
               <option key={entry.value} value={entry.value}>

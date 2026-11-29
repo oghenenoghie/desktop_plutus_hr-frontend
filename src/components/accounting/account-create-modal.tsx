@@ -30,8 +30,19 @@ export function AccountCreateModal({
   const [category, setCategory] = useState<AccountCategory>(options[0]!.value);
   const [number, setNumber] = useState("");
   const [name, setName] = useState("");
+  const [accounts, setAccounts] = useState<ChartAccount[]>([]);
+  const [parentId, setParentId] = useState("");
+  const [isPosting, setIsPosting] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const info = categoryInfo(category);
+
+  useEffect(() => {
+    let cancelled = false;
+    chartAccountsApi.list().then((rows) => {
+      if (!cancelled) setAccounts(rows);
+    }).catch(() => undefined);
+    return () => { cancelled = true; };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -58,6 +69,8 @@ export function AccountCreateModal({
         type: info.type,
         category,
         account_number: number.trim() || undefined,
+        parent_id: parentId || undefined,
+        is_posting: isPosting,
       });
       showToast(`Account ${account.account_number} created`, "good");
       onCreated(account);
@@ -75,7 +88,10 @@ export function AccountCreateModal({
           <Select
             id="new-account-category"
             value={category}
-            onChange={(event) => setCategory(event.target.value as AccountCategory)}
+            onChange={(event) => {
+              setCategory(event.target.value as AccountCategory);
+              setParentId("");
+            }}
           >
             {options.map((entry) => (
               <option key={entry.value} value={entry.value}>
@@ -84,6 +100,34 @@ export function AccountCreateModal({
             ))}
           </Select>
         </div>
+        <div>
+          <Label htmlFor="new-account-parent">Parent Account</Label>
+          <Select
+            id="new-account-parent"
+            value={parentId}
+            onChange={(event) => setParentId(event.target.value)}
+          >
+            <option value="">Top-level account</option>
+            {accounts
+              .filter((account) => !account.is_posting && account.is_active && account.type === info.type)
+              .map((account) => (
+                <option key={account.id} value={account.id}>
+                  {account.account_number} · {account.name}
+                </option>
+              ))}
+          </Select>
+          <p className="mt-1 text-[11px] text-ink-soft">
+            Optional. Only a header account of the same type can be a parent.
+          </p>
+        </div>
+        <label className="flex items-center gap-2 text-sm text-ink">
+          <input
+            type="checkbox"
+            checked={isPosting}
+            onChange={(event) => setIsPosting(event.target.checked)}
+          />
+          Posting account (can receive journal entries)
+        </label>
         <div>
           <Label htmlFor="new-account-number">Account Number</Label>
           <Input

@@ -1226,6 +1226,9 @@ export type AccountCategory =
 export interface ChartAccount {
   id: string;
   org_id: string;
+  parent_id: string | null;
+  level: number;
+  is_posting: boolean;
   // The key ledger lines post to; accountants see account_number instead.
   code: string;
   account_number: string;
@@ -1246,6 +1249,8 @@ export interface ChartAccountCreateBody {
   // The next free number in the category's range when left out.
   account_number?: string;
   code?: string;
+  parent_id?: string;
+  is_posting?: boolean;
 }
 
 export interface NextAccountNumber {

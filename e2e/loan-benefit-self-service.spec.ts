@@ -115,7 +115,7 @@ test("an employee can submit a loan request and a benefit application", async ({
   await page.goto("/me");
 
   await page.getByRole("button", { name: "New Request" }).click();
-  await page.getByLabel("Amount").fill("50000");
+  await page.locator("#loan-principal").fill("50000");
   await page.getByLabel("Number of installments").fill("5");
   await page.getByLabel("Requested start date").fill("2026-12-01");
   await page.getByRole("button", { name: "Submit Loan Request" }).click();

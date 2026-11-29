@@ -215,14 +215,24 @@ export default function BillsPage() {
                           </>
                         ) : null}
                         {bill.status === "approved" ? (
-                          <ConfirmActionButton
-                            action={() => act(billsApi.pay, bill)}
-                            label="Mark Paid"
-                            tone="primary"
-                            confirmTitle="Mark this vendor bill as paid?"
-                            confirmMessage={`This clears ${formatMoney(bill.amount_minor)} from accounts payable against Cash and Bank.`}
-                            confirmLabel="Mark Paid"
-                          />
+                          <>
+                            <ConfirmActionButton
+                              action={() => act(billsApi.pay, bill)}
+                              label="Mark Paid"
+                              tone="primary"
+                              confirmTitle="Mark this vendor bill as paid?"
+                              confirmMessage={`This clears ${formatMoney(bill.net_payable_minor)} from accounts payable against Cash and Bank.`}
+                              confirmLabel="Mark Paid"
+                            />
+                            <ConfirmActionButton
+                              action={() => act(billsApi.void, bill)}
+                              label="Cancel & Reverse"
+                              tone="danger"
+                              confirmTitle="Cancel this approved vendor bill?"
+                              confirmMessage="A reversing journal entry will be posted. The original accounting entries will remain in the audit trail. Bills already marked paid must be handled through a separate payment reversal."
+                              confirmLabel="Cancel & Reverse"
+                            />
+                          </>
                         ) : null}
                         <Button
                           size="md"

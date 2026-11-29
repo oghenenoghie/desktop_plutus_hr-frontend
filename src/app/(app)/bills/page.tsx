@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Fragment, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 
 import { ApprovalHistoryPanel } from "@/components/approval-history-panel";
 import { AccountCreateModal } from "@/components/accounting/account-create-modal";
@@ -50,6 +50,7 @@ export default function BillsPage() {
   const [loadingHistoryId, setLoadingHistoryId] = useState<string | null>(null);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const [emailingBill, setEmailingBill] = useState<Bill | null>(null);
+  const [payingBill, setPayingBill] = useState<Bill | null>(null);
 
   const vendorNameById = new Map(
     (vendors.data ?? []).map((vendor) => [vendor.id, vendor.name]),
@@ -171,6 +172,9 @@ export default function BillsPage() {
                       <div className="font-bold">
                         {formatMoney(bill.net_payable_minor)}
                       </div>
+                      <div className="text-[11px] text-ink-soft">
+                        Paid {formatMoney(bill.paid_minor)} · Due {formatMoney(bill.outstanding_minor)}
+                      </div>
                       {bill.vat_minor > 0 || bill.wht_amount_minor > 0 ? (
                         <div className="text-[11px] text-ink-soft">
                           {bill.vat_minor > 0
@@ -214,24 +218,24 @@ export default function BillsPage() {
                             />
                           </>
                         ) : null}
-                        {bill.status === "approved" ? (
+                        {bill.status === "approved" || bill.status === "partially_paid" ? (
                           <>
-                            <ConfirmActionButton
-                              action={() => act(billsApi.pay, bill)}
-                              label="Mark Paid"
-                              tone="primary"
-                              confirmTitle="Mark this vendor bill as paid?"
-                              confirmMessage={`This clears ${formatMoney(bill.net_payable_minor)} from accounts payable against Cash and Bank.`}
-                              confirmLabel="Mark Paid"
-                            />
-                            <ConfirmActionButton
-                              action={() => act(billsApi.void, bill)}
-                              label="Cancel & Reverse"
-                              tone="danger"
-                              confirmTitle="Cancel this approved vendor bill?"
-                              confirmMessage="A reversing journal entry will be posted. The original accounting entries will remain in the audit trail. Bills already marked paid must be handled through a separate payment reversal."
-                              confirmLabel="Cancel & Reverse"
-                            />
+                            <Button
+                              size="md"
+                              onClick={() => setPayingBill(bill)}
+                            >
+                              Record Payment
+                            </Button>
+                            {bill.status === "approved" ? (
+                              <ConfirmActionButton
+                                action={() => act(billsApi.void, bill)}
+                                label="Cancel & Reverse"
+                                tone="danger"
+                                confirmTitle="Cancel this approved vendor bill?"
+                                confirmMessage="A reversing journal entry will be posted. The original accounting entries will remain in the audit trail."
+                                confirmLabel="Cancel & Reverse"
+                              />
+                            ) : null}
                           </>
                         ) : null}
                         <Button
@@ -291,6 +295,17 @@ export default function BillsPage() {
           defaultTo={vendorById.get(emailingBill.vendor_id)?.contact_email}
           onClose={() => setEmailingBill(null)}
           onSend={(to) => billsApi.email(emailingBill.id, to)}
+        />
+      ) : null}
+
+      {payingBill ? (
+        <BillPaymentModal
+          bill={payingBill}
+          onClose={() => setPayingBill(null)}
+          onSaved={() => {
+            setPayingBill(null);
+            bills.reload();
+          }}
         />
       ) : null}
 
@@ -603,6 +618,126 @@ function NewBillModal({
           }}
         />
       ) : null}
+    </Modal>
+  );
+}
+
+
+
+function BillPaymentModal({
+  bill,
+  onClose,
+  onSaved,
+}: {
+  bill: Bill;
+  onClose: () => void;
+  onSaved: () => void;
+}) {
+  const [amount, setAmount] = useState(fromMinorUnits(bill.outstanding_minor).toFixed(2));
+  const [payments, setPayments] = useState<BillPayment[]>([]);
+  const [reason, setReason] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    billsApi.payments(bill.id)
+      .then((rows) => { if (active) setPayments(rows); })
+      .catch(() => { if (active) setError("Could not load payment history."); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [bill.id]);
+
+  async function recordPayment() {
+    const amountMinor = toMinorUnits(amount);
+    if (!Number.isSafeInteger(amountMinor) || amountMinor <= 0 || amountMinor > bill.outstanding_minor) {
+      setError("Enter a positive amount no greater than the outstanding balance.");
+      return;
+    }
+    setSubmitting(true);
+    setError("");
+    try {
+      await billsApi.pay(bill.id, amountMinor);
+      onSaved();
+    } catch (err) {
+      setError(err instanceof ApiError ? String(err.detail ?? err.message) : "Payment failed.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function reversePayment(payment: BillPayment) {
+    if (reason.trim().length < 3) {
+      setError("Enter a reason before reversing this payment.");
+      return;
+    }
+    setSubmitting(true);
+    setError("");
+    try {
+      await billsApi.reversePayment(bill.id, payment.id, reason.trim());
+      onSaved();
+    } catch (err) {
+      setError(err instanceof ApiError ? String(err.detail ?? err.message) : "Payment reversal failed.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <Modal title={`Payments · ${bill.bill_number}`} onClose={onClose} size="lg">
+      <div className="space-y-5">
+        <div className="grid grid-cols-2 gap-3 rounded-panel bg-bg p-4 text-sm">
+          <div><div className="text-ink-soft">Paid</div><strong>{formatMoney(bill.paid_minor)}</strong></div>
+          <div><div className="text-ink-soft">Outstanding</div><strong>{formatMoney(bill.outstanding_minor)}</strong></div>
+        </div>
+        {bill.outstanding_minor > 0 ? (
+          <div className="space-y-2">
+            <Label htmlFor="bill-payment-amount">Payment amount</Label>
+            <Input
+              id="bill-payment-amount"
+              type="number"
+              min="0.01"
+              step="0.01"
+              value={amount}
+              onChange={(event) => setAmount(event.target.value)}
+            />
+            <Button onClick={recordPayment} disabled={submitting}>
+              {submitting ? "Saving…" : "Record payment"}
+            </Button>
+          </div>
+        ) : null}
+        <div className="space-y-3">
+          <h3 className="text-sm font-bold">Payment history</h3>
+          {loading ? <LoadingState /> : null}
+          {!loading && payments.length === 0 ? <p className="text-sm text-ink-soft">No payments recorded yet.</p> : null}
+          {payments.map((payment) => {
+            const reversed = payments.some((item) => item.reversal_of_id === payment.id);
+            return (
+              <div key={payment.id} className="flex flex-wrap items-center justify-between gap-3 rounded-panel border border-border p-3">
+                <div>
+                  <div className="font-semibold">{formatMoney(payment.amount_minor)} · {formatDate(payment.payment_date)}</div>
+                  <div className="text-xs text-ink-soft">
+                    {payment.reversal_of_id ? `Reversal: ${payment.reason ?? "No reason supplied"}` : reversed ? "Reversed" : payment.cash_account_code}
+                  </div>
+                </div>
+                {!payment.reversal_of_id && !reversed ? (
+                  <Button size="sm" variant="danger" disabled={submitting || bill.status === "void"} onClick={() => reversePayment(payment)}>
+                    Reverse payment
+                  </Button>
+                ) : null}
+              </div>
+            );
+          })}
+          {payments.some((payment) => !payment.reversal_of_id && !payments.some((item) => item.reversal_of_id === payment.id)) ? (
+            <div className="space-y-2">
+              <Label htmlFor="bill-payment-reason">Reason for reversal</Label>
+              <Input id="bill-payment-reason" value={reason} onChange={(event) => setReason(event.target.value)} placeholder="e.g. Bank transfer returned" />
+            </div>
+          ) : null}
+        </div>
+        {error ? <p role="alert" className="text-sm text-bad">{error}</p> : null}
+      </div>
     </Modal>
   );
 }

@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/data-state";
 import { Input, Label, Textarea } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 import { KpiTile } from "@/components/ui/kpi-tile";
 import { Table, Td, Th, Thead } from "@/components/ui/table";
 import { useToast } from "@/components/ui/toast";
@@ -72,6 +73,13 @@ export default function MyWorkspacePage() {
   const [benefitEffectiveDate, setBenefitEffectiveDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [benefitNote, setBenefitNote] = useState("");
   const [benefitSubmitting, setBenefitSubmitting] = useState(false);
+  const [expenseCategory, setExpenseCategory] = useState("");
+  const [expenseDescription, setExpenseDescription] = useState("");
+  const [expenseAmount, setExpenseAmount] = useState("");
+  const [expenseDate, setExpenseDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [expenseReceiptUrl, setExpenseReceiptUrl] = useState("");
+  const [expensePaymentMethod, setExpensePaymentMethod] = useState<"reimbursement" | "direct_payment">("reimbursement");
+  const [expenseSubmitting, setExpenseSubmitting] = useState(false);
 
   async function submitLoanRequest(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -111,6 +119,32 @@ export default function MyWorkspacePage() {
       showToast(err instanceof ApiError ? String(err.detail ?? err.message) : "Benefit application failed.", "bad");
     } finally {
       setBenefitSubmitting(false);
+    }
+  }
+
+  async function submitExpenseClaim(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setExpenseSubmitting(true);
+    try {
+      await expensesApi.submit({
+        category: expenseCategory.trim(),
+        description: expenseDescription.trim(),
+        amount_minor: toMinorUnits(expenseAmount),
+        expense_date: expenseDate,
+        receipt_url: expenseReceiptUrl.trim() || null,
+        payment_method: expensePaymentMethod,
+      });
+      showToast("Expense claim submitted for approval.", "good");
+      setExpenseCategory("");
+      setExpenseDescription("");
+      setExpenseAmount("");
+      setExpenseReceiptUrl("");
+      setExpenseDate(new Date().toISOString().slice(0, 10));
+      expenses.reload();
+    } catch (err) {
+      showToast(err instanceof ApiError ? String(err.detail ?? err.message) : "Expense claim failed.", "bad");
+    } finally {
+      setExpenseSubmitting(false);
     }
   }
 
@@ -359,6 +393,85 @@ export default function MyWorkspacePage() {
               </tbody>
             </Table>
           ) : null}
+        </Card>
+
+        <Card>
+          <CardHeader title="Submit an Expense Claim" subtitle="Send a work expense for review and reimbursement." />
+          <form onSubmit={submitExpenseClaim} className="flex flex-col gap-3">
+            <div>
+              <Label htmlFor="expense-category">Category</Label>
+              <Input
+                id="expense-category"
+                value={expenseCategory}
+                onChange={(event) => setExpenseCategory(event.target.value)}
+                placeholder="e.g. Travel, supplies, meals"
+                required
+              />
+            </div>
+            <div>
+              <Label htmlFor="expense-description">Description</Label>
+              <Textarea
+                id="expense-description"
+                value={expenseDescription}
+                onChange={(event) => setExpenseDescription(event.target.value)}
+                rows={3}
+                placeholder="Describe the business expense"
+                required
+              />
+            </div>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <Label htmlFor="expense-amount">Amount</Label>
+                <Input
+                  id="expense-amount"
+                  type="number"
+                  inputMode="decimal"
+                  min="0.01"
+                  step="0.01"
+                  value={expenseAmount}
+                  onChange={(event) => setExpenseAmount(event.target.value)}
+                  required
+                />
+              </div>
+              <div>
+                <Label htmlFor="expense-date">Expense date</Label>
+                <Input
+                  id="expense-date"
+                  type="date"
+                  value={expenseDate}
+                  onChange={(event) => setExpenseDate(event.target.value)}
+                  required
+                />
+              </div>
+            </div>
+            <div>
+              <Label htmlFor="expense-receipt-url">Receipt URL (optional)</Label>
+              <Input
+                id="expense-receipt-url"
+                type="url"
+                value={expenseReceiptUrl}
+                onChange={(event) => setExpenseReceiptUrl(event.target.value)}
+                placeholder="https://..."
+              />
+            </div>
+            <div>
+              <Label htmlFor="expense-payment-method">Payment method</Label>
+              <Select
+                id="expense-payment-method"
+                value={expensePaymentMethod}
+                onChange={(event) => setExpensePaymentMethod(event.target.value as "reimbursement" | "direct_payment")}
+              >
+                <option value="reimbursement">Reimbursement to employee</option>
+                <option value="direct_payment">Paid directly by the company</option>
+              </Select>
+            </div>
+            <Button
+              type="submit"
+              disabled={expenseSubmitting || !expenseCategory.trim() || !expenseDescription.trim() || !expenseAmount || Number(expenseAmount) <= 0}
+            >
+              {expenseSubmitting ? "Submitting…" : "Submit Expense Claim"}
+            </Button>
+          </form>
         </Card>
 
         <Card>

@@ -38,7 +38,7 @@ test("an employee can submit an expense claim with a receipt and payment method"
   await page.goto("/me");
   await page.getByLabel("Category").fill("Travel");
   await page.getByLabel("Description").fill("Taxi to client meeting");
-  await page.getByLabel("Amount").fill("75.50");
+  await page.locator("#expense-amount").fill("75.50");
   await page.getByLabel("Expense date").fill("2026-11-28");
   await page.getByLabel("Receipt URL (optional)").fill("https://receipts.example.test/taxi.jpg");
   await page.getByLabel("Payment method").selectOption("direct_payment");

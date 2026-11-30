@@ -1424,6 +1424,7 @@ export interface Bill {
   bill_date: string;
   due_date: string;
   expense_account_code: string;
+  accounting_category_id?: string | null;
   amount_minor: number;
   // How VAT applies, as on an invoice (absent from an older server, and
   // null on a bill whose VAT was typed in as an amount).
@@ -1463,6 +1464,7 @@ export interface BillCreateBody {
   bill_date: string;
   due_date: string;
   expense_account_code: string;
+  accounting_category_id?: string | null;
   amount_minor: number;
   vat_treatment?: VatTreatment | null;
   vat_rate_name?: string | null;
@@ -1512,6 +1514,7 @@ export interface Invoice {
   issue_date: string;
   due_date: string;
   revenue_account_code: string;
+  accounting_category_id?: string | null;
   // The net amount, before VAT. What the customer owes is total_minor.
   amount_minor: number;
   // How VAT applies, the rate's name as printed ("VAT 7.5%", "Zero-rated",
@@ -1597,6 +1600,7 @@ export interface InvoiceCreateBody {
   issue_date: string;
   due_date: string;
   revenue_account_code: string;
+  accounting_category_id?: string | null;
   // Net of VAT.
   amount_minor: number;
   description?: string | null;

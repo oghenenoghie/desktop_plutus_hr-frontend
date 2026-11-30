@@ -1907,7 +1907,8 @@ export type ApprovalRequestType =
   | "stock_adjustment"
   | "stock_issue"
   | "stock_transfer"
-  | "stocktake";
+  | "stocktake"
+  | "manual_journal";
 export type ApprovalStepEligibilityType =
   | "role"
   | "direct_manager"

@@ -29,6 +29,7 @@ import {
   approvalInstancesApi,
   billsApi,
   chartAccountsApi,
+  companyBankAccountsApi,
   goodsReceiptsApi,
   vendorsApi,
 } from "@/lib/api/endpoints";
@@ -36,7 +37,7 @@ import { useAuth } from "@/lib/auth/auth-context";
 import { currencyLabel, formatDate, formatMoney, fromMinorUnits, toMinorUnits } from "@/lib/format";
 import { useApiResource } from "@/lib/hooks";
 import { withCreated } from "@/lib/records";
-import type { ApprovalInstance, Bill, BillPayment, ChartAccount, GoodsReceipt, Vendor } from "@/lib/types";
+import type { ApprovalInstance, Bill, BillPayment, ChartAccount, CompanyBankAccount, GoodsReceipt, Vendor } from "@/lib/types";
 
 export default function BillsPage() {
   const bills = useApiResource(() => billsApi.list());
@@ -639,6 +640,14 @@ function BillPaymentModal({
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [cashAccountCode, setCashAccountCode] = useState("");
+  const bankAccounts = useApiResource(() => companyBankAccountsApi.list());
+
+  useEffect(() => {
+    if (!cashAccountCode && bankAccounts.data?.length) {
+      setCashAccountCode(bankAccounts.data[0].chart_account_code);
+    }
+  }, [cashAccountCode, bankAccounts.data]);
 
   useEffect(() => {
     let active = true;
@@ -658,7 +667,7 @@ function BillPaymentModal({
     setSubmitting(true);
     setError("");
     try {
-      await billsApi.pay(bill.id, amountMinor);
+      await billsApi.pay(bill.id, amountMinor, cashAccountCode || undefined);
       onSaved();
     } catch (err) {
       setError(err instanceof ApiError ? String(err.detail ?? err.message) : "Payment failed.");
@@ -702,7 +711,25 @@ function BillPaymentModal({
               value={amount}
               onChange={(event) => setAmount(event.target.value)}
             />
-            <Button onClick={recordPayment} disabled={submitting}>
+            <Label htmlFor="bill-payment-account">Pay from bank account</Label>
+            <Select
+              id="bill-payment-account"
+              value={cashAccountCode}
+              onChange={(event) => setCashAccountCode(event.target.value)}
+              disabled={bankAccounts.loading || (bankAccounts.data ?? []).length === 0}
+              required
+            >
+              {(bankAccounts.data ?? []).map((account: CompanyBankAccount) => (
+                <option key={account.id} value={account.chart_account_code}>
+                  {account.bank_name} · {account.account_name} · {account.account_number}
+                </option>
+              ))}
+            </Select>
+            {bankAccounts.error ? <p className="text-xs text-bad">Could not load bank accounts: {bankAccounts.error}</p> : null}
+            {!bankAccounts.loading && (bankAccounts.data ?? []).length === 0 ? (
+              <p className="text-xs text-ink-soft">No company bank accounts are configured. Add one under Bank Reconciliation before recording this payment.</p>
+            ) : null}
+            <Button onClick={recordPayment} disabled={submitting || bankAccounts.loading || !cashAccountCode}>
               {submitting ? "Saving…" : "Record payment"}
             </Button>
           </div>

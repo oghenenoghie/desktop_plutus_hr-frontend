@@ -42,6 +42,7 @@ import type {
   AccountCategory,
   AssetCategory,
   AssetCategoryCreateBody,
+  AccountLedgerResponse,
   ChartAccount,
   ChartAccountCreateBody,
   NextAccountNumber,
@@ -637,6 +638,16 @@ export const generalLedgerApi = {
   },
   trialBalance: () =>
     apiFetch<TrialBalanceLine[]>("/general-ledger/trial-balance"),
+  accountLedger: (accountCode: string, params?: { fromDate?: string; toDate?: string; limit?: number }) => {
+    const query = new URLSearchParams();
+    if (params?.fromDate) query.set("from_date", params.fromDate);
+    if (params?.toDate) query.set("to_date", params.toDate);
+    if (params?.limit) query.set("limit", String(params.limit));
+    const qs = query.toString();
+    return apiFetch<AccountLedgerResponse>(
+      `/general-ledger/accounts/${encodeURIComponent(accountCode)}/ledger${qs ? `?${qs}` : ""}`,
+    );
+  },
   postJournalEntry: (body: JournalEntryCreateBody) =>
     apiFetch<LedgerEntry[]>("/general-ledger/journal-entries", {
       method: "POST",

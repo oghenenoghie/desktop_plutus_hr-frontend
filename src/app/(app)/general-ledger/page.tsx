@@ -31,6 +31,7 @@ export default function GeneralLedgerPage() {
   );
   const departmentsById = new Map((departments.data ?? []).map((department) => [department.id, department]));
   const [posting, setPosting] = useState(false);
+  const [journalQueueVersion, setJournalQueueVersion] = useState(0);
   const ledgerRows = entries.data ?? [];
   const query = entrySearch.trim().toLocaleLowerCase();
   const filteredEntries = ledgerRows.filter((entry) => {
@@ -117,7 +118,7 @@ export default function GeneralLedgerPage() {
         ) : null}
       </Card>
 
-      <PendingManualJournals />
+      <PendingManualJournals key={journalQueueVersion} />
 
       <Card>
         <CardHeader
@@ -188,6 +189,7 @@ export default function GeneralLedgerPage() {
             setPosting(false);
             trialBalance.reload();
             entries.reload();
+            setJournalQueueVersion((version) => version + 1);
           }}
         />
       ) : null}

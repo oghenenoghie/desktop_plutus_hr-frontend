@@ -52,6 +52,7 @@ export default function GeneralLedgerPage() {
         action={
           <div className="flex gap-3">
             <Link href="/general-ledger/categories"><Button variant="secondary">Categories</Button></Link>
+            <Link href="/general-ledger/accounting-periods"><Button variant="secondary">Accounting Periods</Button></Link>
             <Link href="/general-ledger/chart-of-accounts">
               <Button variant="secondary">Chart of Accounts</Button>
             </Link>

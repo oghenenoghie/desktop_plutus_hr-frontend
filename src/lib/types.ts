@@ -1223,6 +1223,24 @@ export type AccountCategory =
   | "cost_of_sales"
   | "operating_expense";
 
+export interface AccountingPeriod {
+  id: string;
+  org_id: string;
+  fiscal_year: number;
+  period_number: number;
+  name: string;
+  start_date: string;
+  end_date: string;
+  status: "open" | "closed";
+  closed_at: string | null;
+  closed_by: string | null;
+  reopened_at: string | null;
+  reopened_by: string | null;
+  reopen_reason: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface AccountingCategory {
   id: string;
   org_id: string;

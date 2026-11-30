@@ -11,12 +11,12 @@ import { ErrorState, LoadingState } from "@/components/ui/data-state";
 import { Input, Label } from "@/components/ui/input";
 import { useToast } from "@/components/ui/toast";
 import { ApiError } from "@/lib/api/client";
-import { accountingSettingsApi } from "@/lib/api/endpoints";
+import { accountingSettingsApi, chartAccountsApi, postingAccountMappingsApi } from "@/lib/api/endpoints";
 import { useAuth } from "@/lib/auth/auth-context";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { useApiResource } from "@/lib/hooks";
 import { todayInLagos } from "@/lib/inventory";
-import type { AccountingSettings, AccountingSettingsUpdateBody } from "@/lib/types";
+import type { AccountingSettings, AccountingSettingsUpdateBody, ChartAccount, PostingAccountMapping } from "@/lib/types";
 
 function errorText(err: unknown): string {
   return err instanceof ApiError ? String(err.detail ?? err.message) : "Action failed.";
@@ -44,11 +44,112 @@ export default function AccountingSettingsPage() {
         <div className="flex flex-col gap-6">
           <LockDateCard settings={settings.data} canChange={canChange} onSaved={settings.reload} />
           <RemittanceCard settings={settings.data} canChange={canChange} onSaved={settings.reload} />
+          <PostingMappingsCard canChange={canChange} />
+
           {settings.data.updated_at ? (
             <p className="text-[12px] text-ink-soft">Last changed {formatDateTime(settings.data.updated_at)}.</p>
           ) : null}
         </div>
       ) : null}
+    </div>
+  );
+}
+
+function PostingMappingsCard({ canChange }: { canChange: boolean }) {
+  const mappings = useApiResource(() => postingAccountMappingsApi.list());
+  const accounts = useApiResource(() => chartAccountsApi.list());
+  const { showToast } = useToast();
+
+  return (
+    <Card>
+      <CardHeader
+        title="Posting account mappings"
+        subtitle="Choose which active chart accounts receive standard accounting postings. Changes affect future postings only; existing journal lines are not rewritten."
+      />
+      {mappings.loading && !mappings.data ? <LoadingState /> : null}
+      {mappings.error ? <ErrorState message={mappings.error} /> : null}
+      {accounts.error ? <ErrorState message={accounts.error} /> : null}
+      {mappings.data && accounts.data ? (
+        <div className="divide-y divide-line">
+          {mappings.data.map((mapping) => (
+            <PostingMappingRow
+              key={mapping.role}
+              mapping={mapping}
+              accounts={accounts.data ?? []}
+              canChange={canChange}
+              onSaved={() => {
+                mappings.reload();
+                showToast("Posting account mapping saved.", "good");
+              }}
+              onError={(message) => showToast(message, "bad")}
+            />
+          ))}
+        </div>
+      ) : null}
+      {!canChange ? (
+        <p className="mt-3 text-[13px] text-ink-soft">Only an admin or accountant can change posting mappings.</p>
+      ) : null}
+    </Card>
+  );
+}
+
+function PostingMappingRow({
+  mapping,
+  accounts,
+  canChange,
+  onSaved,
+  onError,
+}: {
+  mapping: PostingAccountMapping;
+  accounts: ChartAccount[];
+  canChange: boolean;
+  onSaved: () => void;
+  onError: (message: string) => void;
+}) {
+  const [accountId, setAccountId] = useState(mapping.chart_account_id);
+  const [saving, setSaving] = useState(false);
+  const eligible = accounts.filter(
+    (account) => account.is_active && account.is_posting && account.type === mapping.account_type,
+  );
+
+  async function save() {
+    setSaving(true);
+    try {
+      await postingAccountMappingsApi.update(mapping.role, { chart_account_id: accountId });
+      onSaved();
+    } catch (err) {
+      onError(errorText(err));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div className="grid gap-2 py-3 sm:grid-cols-[minmax(180px,1fr)_minmax(240px,2fr)_auto] sm:items-center">
+      <div>
+        <p className="text-sm font-medium text-ink">{mapping.role.replaceAll("_", " ")}</p>
+        <p className="text-xs text-ink-soft">{mapping.account_type} · {mapping.account_code}</p>
+      </div>
+      <select
+        aria-label={`Account for ${mapping.role}`}
+        className="h-10 w-full rounded-md border border-line bg-surface px-3 text-sm text-ink"
+        value={accountId}
+        disabled={!canChange || saving}
+        onChange={(event) => setAccountId(event.target.value)}
+      >
+        {eligible.map((account) => (
+          <option key={account.id} value={account.id}>
+            {account.account_number} · {account.name}
+          </option>
+        ))}
+      </select>
+      {canChange ? (
+        <Button size="sm" onClick={save} disabled={saving || accountId === mapping.chart_account_id}>
+          {saving ? "Saving…" : "Save"}
+        </Button>
+      ) : (
+        <span className="text-xs text-ink-soft">{mapping.account_name}</span>
+      )}
     </div>
   );
 }

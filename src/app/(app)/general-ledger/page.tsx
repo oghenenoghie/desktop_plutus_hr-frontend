@@ -404,7 +404,7 @@ function PendingManualJournals() {
                   <div className="space-y-1">
                     {draft.lines.map((line, index) => (
                       <div key={`${draft.id}-${index}`} className="text-xs tabular-nums">
-                        {line.account_code}: {line.debit_minor > 0 ? `Dr ${formatMoney(line.debit_minor)}` : `Cr ${formatMoney(line.credit_minor)}`}
+                        {line.account_code}: {(line.debit_minor ?? 0) > 0 ? `Dr ${formatMoney(line.debit_minor ?? 0)}` : `Cr ${formatMoney(line.credit_minor ?? 0)}`}
                       </div>
                     ))}
                   </div>

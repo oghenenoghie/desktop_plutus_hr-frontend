@@ -637,8 +637,8 @@ export const generalLedgerApi = {
   },
   trialBalance: () =>
     apiFetch<TrialBalanceLine[]>("/general-ledger/trial-balance"),
-  postJournalEntry: (body: JournalEntryCreateBody) =>
-    apiFetch<LedgerEntry[]>("/general-ledger/journal-entries", {
+  submitJournalDraft: (body: JournalEntryCreateBody & { entry_date: string }) =>
+    apiFetch<{ id: string; status: string }>("/general-ledger/journal-drafts", {
       method: "POST",
       body,
     }),

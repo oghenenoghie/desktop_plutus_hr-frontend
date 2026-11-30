@@ -399,7 +399,7 @@ function PendingManualJournals() {
                 <Td>{draft.entry_date}</Td>
                 <Td>{draft.description}</Td>
                 <Td>{draft.lines.length}</Td>
-                <Td><Badge tone="warning">Pending</Badge></Td>
+                <Td><Badge tone="neutral">Pending</Badge></Td>
                 <Td align="right">
                   <div className="flex justify-end gap-2">
                     <Button size="sm" disabled={actingId !== null} loading={actingId === draft.id} onClick={() => decide(draft.id, true)}>Approve</Button>

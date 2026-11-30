@@ -106,7 +106,7 @@ export default function GeneralLedgerPage() {
             <tbody>
               {trialBalance.data.map((line) => (
                 <tr key={line.account}>
-                  <Td className="font-bold">{line.account_name ?? line.account}</Td>
+                  <Td className="font-bold"><Link className="text-accent hover:underline" href={`/general-ledger/accounts/${encodeURIComponent(line.account)}`}>{line.account_name ?? line.account}</Link></Td>
                   <Td align="right">{formatMoney(line.total_debit_minor)}</Td>
                   <Td align="right">{formatMoney(line.total_credit_minor)}</Td>
                   <Td align="right" className="font-bold">

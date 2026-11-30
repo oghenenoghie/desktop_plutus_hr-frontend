@@ -1321,6 +1321,33 @@ export interface TrialBalanceLine {
   balance_minor: number;
 }
 
+export interface AccountLedgerEntry {
+  id: string;
+  journal_entry_id: string;
+  entry_date: string;
+  source_type: string;
+  source_event: string;
+  reference: string | null;
+  description: string | null;
+  debit_minor: number;
+  credit_minor: number;
+  running_balance_minor: number;
+  created_at: string;
+}
+
+export interface AccountLedgerResponse {
+  account: string;
+  account_name: string;
+  account_number: string;
+  account_type: AccountType;
+  from_date: string | null;
+  to_date: string | null;
+  opening_balance_minor: number;
+  closing_balance_minor: number;
+  entries: AccountLedgerEntry[];
+  truncated: boolean;
+}
+
 export interface JournalEntryLineCreateBody {
   account_code: string;
   debit_minor?: number;

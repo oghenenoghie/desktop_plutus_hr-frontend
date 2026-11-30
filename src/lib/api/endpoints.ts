@@ -703,12 +703,18 @@ export const billsApi = {
     apiFetch<Bill>("/bills", { method: "POST", body }),
   approve: (id: string) =>
     apiFetch<Bill>(`/bills/${id}/approve`, { method: "POST", body: {} }),
-  pay: (id: string, amount_minor?: number) =>
+  pay: (id: string, amount_minor?: number, cash_account_code?: string) =>
     apiFetch<Bill>(
       `/bills/${id}/pay`,
-      amount_minor === undefined
+      amount_minor === undefined && cash_account_code === undefined
         ? { method: "POST" }
-        : { method: "POST", body: { amount_minor } },
+        : {
+            method: "POST",
+            body: {
+              ...(amount_minor === undefined ? {} : { amount_minor }),
+              ...(cash_account_code === undefined ? {} : { cash_account_code }),
+            },
+          },
     ),
   payments: (id: string) => apiFetch<BillPayment[]>(`/bills/${id}/payments`),
   reversePayment: (id: string, paymentId: string, reason: string) =>

@@ -152,6 +152,7 @@ import type {
   MembershipOut,
   MembershipRoleUpdateOut,
   MeResponse,
+  ManualJournalDraft,
   MyFixedAsset,
   Notification,
   NotificationBroadcastBody,

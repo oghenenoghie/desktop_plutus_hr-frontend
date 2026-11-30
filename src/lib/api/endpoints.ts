@@ -1,6 +1,7 @@
 import { apiFetch, downloadAuthenticatedFile, uploadFile } from "@/lib/api/client";
 import type {
   AccountingCategory,
+  AccountingPeriod,
   AccountingCategoryCreateBody,
   AccountingCategoryUpdateBody,
   AccountingSettings,
@@ -644,6 +645,25 @@ export const generalLedgerApi = {
     apiFetch<LedgerEntry[]>("/general-ledger/journal-entries", {
       method: "POST",
       body,
+    }),
+};
+
+export const accountingPeriodsApi = {
+  list: (fiscalYear?: number) =>
+    apiFetch<AccountingPeriod[]>(
+      `/accounting-periods${fiscalYear ? `?fiscal_year=${fiscalYear}` : ""}`,
+    ),
+  generate: (fiscalYear: number, startMonth: number) =>
+    apiFetch<AccountingPeriod[]>("/accounting-periods/generate", {
+      method: "POST",
+      body: { fiscal_year: fiscalYear, start_month: startMonth },
+    }),
+  close: (periodId: string) =>
+    apiFetch<AccountingPeriod>(`/accounting-periods/${periodId}/close`, { method: "POST" }),
+  reopen: (periodId: string, reason: string) =>
+    apiFetch<AccountingPeriod>(`/accounting-periods/${periodId}/reopen`, {
+      method: "POST",
+      body: { reason },
     }),
 };
 

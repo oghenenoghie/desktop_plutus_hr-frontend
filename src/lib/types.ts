@@ -1223,6 +1223,38 @@ export type AccountCategory =
   | "cost_of_sales"
   | "operating_expense";
 
+export interface AccountingCategory {
+  id: string;
+  org_id: string;
+  category_type: "income" | "expenditure";
+  code: string;
+  name: string;
+  description: string | null;
+  chart_account_id: string;
+  chart_account_code: string;
+  chart_account_number: string;
+  chart_account_name: string;
+  is_active: boolean;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AccountingCategoryCreateBody {
+  category_type: "income" | "expenditure";
+  code: string;
+  name: string;
+  description?: string | null;
+  chart_account_id: string;
+}
+
+export interface AccountingCategoryUpdateBody {
+  name?: string;
+  description?: string | null;
+  chart_account_id?: string;
+  is_active?: boolean;
+}
+
 export interface ChartAccount {
   id: string;
   org_id: string;

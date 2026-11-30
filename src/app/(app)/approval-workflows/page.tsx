@@ -28,6 +28,7 @@ const REQUEST_TYPES: { value: ApprovalRequestType; label: string }[] = [
   { value: "stock_issue", label: "Stock Issues" },
   { value: "stock_transfer", label: "Stock Transfers" },
   { value: "stocktake", label: "Stocktakes" },
+  { value: "manual_journal", label: "Manual Journals" },
 ];
 
 // Requests with no requesting employee: nobody to resolve a direct manager
@@ -38,6 +39,7 @@ const REQUESTERLESS: ApprovalRequestType[] = [
   "stock_adjustment",
   "stock_transfer",
   "stocktake",
+  "manual_journal",
 ];
 
 // Inventory approvers also need permission to reach the document: the

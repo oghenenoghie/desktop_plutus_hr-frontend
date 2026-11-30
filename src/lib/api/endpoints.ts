@@ -1,5 +1,8 @@
 import { apiFetch, downloadAuthenticatedFile, uploadFile } from "@/lib/api/client";
 import type {
+  AccountingCategory,
+  AccountingCategoryCreateBody,
+  AccountingCategoryUpdateBody,
   AccountingSettings,
   AccountingSettingsUpdateBody,
   PostingAccountMapping,
@@ -153,6 +156,7 @@ import type {
   MembershipOut,
   MembershipRoleUpdateOut,
   MeResponse,
+  ManualJournalDraft,
   MyFixedAsset,
   Notification,
   NotificationBroadcastBody,
@@ -648,11 +652,22 @@ export const generalLedgerApi = {
       `/general-ledger/accounts/${encodeURIComponent(accountCode)}/ledger${qs ? `?${qs}` : ""}`,
     );
   },
-  postJournalEntry: (body: JournalEntryCreateBody) =>
-    apiFetch<LedgerEntry[]>("/general-ledger/journal-entries", {
-      method: "POST",
-      body,
-    }),
+  submitJournalDraft: (body: JournalEntryCreateBody & { entry_date: string }) =>
+    apiFetch<ManualJournalDraft>("/general-ledger/journal-drafts", { method: "POST", body }),
+  journalDrafts: () => apiFetch<ManualJournalDraft[]>("/general-ledger/journal-drafts"),
+  approveJournalDraft: (id: string) => apiFetch<ManualJournalDraft>(`/general-ledger/journal-drafts/${id}/approve`, { method: "POST", body: {} }),
+  rejectJournalDraft: (id: string) => apiFetch<ManualJournalDraft>(`/general-ledger/journal-drafts/${id}/reject`, { method: "POST", body: {} }),
+};
+
+export const accountingCategoriesApi = {
+  list: (categoryType?: "income" | "expenditure") =>
+    apiFetch<AccountingCategory[]>(
+      `/accounting-categories${categoryType ? `?category_type=${categoryType}` : ""}`,
+    ),
+  create: (body: AccountingCategoryCreateBody) =>
+    apiFetch<AccountingCategory>("/accounting-categories", { method: "POST", body }),
+  update: (id: string, body: AccountingCategoryUpdateBody) =>
+    apiFetch<AccountingCategory>(`/accounting-categories/${id}`, { method: "PATCH", body }),
 };
 
 // --- accounting settings ---

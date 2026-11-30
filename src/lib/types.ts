@@ -1223,6 +1223,38 @@ export type AccountCategory =
   | "cost_of_sales"
   | "operating_expense";
 
+export interface AccountingCategory {
+  id: string;
+  org_id: string;
+  category_type: "income" | "expenditure";
+  code: string;
+  name: string;
+  description: string | null;
+  chart_account_id: string;
+  chart_account_code: string;
+  chart_account_number: string;
+  chart_account_name: string;
+  is_active: boolean;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AccountingCategoryCreateBody {
+  category_type: "income" | "expenditure";
+  code: string;
+  name: string;
+  description?: string | null;
+  chart_account_id: string;
+}
+
+export interface AccountingCategoryUpdateBody {
+  name?: string;
+  description?: string | null;
+  chart_account_id?: string;
+  is_active?: boolean;
+}
+
 export interface ChartAccount {
   id: string;
   org_id: string;
@@ -1326,6 +1358,17 @@ export interface JournalEntryLineCreateBody {
 export interface JournalEntryCreateBody {
   description: string;
   lines: JournalEntryLineCreateBody[];
+}
+
+export interface ManualJournalDraft {
+  id: string;
+  entry_date: string;
+  description: string;
+  lines: JournalEntryLineCreateBody[];
+  status: "pending" | "rejected" | "posted";
+  posted_journal_entry_id: string | null;
+  created_at: string;
+  decided_at: string | null;
 }
 
 // One journal header with its lines (GET /general-ledger/journals/{id}
@@ -1934,7 +1977,8 @@ export type ApprovalRequestType =
   | "stock_adjustment"
   | "stock_issue"
   | "stock_transfer"
-  | "stocktake";
+  | "stocktake"
+  | "manual_journal";
 export type ApprovalStepEligibilityType =
   | "role"
   | "direct_manager"

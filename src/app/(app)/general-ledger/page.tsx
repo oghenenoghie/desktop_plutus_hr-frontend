@@ -31,6 +31,7 @@ export default function GeneralLedgerPage() {
   );
   const departmentsById = new Map((departments.data ?? []).map((department) => [department.id, department]));
   const [posting, setPosting] = useState(false);
+  const [journalQueueVersion, setJournalQueueVersion] = useState(0);
   const ledgerRows = entries.data ?? [];
   const query = entrySearch.trim().toLocaleLowerCase();
   const filteredEntries = ledgerRows.filter((entry) => {
@@ -51,6 +52,7 @@ export default function GeneralLedgerPage() {
         subtitle="Every double-entry posting from payroll, WHT, and manual journal entries"
         action={
           <div className="flex gap-3">
+            <Link href="/general-ledger/categories"><Button variant="secondary">Categories</Button></Link>
             <Link href="/general-ledger/chart-of-accounts">
               <Button variant="secondary">Chart of Accounts</Button>
             </Link>
@@ -116,6 +118,8 @@ export default function GeneralLedgerPage() {
           </Table>
         ) : null}
       </Card>
+
+      <PendingManualJournals key={journalQueueVersion} />
 
       <Card>
         <CardHeader
@@ -186,6 +190,7 @@ export default function GeneralLedgerPage() {
             setPosting(false);
             trialBalance.reload();
             entries.reload();
+            setJournalQueueVersion((version) => version + 1);
           }}
         />
       ) : null}
@@ -213,6 +218,7 @@ function NewJournalEntryModal({
   const accounts = useApiResource(() => chartAccountsApi.list());
   const { showToast } = useToast();
   const [description, setDescription] = useState("");
+  const [entryDate, setEntryDate] = useState(new Date().toISOString().slice(0, 10));
   const [lines, setLines] = useState<DraftLine[]>([emptyLine(), emptyLine()]);
   const [submitting, setSubmitting] = useState(false);
 
@@ -244,7 +250,8 @@ function NewJournalEntryModal({
     if (!balanced) return;
     setSubmitting(true);
     try {
-      await generalLedgerApi.postJournalEntry({
+      await generalLedgerApi.submitJournalDraft({
+        entry_date: entryDate,
         description,
         lines: lines
           .filter((line) => line.accountCode && toMinorUnits(line.amount) > 0)
@@ -254,7 +261,7 @@ function NewJournalEntryModal({
             credit_minor: line.side === "credit" ? toMinorUnits(line.amount) : 0,
           })),
       });
-      showToast("Journal entry posted", "good");
+      showToast("Journal submitted for approval", "good");
       onPosted();
     } catch (err) {
       showToast(err instanceof ApiError ? String(err.detail ?? err.message) : "Action failed.", "bad");
@@ -265,6 +272,10 @@ function NewJournalEntryModal({
   return (
     <Modal title="New Journal Entry" onClose={onClose}>
       <form onSubmit={onSubmit} className="flex flex-1 flex-col gap-4">
+        <div>
+          <Label htmlFor="entry-date">Journal date</Label>
+          <Input id="entry-date" type="date" value={entryDate} onChange={(event) => setEntryDate(event.target.value)} required />
+        </div>
         <div>
           <Label htmlFor="description">Description</Label>
           <Input
@@ -352,5 +363,65 @@ function NewJournalEntryModal({
         </div>
       </form>
     </Modal>
+  );
+}
+
+
+function PendingManualJournals() {
+  const drafts = useApiResource(() => generalLedgerApi.journalDrafts());
+  const { showToast } = useToast();
+  const [actingId, setActingId] = useState<string | null>(null);
+
+  async function decide(id: string, approve: boolean) {
+    setActingId(id);
+    try {
+      if (approve) await generalLedgerApi.approveJournalDraft(id);
+      else await generalLedgerApi.rejectJournalDraft(id);
+      showToast(approve ? "Journal approval recorded" : "Journal rejected", "good");
+      drafts.reload();
+    } catch (err) {
+      showToast(err instanceof ApiError ? String(err.detail ?? err.message) : "Action failed.", "bad");
+    } finally {
+      setActingId(null);
+    }
+  }
+
+  const pending = (drafts.data ?? []).filter((draft) => draft.status === "pending");
+  return (
+    <Card>
+      <CardHeader title="Manual Journals Awaiting Approval" subtitle="Submitted journals are posted to the ledger only after the final approval step." />
+      {drafts.loading ? <LoadingState /> : null}
+      {drafts.error ? <ErrorState message={drafts.error} /> : null}
+      {drafts.data && pending.length === 0 ? <EmptyState label="No manual journals are awaiting approval." /> : null}
+      {pending.length > 0 ? (
+        <Table>
+          <Thead><tr><Th>Date</Th><Th>Description</Th><Th>Journal lines</Th><Th>Status</Th><Th align="right">Decision</Th></tr></Thead>
+          <tbody>
+            {pending.map((draft) => (
+              <tr key={draft.id}>
+                <Td>{draft.entry_date}</Td>
+                <Td>{draft.description}</Td>
+                <Td>
+                  <div className="space-y-1">
+                    {draft.lines.map((line, index) => (
+                      <div key={`${draft.id}-${index}`} className="text-xs tabular-nums">
+                        {line.account_code}: {(line.debit_minor ?? 0) > 0 ? `Dr ${formatMoney(line.debit_minor ?? 0)}` : `Cr ${formatMoney(line.credit_minor ?? 0)}`}
+                      </div>
+                    ))}
+                  </div>
+                </Td>
+                <Td><Badge tone="neutral">Pending</Badge></Td>
+                <Td align="right">
+                  <div className="flex justify-end gap-2">
+                    <Button size="sm" disabled={actingId !== null} onClick={() => decide(draft.id, true)}>Approve</Button>
+                    <Button size="sm" variant="secondary" disabled={actingId !== null} onClick={() => decide(draft.id, false)}>Reject</Button>
+                  </div>
+                </Td>
+              </tr>
+            ))}
+          </tbody>
+        </Table>
+      ) : null}
+    </Card>
   );
 }

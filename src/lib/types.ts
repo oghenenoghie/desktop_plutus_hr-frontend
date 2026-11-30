@@ -1301,6 +1301,17 @@ export interface JournalEntryCreateBody {
   lines: JournalEntryLineCreateBody[];
 }
 
+export interface ManualJournalDraft {
+  id: string;
+  entry_date: string;
+  description: string;
+  lines: JournalEntryLineCreateBody[];
+  status: "pending" | "rejected" | "posted";
+  posted_journal_entry_id: string | null;
+  created_at: string;
+  decided_at: string | null;
+}
+
 // One journal header with its lines (GET /general-ledger/journals/{id}
 // and the inventory document journals).
 export interface JournalEntry {

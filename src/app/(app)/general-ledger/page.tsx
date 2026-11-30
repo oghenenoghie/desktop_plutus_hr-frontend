@@ -213,6 +213,7 @@ function NewJournalEntryModal({
   const accounts = useApiResource(() => chartAccountsApi.list());
   const { showToast } = useToast();
   const [description, setDescription] = useState("");
+  const [entryDate, setEntryDate] = useState(new Date().toISOString().slice(0, 10));
   const [lines, setLines] = useState<DraftLine[]>([emptyLine(), emptyLine()]);
   const [submitting, setSubmitting] = useState(false);
 
@@ -244,7 +245,8 @@ function NewJournalEntryModal({
     if (!balanced) return;
     setSubmitting(true);
     try {
-      await generalLedgerApi.postJournalEntry({
+      await generalLedgerApi.submitJournalDraft({
+        entry_date: entryDate,
         description,
         lines: lines
           .filter((line) => line.accountCode && toMinorUnits(line.amount) > 0)
@@ -254,7 +256,7 @@ function NewJournalEntryModal({
             credit_minor: line.side === "credit" ? toMinorUnits(line.amount) : 0,
           })),
       });
-      showToast("Journal entry posted", "good");
+      showToast("Journal submitted for approval", "good");
       onPosted();
     } catch (err) {
       showToast(err instanceof ApiError ? String(err.detail ?? err.message) : "Action failed.", "bad");
@@ -265,6 +267,10 @@ function NewJournalEntryModal({
   return (
     <Modal title="New Journal Entry" onClose={onClose}>
       <form onSubmit={onSubmit} className="flex flex-1 flex-col gap-4">
+        <div>
+          <Label htmlFor="entry-date">Journal date</Label>
+          <Input id="entry-date" type="date" value={entryDate} onChange={(event) => setEntryDate(event.target.value)} required />
+        </div>
         <div>
           <Label htmlFor="description">Description</Label>
           <Input

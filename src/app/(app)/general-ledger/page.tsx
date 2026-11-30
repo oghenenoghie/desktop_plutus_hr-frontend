@@ -117,6 +117,8 @@ export default function GeneralLedgerPage() {
         ) : null}
       </Card>
 
+      <PendingManualJournals />
+
       <Card>
         <CardHeader
           title="Ledger Entries"
@@ -358,5 +360,57 @@ function NewJournalEntryModal({
         </div>
       </form>
     </Modal>
+  );
+}
+
+
+function PendingManualJournals() {
+  const drafts = useApiResource(() => generalLedgerApi.journalDrafts());
+  const { showToast } = useToast();
+  const [actingId, setActingId] = useState<string | null>(null);
+
+  async function decide(id: string, approve: boolean) {
+    setActingId(id);
+    try {
+      if (approve) await generalLedgerApi.approveJournalDraft(id);
+      else await generalLedgerApi.rejectJournalDraft(id);
+      showToast(approve ? "Journal approval recorded" : "Journal rejected", "good");
+      drafts.reload();
+    } catch (err) {
+      showToast(err instanceof ApiError ? String(err.detail ?? err.message) : "Action failed.", "bad");
+    } finally {
+      setActingId(null);
+    }
+  }
+
+  const pending = (drafts.data ?? []).filter((draft) => draft.status === "pending");
+  return (
+    <Card>
+      <CardHeader title="Manual Journals Awaiting Approval" subtitle="Submitted journals are posted to the ledger only after the final approval step." />
+      {drafts.loading ? <LoadingState /> : null}
+      {drafts.error ? <ErrorState message={drafts.error} /> : null}
+      {drafts.data && pending.length === 0 ? <EmptyState label="No manual journals are awaiting approval." /> : null}
+      {pending.length > 0 ? (
+        <Table>
+          <Thead><tr><Th>Date</Th><Th>Description</Th><Th>Lines</Th><Th>Status</Th><Th align="right">Decision</Th></tr></Thead>
+          <tbody>
+            {pending.map((draft) => (
+              <tr key={draft.id}>
+                <Td>{draft.entry_date}</Td>
+                <Td>{draft.description}</Td>
+                <Td>{draft.lines.length}</Td>
+                <Td><Badge tone="warning">Pending</Badge></Td>
+                <Td align="right">
+                  <div className="flex justify-end gap-2">
+                    <Button size="sm" disabled={actingId !== null} loading={actingId === draft.id} onClick={() => decide(draft.id, true)}>Approve</Button>
+                    <Button size="sm" variant="secondary" disabled={actingId !== null} onClick={() => decide(draft.id, false)}>Reject</Button>
+                  </div>
+                </Td>
+              </tr>
+            ))}
+          </tbody>
+        </Table>
+      ) : null}
+    </Card>
   );
 }

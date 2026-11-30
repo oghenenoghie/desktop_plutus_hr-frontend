@@ -402,7 +402,7 @@ function PendingManualJournals() {
                 <Td><Badge tone="neutral">Pending</Badge></Td>
                 <Td align="right">
                   <div className="flex justify-end gap-2">
-                    <Button size="sm" disabled={actingId !== null} loading={actingId === draft.id} onClick={() => decide(draft.id, true)}>Approve</Button>
+                    <Button size="sm" disabled={actingId !== null} onClick={() => decide(draft.id, true)}>Approve</Button>
                     <Button size="sm" variant="secondary" disabled={actingId !== null} onClick={() => decide(draft.id, false)}>Reject</Button>
                   </div>
                 </Td>

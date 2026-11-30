@@ -394,13 +394,21 @@ function PendingManualJournals() {
       {drafts.data && pending.length === 0 ? <EmptyState label="No manual journals are awaiting approval." /> : null}
       {pending.length > 0 ? (
         <Table>
-          <Thead><tr><Th>Date</Th><Th>Description</Th><Th>Lines</Th><Th>Status</Th><Th align="right">Decision</Th></tr></Thead>
+          <Thead><tr><Th>Date</Th><Th>Description</Th><Th>Journal lines</Th><Th>Status</Th><Th align="right">Decision</Th></tr></Thead>
           <tbody>
             {pending.map((draft) => (
               <tr key={draft.id}>
                 <Td>{draft.entry_date}</Td>
                 <Td>{draft.description}</Td>
-                <Td>{draft.lines.length}</Td>
+                <Td>
+                  <div className="space-y-1">
+                    {draft.lines.map((line, index) => (
+                      <div key={`${draft.id}-${index}`} className="text-xs tabular-nums">
+                        {line.account_code}: {line.debit_minor > 0 ? `Dr ${formatMoney(line.debit_minor)}` : `Cr ${formatMoney(line.credit_minor)}`}
+                      </div>
+                    ))}
+                  </div>
+                </Td>
                 <Td><Badge tone="neutral">Pending</Badge></Td>
                 <Td align="right">
                   <div className="flex justify-end gap-2">

@@ -25,6 +25,7 @@ import { useToast } from "@/components/ui/toast";
 import { accountLabel, byNumber, canCreateCounterparties } from "@/lib/accounting";
 import { ApiError } from "@/lib/api/client";
 import {
+  accountingCategoriesApi,
   chartAccountsApi,
   creditNotesApi,
   customersApi,

@@ -51,6 +51,7 @@ export default function GeneralLedgerPage() {
         subtitle="Every double-entry posting from payroll, WHT, and manual journal entries"
         action={
           <div className="flex gap-3">
+            <Link href="/general-ledger/categories"><Button variant="secondary">Categories</Button></Link>
             <Link href="/general-ledger/chart-of-accounts">
               <Button variant="secondary">Chart of Accounts</Button>
             </Link>

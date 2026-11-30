@@ -85,7 +85,7 @@ export default function AccountLedgerPage() {
             />
             {data.truncated ? (
               <div className="mb-3">
-                <Badge tone="warning">Showing the first 500 matching entries. Narrow the date range to inspect a smaller period.</Badge>
+                <Badge tone="neutral">Showing the first 500 matching entries. Narrow the date range to inspect a smaller period.</Badge>
               </div>
             ) : null}
             {data.entries.length === 0 ? <EmptyState label="No ledger entries for this account in the selected period." /> : (

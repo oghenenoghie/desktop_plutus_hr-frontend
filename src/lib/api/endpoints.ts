@@ -644,6 +644,17 @@ export const generalLedgerApi = {
     }),
 };
 
+export const accountingCategoriesApi = {
+  list: (categoryType?: "income" | "expenditure") =>
+    apiFetch<AccountingCategory[]>(
+      `/accounting-categories${categoryType ? `?category_type=${categoryType}` : ""}`,
+    ),
+  create: (body: AccountingCategoryCreateBody) =>
+    apiFetch<AccountingCategory>("/accounting-categories", { method: "POST", body }),
+  update: (id: string, body: AccountingCategoryUpdateBody) =>
+    apiFetch<AccountingCategory>(`/accounting-categories/${id}`, { method: "PATCH", body }),
+};
+
 // --- accounting settings ---
 
 export const accountingSettingsApi = {

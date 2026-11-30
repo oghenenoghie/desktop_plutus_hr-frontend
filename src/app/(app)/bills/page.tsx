@@ -26,6 +26,7 @@ import { useToast } from "@/components/ui/toast";
 import { accountLabel, byNumber, canCreateCounterparties } from "@/lib/accounting";
 import { ApiError } from "@/lib/api/client";
 import {
+  accountingCategoriesApi,
   approvalInstancesApi,
   billsApi,
   chartAccountsApi,
@@ -331,6 +332,7 @@ function NewBillModal({
 }) {
   const vendors = useApiResource(() => vendorsApi.list());
   const accounts = useApiResource(() => chartAccountsApi.list());
+  const expenditureCategories = useApiResource(() => accountingCategoriesApi.list("expenditure"));
   const { showToast } = useToast();
   const { user } = useAuth();
   const [vendorId, setVendorId] = useState("");
@@ -344,6 +346,7 @@ function NewBillModal({
   const [billDate, setBillDate] = useState("");
   const [dueDate, setDueDate] = useState("");
   const [expenseAccountCode, setExpenseAccountCode] = useState("");
+  const [accountingCategoryId, setAccountingCategoryId] = useState("");
   const [amount, setAmount] = useState("");
   // The VAT the vendor charged: their country's standard rate first, as on
   // an invoice. Recorded as input VAT the VAT report sets against output VAT.
@@ -380,6 +383,7 @@ function NewBillModal({
         bill_date: billDate,
         due_date: dueDate,
         expense_account_code: expenseAccountCode,
+        accounting_category_id: accountingCategoryId || null,
         amount_minor: netMinor,
         ...vatBody(vat),
         wht_category: whtCategory || null,
@@ -515,7 +519,7 @@ function NewBillModal({
           <Select
             id="expenseAccount"
             value={expenseAccountCode}
-            onChange={(event) => setExpenseAccountCode(event.target.value)}
+            onChange={(event) => { setExpenseAccountCode(event.target.value); setAccountingCategoryId(""); }}
             required
           >
             <option value="">Select expense account</option>
@@ -525,6 +529,25 @@ function NewBillModal({
               </option>
             ))}
           </Select>
+        </div>
+        <div>
+          <Label htmlFor="accountingCategory">Expenditure category (optional)</Label>
+          <Select
+            id="accountingCategory"
+            value={accountingCategoryId}
+            onChange={(event) => {
+              const categoryId = event.target.value;
+              setAccountingCategoryId(categoryId);
+              const category = (expenditureCategories.data ?? []).find((item) => item.id === categoryId);
+              if (category) setExpenseAccountCode(category.chart_account_code);
+            }}
+          >
+            <option value="">No category selected</option>
+            {(expenditureCategories.data ?? []).filter((category) => category.is_active).map((category) => (
+              <option key={category.id} value={category.id}>{category.code} · {category.name}</option>
+            ))}
+          </Select>
+          <p className="mt-1 text-[11px] text-ink-soft">Selecting a category automatically selects its mapped expense account.</p>
         </div>
         <div>
           <Label htmlFor="amount">Amount before VAT ({currencyLabel()})</Label>

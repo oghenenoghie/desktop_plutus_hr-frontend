@@ -25,6 +25,7 @@ import { useToast } from "@/components/ui/toast";
 import { accountLabel, byNumber, canCreateCounterparties } from "@/lib/accounting";
 import { ApiError } from "@/lib/api/client";
 import {
+  accountingCategoriesApi,
   chartAccountsApi,
   creditNotesApi,
   customersApi,
@@ -413,6 +414,7 @@ function NewInvoiceModal({
 }) {
   const customers = useApiResource(() => customersApi.list());
   const accounts = useApiResource(() => chartAccountsApi.list());
+  const incomeCategories = useApiResource(() => accountingCategoriesApi.list("income"));
   const { showToast } = useToast();
   const { user } = useAuth();
   const [customerId, setCustomerId] = useState("");
@@ -427,6 +429,7 @@ function NewInvoiceModal({
   const [issueDate, setIssueDate] = useState("");
   const [dueDate, setDueDate] = useState("");
   const [revenueAccountCode, setRevenueAccountCode] = useState("");
+  const [accountingCategoryId, setAccountingCategoryId] = useState("");
   const [amount, setAmount] = useState("");
   const [description, setDescription] = useState("");
   const [postNow, setPostNow] = useState(true);
@@ -450,6 +453,7 @@ function NewInvoiceModal({
         issue_date: issueDate,
         due_date: dueDate,
         revenue_account_code: revenueAccountCode,
+        accounting_category_id: accountingCategoryId || null,
         amount_minor: netMinor,
         description: description || null,
         ...vatBody(vat),
@@ -551,7 +555,7 @@ function NewInvoiceModal({
           <Select
             id="revenueAccount"
             value={revenueAccountCode}
-            onChange={(event) => setRevenueAccountCode(event.target.value)}
+            onChange={(event) => { setRevenueAccountCode(event.target.value); setAccountingCategoryId(""); }}
             required
           >
             <option value="">Select revenue account</option>
@@ -561,6 +565,25 @@ function NewInvoiceModal({
               </option>
             ))}
           </Select>
+        </div>
+        <div>
+          <Label htmlFor="accountingCategory">Income category (optional)</Label>
+          <Select
+            id="accountingCategory"
+            value={accountingCategoryId}
+            onChange={(event) => {
+              const categoryId = event.target.value;
+              setAccountingCategoryId(categoryId);
+              const category = (incomeCategories.data ?? []).find((item) => item.id === categoryId);
+              if (category) setRevenueAccountCode(category.chart_account_code);
+            }}
+          >
+            <option value="">No category selected</option>
+            {(incomeCategories.data ?? []).filter((category) => category.is_active).map((category) => (
+              <option key={category.id} value={category.id}>{category.code} · {category.name}</option>
+            ))}
+          </Select>
+          <p className="mt-1 text-[11px] text-ink-soft">Selecting a category automatically selects its mapped revenue account.</p>
         </div>
         <div>
           <Label htmlFor="amount">Amount before VAT ({currencyLabel()})</Label>

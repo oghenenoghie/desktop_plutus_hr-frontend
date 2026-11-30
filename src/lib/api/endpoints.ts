@@ -1,5 +1,8 @@
 import { apiFetch, downloadAuthenticatedFile, uploadFile } from "@/lib/api/client";
 import type {
+  AccountingCategory,
+  AccountingCategoryCreateBody,
+  AccountingCategoryUpdateBody,
   AccountingSettings,
   AccountingSettingsUpdateBody,
   PostingAccountMapping,

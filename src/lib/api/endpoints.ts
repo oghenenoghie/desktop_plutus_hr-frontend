@@ -638,10 +638,10 @@ export const generalLedgerApi = {
   trialBalance: () =>
     apiFetch<TrialBalanceLine[]>("/general-ledger/trial-balance"),
   submitJournalDraft: (body: JournalEntryCreateBody & { entry_date: string }) =>
-    apiFetch<{ id: string; status: string }>("/general-ledger/journal-drafts", {
-      method: "POST",
-      body,
-    }),
+    apiFetch<ManualJournalDraft>("/general-ledger/journal-drafts", { method: "POST", body }),
+  journalDrafts: () => apiFetch<ManualJournalDraft[]>("/general-ledger/journal-drafts"),
+  approveJournalDraft: (id: string) => apiFetch<ManualJournalDraft>(`/general-ledger/journal-drafts/${id}/approve`, { method: "POST", body: {} }),
+  rejectJournalDraft: (id: string) => apiFetch<ManualJournalDraft>(`/general-ledger/journal-drafts/${id}/reject`, { method: "POST", body: {} }),
 };
 
 // --- accounting settings ---

@@ -19,6 +19,7 @@ import { currencyLabel, formatDate, formatMoney, toMinorUnits } from "@/lib/form
 import { useApiResource } from "@/lib/hooks";
 import type {
   BankStatementLine,
+  BankReconciliationAdjustment,
   ChartAccount,
   CompanyBankAccount,
   LedgerEntry,
@@ -105,11 +106,118 @@ function ReconciliationView({ bankAccount }: { bankAccount: CompanyBankAccount }
     () => companyBankAccountsApi.reconciliation(bankAccount.id),
     [bankAccount.id],
   );
+  const sessions = useApiResource(
+    () => companyBankAccountsApi.reconciliationSessions(bankAccount.id),
+    [bankAccount.id],
+  );
   const [addingLine, setAddingLine] = useState(false);
   const [importingStatement, setImportingStatement] = useState(false);
   const [matching, setMatching] = useState<BankStatementLine | null>(null);
   const [allocating, setAllocating] = useState<BankStatementLine | null>(null);
+  const [sessionStart, setSessionStart] = useState("");
+  const [sessionEnd, setSessionEnd] = useState("");
+  const [openingBalance, setOpeningBalance] = useState("");
+  const [closingBalance, setClosingBalance] = useState("");
+  const [localSession, setLocalSession] = useState<{ id: string; status: "open" | "completed" } | null>(null);
+  const activeSession = localSession ?? sessions.data?.find((item) => item.status === "open") ?? sessions.data?.[0] ?? null;
+  const adjustments = useApiResource(
+    () => activeSession
+      ? companyBankAccountsApi.reconciliationAdjustments(bankAccount.id, activeSession.id)
+      : Promise.resolve([]),
+    [bankAccount.id, activeSession?.id],
+  );
+  const [adjustmentDate, setAdjustmentDate] = useState("");
+  const [adjustmentAmount, setAdjustmentAmount] = useState("");
+  const [offsetAccountCode, setOffsetAccountCode] = useState("");
+  const [adjustmentReason, setAdjustmentReason] = useState("");
+  const [adjustmentSubmitting, setAdjustmentSubmitting] = useState(false);
+  const [selectedAdjustment, setSelectedAdjustment] = useState<BankReconciliationAdjustment | null>(null);
+  const [reversalDate, setReversalDate] = useState("");
+  const [reversalReason, setReversalReason] = useState("");
+  const [sessionSubmitting, setSessionSubmitting] = useState(false);
+
   const { showToast } = useToast();
+
+
+  async function createSession() {
+    setSessionSubmitting(true);
+    try {
+      const session = await companyBankAccountsApi.createReconciliationSession(bankAccount.id, {
+        statement_start_date: sessionStart,
+        statement_end_date: sessionEnd,
+        opening_balance_minor: toMinorUnits(openingBalance),
+        closing_balance_minor: toMinorUnits(closingBalance),
+      });
+      setLocalSession({ id: session.id, status: session.status });
+      sessions.reload();
+      showToast("Reconciliation period created. Match all statement lines before completing it.", "good");
+    } catch (error) {
+      showToast(error instanceof ApiError ? String(error.detail ?? error.message) : "Could not create reconciliation period.", "bad");
+    } finally {
+      setSessionSubmitting(false);
+    }
+  }
+
+  async function completeSession() {
+    if (!activeSession) return;
+    setSessionSubmitting(true);
+    try {
+      const session = await companyBankAccountsApi.completeReconciliationSession(bankAccount.id, activeSession.id);
+      setLocalSession({ id: session.id, status: session.status });
+      sessions.reload();
+      showToast("Reconciliation completed and locked.", "good");
+      summary.reload();
+    } catch (error) {
+      showToast(error instanceof ApiError ? String(error.detail ?? error.message) : "Could not complete reconciliation.", "bad");
+    } finally {
+      setSessionSubmitting(false);
+    }
+  }
+
+
+  async function createAdjustment() {
+    if (!activeSession || activeSession.status !== "open") return;
+    setAdjustmentSubmitting(true);
+    try {
+      await companyBankAccountsApi.createReconciliationAdjustment(bankAccount.id, activeSession.id, {
+        statement_date: adjustmentDate,
+        amount_minor: toMinorUnits(adjustmentAmount),
+        offset_account_code: offsetAccountCode.trim(),
+        reason: adjustmentReason.trim(),
+      });
+      setAdjustmentAmount("");
+      setAdjustmentReason("");
+      adjustments.reload();
+      summary.reload();
+      showToast("Adjustment journal posted and matched to the statement.", "good");
+    } catch (error) {
+      showToast(error instanceof ApiError ? String(error.detail ?? error.message) : "Adjustment could not be posted.", "bad");
+    } finally {
+      setAdjustmentSubmitting(false);
+    }
+  }
+
+  async function reverseAdjustment() {
+    if (!activeSession || activeSession.status !== "open" || !selectedAdjustment) return;
+    setAdjustmentSubmitting(true);
+    try {
+      await companyBankAccountsApi.reverseReconciliationAdjustment(
+        bankAccount.id,
+        activeSession.id,
+        selectedAdjustment.id,
+        { reversal_date: reversalDate, reason: reversalReason.trim() },
+      );
+      setSelectedAdjustment(null);
+      setReversalReason("");
+      adjustments.reload();
+      summary.reload();
+      showToast("Adjustment reversed with a correcting journal.", "good");
+    } catch (error) {
+      showToast(error instanceof ApiError ? String(error.detail ?? error.message) : "Adjustment reversal failed.", "bad");
+    } finally {
+      setAdjustmentSubmitting(false);
+    }
+  }
 
   async function exportReport() {
     try {
@@ -160,6 +268,63 @@ function ReconciliationView({ bankAccount }: { bankAccount: CompanyBankAccount }
           Export Reconciliation CSV
         </Button>
       </div>
+
+      <Card className="mb-6">
+        <CardHeader title="Statement Period Control" />
+        <p className="mb-4 text-sm text-ink-soft">Set the statement period and balances. Completion is permitted only when every statement line is matched and opening balance plus statement movements equals the closing balance. A completed period is locked against edits and imports.</p>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div><Label htmlFor="reconStart">Statement Start</Label><Input id="reconStart" type="date" value={sessionStart} onChange={(event) => setSessionStart(event.target.value)} disabled={!!activeSession} /></div>
+          <div><Label htmlFor="reconEnd">Statement End</Label><Input id="reconEnd" type="date" value={sessionEnd} onChange={(event) => setSessionEnd(event.target.value)} disabled={!!activeSession} /></div>
+          <div><Label htmlFor="reconOpening">Opening Balance</Label><Input id="reconOpening" type="number" step="0.01" value={openingBalance} onChange={(event) => setOpeningBalance(event.target.value)} disabled={!!activeSession} /></div>
+          <div><Label htmlFor="reconClosing">Closing Balance</Label><Input id="reconClosing" type="number" step="0.01" value={closingBalance} onChange={(event) => setClosingBalance(event.target.value)} disabled={!!activeSession} /></div>
+        </div>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-ink-soft">{activeSession ? (activeSession.status === "completed" ? "This reconciliation is completed and locked." : "Period created. Complete it after all lines are matched.") : "No reconciliation period created for this session."}</p>
+          {(!activeSession || activeSession.status === "completed") ? <Button disabled={sessionSubmitting || !sessionStart || !sessionEnd || !openingBalance || !closingBalance} onClick={createSession}>{sessionSubmitting ? "Creating…" : "Create Statement Period"}</Button> : activeSession.status === "open" ? <Button disabled={sessionSubmitting} onClick={completeSession}>{sessionSubmitting ? "Completing…" : "Complete & Lock"}</Button> : null}
+        </div>
+      </Card>
+
+      {activeSession ? (
+        <Card className="mb-6">
+          <CardHeader title="Audited Bank Adjustments" />
+          <p className="mb-4 text-sm text-ink-soft">Adjustments post a balanced journal to the bank ledger and are matched automatically. Reversals create a separate correcting journal; original entries are never deleted.</p>
+          {activeSession.status === "open" ? (
+            <div className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <div><Label htmlFor="adjustmentDate">Adjustment Date</Label><Input id="adjustmentDate" type="date" value={adjustmentDate} onChange={(event) => setAdjustmentDate(event.target.value)} /></div>
+              <div><Label htmlFor="adjustmentAmount">Signed Amount</Label><Input id="adjustmentAmount" type="number" step="0.01" value={adjustmentAmount} onChange={(event) => setAdjustmentAmount(event.target.value)} placeholder="Positive in, negative out" /></div>
+              <div><Label htmlFor="offsetAccount">Offset Account Code</Label><Input id="offsetAccount" value={offsetAccountCode} onChange={(event) => setOffsetAccountCode(event.target.value)} placeholder="e.g. bank_charges" /></div>
+              <div><Label htmlFor="adjustmentReason">Reason</Label><Input id="adjustmentReason" value={adjustmentReason} onChange={(event) => setAdjustmentReason(event.target.value)} placeholder="Explain the bank adjustment" /></div>
+              <div className="sm:col-span-2 lg:col-span-4 flex justify-end"><Button disabled={adjustmentSubmitting || !adjustmentDate || !adjustmentAmount || !offsetAccountCode.trim() || !adjustmentReason.trim()} onClick={createAdjustment}>{adjustmentSubmitting ? "Posting…" : "Post Adjustment"}</Button></div>
+            </div>
+          ) : null}
+          {adjustments.loading ? <LoadingState /> : null}
+          {adjustments.error ? <ErrorState message={adjustments.error} /> : null}
+          {adjustments.data && adjustments.data.length === 0 ? <EmptyState label="No adjustments recorded for this statement period." /> : null}
+          {adjustments.data && adjustments.data.length > 0 ? (
+            <Table>
+              <Thead><tr><Th>Date</Th><Th>Reason</Th><Th>Offset Account</Th><Th align="right">Amount</Th><Th align="right">Status / Action</Th></tr></Thead>
+              <tbody>
+                {adjustments.data.map((adjustment) => (
+                  <tr key={adjustment.id}>
+                    <Td>{formatDate(adjustment.statement_date)}</Td>
+                    <Td>{adjustment.reason}</Td>
+                    <Td>{adjustment.offset_account_code}</Td>
+                    <Td align="right">{formatMoney(adjustment.amount_minor)}</Td>
+                    <Td align="right">{adjustment.reversed ? <span className="text-ink-soft">Reversed</span> : activeSession.status === "open" ? <Button size="sm" variant="secondary" onClick={() => { setSelectedAdjustment(adjustment); setReversalDate(adjustment.statement_date); }}>Reverse</Button> : <span className="text-ink-soft">Locked</span>}</Td>
+                  </tr>
+                ))}
+              </tbody>
+            </Table>
+          ) : null}
+          {selectedAdjustment && activeSession.status === "open" ? (
+            <div className="mt-4 grid grid-cols-1 gap-3 rounded-md border border-border p-3 sm:grid-cols-3">
+              <div><Label htmlFor="reversalDate">Reversal Date</Label><Input id="reversalDate" type="date" value={reversalDate} onChange={(event) => setReversalDate(event.target.value)} /></div>
+              <div><Label htmlFor="reversalReason">Reversal Reason</Label><Input id="reversalReason" value={reversalReason} onChange={(event) => setReversalReason(event.target.value)} /></div>
+              <div className="flex items-end justify-end gap-2"><Button variant="secondary" onClick={() => setSelectedAdjustment(null)}>Cancel</Button><Button disabled={adjustmentSubmitting || !reversalDate || !reversalReason.trim()} onClick={reverseAdjustment}>{adjustmentSubmitting ? "Reversing…" : "Confirm Reversal"}</Button></div>
+            </div>
+          ) : null}
+        </Card>
+      ) : null}
       <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
         <StatTile
           label="Bank Balance"

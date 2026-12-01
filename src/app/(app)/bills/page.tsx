@@ -51,7 +51,8 @@ export default function BillsPage() {
   const [loadingHistoryId, setLoadingHistoryId] = useState<string | null>(null);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const [emailingBill, setEmailingBill] = useState<Bill | null>(null);
-  const [payingBill, setPayingBill] = useState<Bill | null>(null);\n  const [attachmentBill, setAttachmentBill] = useState<Bill | null>(null);
+  const [payingBill, setPayingBill] = useState<Bill | null>(null);
+  const [attachmentBill, setAttachmentBill] = useState<Bill | null>(null);
 
   const vendorNameById = new Map(
     (vendors.data ?? []).map((vendor) => [vendor.id, vendor.name]),
@@ -237,6 +238,9 @@ export default function BillsPage() {
                             confirmLabel="Cancel & Reverse"
                           />
                         ) : null}
+                        <Button size="md" variant="secondary" onClick={() => setAttachmentBill(bill)}>
+                          Attachments
+                        </Button>
                         <Button
                           size="md"
                           variant="secondary"

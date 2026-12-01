@@ -1091,6 +1091,7 @@ export interface ContractorInvoiceCreateBody {
 export interface ContractorInvoicePayRequest {
   category: WhtCategory;
   payment_date: string;
+  company_bank_account_id: string;
 }
 
 export type WhtCategory = "goods" | "services";

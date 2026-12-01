@@ -151,6 +151,7 @@ import type {
   LeaveRequest,
   LedgerEntry,
   LedgerReconciliationStatus,
+  LedgerAutoMatchResult,
   LedgerStatementLine,
   LedgerStatementLineImport,
   Loan,
@@ -1478,6 +1479,11 @@ export const ledgerReconciliationApi = {
   status: (accountCode: string) =>
     apiFetch<LedgerReconciliationStatus>(
       `/bank-reconciliation/status?account_code=${encodeURIComponent(accountCode)}`,
+    ),
+  autoMatch: (accountCode: string) =>
+    apiFetch<LedgerAutoMatchResult>(
+      `/bank-reconciliation/auto-match?account_code=${encodeURIComponent(accountCode)}`,
+      { method: "POST", body: {} },
     ),
 };
 

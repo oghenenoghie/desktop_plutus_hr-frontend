@@ -22,6 +22,8 @@ import type {
   BankAccount,
   BankAccountInput,
   BankStatementLine,
+  BankReconciliationSession,
+  BankReconciliationSessionCreateBody,
   BankStatementImportResult,
   BankStatementLineCreateBody,
   BankStatementLineMatchBody,
@@ -974,6 +976,16 @@ export const companyBankAccountsApi = {
     apiFetch<ReconciliationSummary>(
       `/company-bank-accounts/${id}/reconciliation`,
     ),
+  createReconciliationSession: (id: string, body: BankReconciliationSessionCreateBody) =>
+    apiFetch<BankReconciliationSession>(`/company-bank-accounts/${id}/reconciliation-sessions`, {
+      method: "POST",
+      body,
+    }),
+  completeReconciliationSession: (id: string, sessionId: string) =>
+    apiFetch<BankReconciliationSession>(`/company-bank-accounts/${id}/reconciliation-sessions/${sessionId}/complete`, {
+      method: "POST",
+      body: {},
+    }),
   exportReconciliation: (id: string) =>
     downloadAuthenticatedFile(
       `/company-bank-accounts/${id}/reconciliation/export`,

@@ -133,7 +133,7 @@ export function DisbursementStatusPanel({ payRunId }: { payRunId: string }) {
                       />
                       <div className="flex flex-wrap gap-1">
                         <Button size="sm" disabled={saving} onClick={() => recordOutcome(row.payslip_id, "settled")}>Settled</Button>
-                        <Button size="sm" variant="danger" disabled={saving} onClick={() => recordOutcome(row.payslip_id, "failed")}>Failed</Button>
+                        <Button size="sm" variant="secondary" className="text-bad" disabled={saving} onClick={() => recordOutcome(row.payslip_id, "failed")}>Failed</Button>
                         <Button size="sm" variant="ghost" disabled={saving} onClick={() => setEditingId(null)}>Cancel</Button>
                       </div>
                     </div>

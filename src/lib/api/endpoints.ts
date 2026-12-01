@@ -25,6 +25,7 @@ import type {
   BankStatementImportResult,
   BankStatementLineCreateBody,
   BankStatementLineMatchBody,
+  BankStatementLineAllocateBody,
   Benefit,
   BenefitApplication,
   BenefitApplicationCreateBody,
@@ -953,6 +954,15 @@ export const companyBankAccountsApi = {
   ) =>
     apiFetch<BankStatementLine>(
       `/company-bank-accounts/${id}/statement-lines/${lineId}/match`,
+      { method: "POST", body },
+    ),
+  allocateStatementLine: (
+    id: string,
+    lineId: string,
+    body: BankStatementLineAllocateBody,
+  ) =>
+    apiFetch<BankStatementLine>(
+      `/company-bank-accounts/${id}/statement-lines/${lineId}/allocate`,
       { method: "POST", body },
     ),
   unmatchStatementLine: (id: string, lineId: string) =>

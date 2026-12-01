@@ -2011,6 +2011,15 @@ export interface BankStatementLineMatchBody {
   ledger_entry_id: string;
 }
 
+export interface BankStatementLineAllocationItem {
+  ledger_entry_id: string;
+  allocated_minor: number;
+}
+
+export interface BankStatementLineAllocateBody {
+  allocations: BankStatementLineAllocationItem[];
+}
+
 export interface ReconciliationSummary {
   bank_account_id: string;
   bank_balance_minor: number;

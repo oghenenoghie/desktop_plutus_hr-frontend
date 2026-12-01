@@ -108,6 +108,7 @@ function ReconciliationView({ bankAccount }: { bankAccount: CompanyBankAccount }
   const [addingLine, setAddingLine] = useState(false);
   const [importingStatement, setImportingStatement] = useState(false);
   const [matching, setMatching] = useState<BankStatementLine | null>(null);
+  const [allocating, setAllocating] = useState<BankStatementLine | null>(null);
   const { showToast } = useToast();
 
   async function exportReport() {
@@ -204,9 +205,10 @@ function ReconciliationView({ bankAccount }: { bankAccount: CompanyBankAccount }
                       <Td>{line.description}</Td>
                       <Td align="right">{formatMoney(line.amount_minor)}</Td>
                       <Td align="right">
-                        <Button variant="secondary" onClick={() => setMatching(line)}>
-                          Match
-                        </Button>
+                        <div className="flex justify-end gap-2">
+                          <Button variant="secondary" onClick={() => setMatching(line)}>Match One</Button>
+                          <Button onClick={() => setAllocating(line)}>Split Match</Button>
+                        </div>
                       </Td>
                     </tr>
                   ))}
@@ -264,10 +266,16 @@ function ReconciliationView({ bankAccount }: { bankAccount: CompanyBankAccount }
           line={matching}
           candidates={summary.data?.unmatched_ledger_entries ?? []}
           onClose={() => setMatching(null)}
-          onMatched={() => {
-            setMatching(null);
-            summary.reload();
-          }}
+          onMatched={() => { setMatching(null); summary.reload(); }}
+        />
+      ) : null}
+      {allocating ? (
+        <SplitAllocationModal
+          bankAccount={bankAccount}
+          line={allocating}
+          candidates={summary.data?.unmatched_ledger_entries ?? []}
+          onClose={() => setAllocating(null)}
+          onAllocated={() => { setAllocating(null); summary.reload(); }}
         />
       ) : null}
     </div>
@@ -485,55 +493,91 @@ function MatchModal({
   onMatched: () => void;
 }) {
   const { showToast } = useToast();
-  const [matchingId, setMatchingId] = useState<string | null>(null);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [submitting, setSubmitting] = useState(false);
 
   const signedAmount = (entry: LedgerEntry) => entry.debit_minor - entry.credit_minor;
-  const eligible = candidates.filter((entry) => signedAmount(entry) === line.amount_minor);
+  const eligible = candidates.filter((entry) => {
+    const amount = signedAmount(entry);
+    return amount !== 0 && Math.sign(amount) === Math.sign(line.amount_minor);
+  });
+  const selected = eligible.filter((entry) => selectedIds.includes(entry.id));
+  const selectedTotal = selected.reduce((total, entry) => total + signedAmount(entry), 0);
+  const exactTotal = selected.length > 0 && selectedTotal === line.amount_minor;
 
-  async function match(entryId: string) {
-    setMatchingId(entryId);
+  function toggle(entryId: string) {
+    setSelectedIds((current) =>
+      current.includes(entryId)
+        ? current.filter((id) => id !== entryId)
+        : [...current, entryId],
+    );
+  }
+
+  async function allocate() {
+    if (!exactTotal) return;
+    setSubmitting(true);
     try {
-      await companyBankAccountsApi.matchStatementLine(bankAccount.id, line.id, {
-        ledger_entry_id: entryId,
+      await companyBankAccountsApi.allocateStatementLine(bankAccount.id, line.id, {
+        allocations: selected.map((entry) => ({
+          ledger_entry_id: entry.id,
+          allocated_minor: signedAmount(entry),
+        })),
       });
       onMatched();
     } catch (err) {
-      showToast(err instanceof ApiError ? String(err.detail ?? err.message) : "Action failed.", "bad");
-      setMatchingId(null);
+      showToast(err instanceof ApiError ? String(err.detail ?? err.message) : "Allocation failed.", "bad");
+      setSubmitting(false);
     }
   }
 
   return (
     <Modal title={`Match "${line.description}"`} onClose={onClose}>
       <div className="flex flex-1 flex-col gap-4">
-        <p className="text-[13px] text-ink-soft">
-          Statement amount: <span className="font-bold text-ink">{formatMoney(line.amount_minor)}</span>.
-          Only ledger entries with a matching amount are shown.
-        </p>
+        <div className="rounded-panel border border-border bg-surface-muted p-3 text-[13px]">
+          <div className="flex justify-between gap-3">
+            <span className="text-ink-soft">Statement amount</span>
+            <strong>{formatMoney(line.amount_minor)}</strong>
+          </div>
+          <div className="mt-2 flex justify-between gap-3">
+            <span className="text-ink-soft">Selected allocation</span>
+            <strong>{formatMoney(selectedTotal)}</strong>
+          </div>
+          <p className={`mt-2 text-xs ${exactTotal ? "text-good" : "text-ink-soft"}`}>
+            {exactTotal
+              ? "The selected entries exactly reconcile this statement line."
+              : "Select one or more ledger entries until the total equals the statement amount."}
+          </p>
+        </div>
         {eligible.length === 0 ? (
-          <EmptyState label="No unmatched ledger entry has this exact amount yet." />
+          <EmptyState label="No unmatched ledger entries with the same transaction direction are available." />
         ) : (
-          <div className="flex flex-col gap-2">
+          <div className="flex max-h-80 flex-col gap-2 overflow-y-auto">
             {eligible.map((entry) => (
-              <button
+              <label
                 key={entry.id}
-                type="button"
-                onClick={() => match(entry.id)}
-                disabled={matchingId !== null}
-                className="flex items-center justify-between rounded-panel border border-border px-3 py-2.5 text-left text-[13px] hover:bg-bg disabled:opacity-50"
+                className="flex cursor-pointer items-center gap-3 rounded-panel border border-border px-3 py-2.5 text-[13px] hover:bg-bg"
               >
-                <span>
-                  <span className="font-bold">{entry.description ?? "—"}</span>
+                <input
+                  type="checkbox"
+                  checked={selectedIds.includes(entry.id)}
+                  onChange={() => toggle(entry.id)}
+                  disabled={submitting}
+                />
+                <span className="min-w-0 flex-1">
+                  <span className="block font-bold">{entry.description ?? "—"}</span>
                   <span className="block text-[11px] text-ink-soft">{formatDate(entry.created_at)}</span>
                 </span>
                 <span className="font-bold">{formatMoney(signedAmount(entry))}</span>
-              </button>
+              </label>
             ))}
           </div>
         )}
         <div className="mt-auto flex justify-end gap-3 pt-4">
           <Button type="button" variant="secondary" onClick={onClose}>
             Cancel
+          </Button>
+          <Button type="button" onClick={allocate} disabled={!exactTotal || submitting}>
+            {submitting ? "Allocating…" : "Confirm Allocation"}
           </Button>
         </div>
       </div>
@@ -837,6 +881,71 @@ function LedgerMatchModal({
           <Button type="button" variant="secondary" onClick={onClose}>
             Cancel
           </Button>
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
+function SplitAllocationModal({
+  bankAccount, line, candidates, onClose, onAllocated,
+}: {
+  bankAccount: CompanyBankAccount;
+  line: BankStatementLine;
+  candidates: LedgerEntry[];
+  onClose: () => void;
+  onAllocated: () => void;
+}) {
+  const { showToast } = useToast();
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [submitting, setSubmitting] = useState(false);
+  const signedAmount = (entry: LedgerEntry) => entry.debit_minor - entry.credit_minor;
+  const selected = candidates.filter((entry) => selectedIds.includes(entry.id));
+  const total = selected.reduce((sum, entry) => sum + signedAmount(entry), 0);
+  const exact = selected.length > 1 && total === line.amount_minor;
+
+  async function submit() {
+    setSubmitting(true);
+    try {
+      await companyBankAccountsApi.allocateStatementLine(bankAccount.id, line.id, {
+        allocations: selected.map((entry) => ({
+          ledger_entry_id: entry.id,
+          allocated_minor: signedAmount(entry),
+        })),
+      });
+      onAllocated();
+    } catch (error) {
+      showToast(error instanceof ApiError ? String(error.detail ?? error.message) : "Split allocation failed.", "bad");
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <Modal title={`Split match: ${line.description}`} onClose={onClose}>
+      <div className="flex flex-1 flex-col gap-4">
+        <p className="text-[13px] text-ink-soft">
+          Select at least two unmatched ledger entries whose signed total equals {formatMoney(line.amount_minor)}.
+        </p>
+        <div className="max-h-72 overflow-y-auto rounded-panel border border-border">
+          {candidates.map((entry) => (
+            <label key={entry.id} className="flex cursor-pointer items-center gap-3 border-b border-border px-3 py-2.5 last:border-b-0">
+              <input type="checkbox" checked={selectedIds.includes(entry.id)}
+                onChange={() => setSelectedIds((current) => current.includes(entry.id) ? current.filter((id) => id !== entry.id) : [...current, entry.id])} />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[13px] font-semibold text-ink">{entry.description ?? entry.account}</span>
+                <span className="block text-[11px] text-ink-soft">{formatDate(entry.created_at)} · {entry.account}</span>
+              </span>
+              <span className="text-[13px] font-semibold tabular-nums">{formatMoney(signedAmount(entry))}</span>
+            </label>
+          ))}
+        </div>
+        <div className="flex items-center justify-between rounded-panel bg-surface-muted px-3 py-3 text-[13px]">
+          <span>Selected total</span>
+          <span className={`font-bold tabular-nums ${exact ? "text-good" : "text-ink"}`}>{formatMoney(total)} / {formatMoney(line.amount_minor)}</span>
+        </div>
+        <div className="mt-auto flex justify-end gap-3">
+          <Button type="button" variant="secondary" onClick={onClose}>Cancel</Button>
+          <Button onClick={submit} disabled={!exact || submitting}>{submitting ? "Allocating…" : "Confirm Split Match"}</Button>
         </div>
       </div>
     </Modal>

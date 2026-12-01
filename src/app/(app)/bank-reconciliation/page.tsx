@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
@@ -117,13 +117,10 @@ function ReconciliationView({ bankAccount }: { bankAccount: CompanyBankAccount }
   const [sessionEnd, setSessionEnd] = useState("");
   const [openingBalance, setOpeningBalance] = useState("");
   const [closingBalance, setClosingBalance] = useState("");
-  const [activeSession, setActiveSession] = useState<{ id: string; status: "open" | "completed" } | null>(null);
+  const [localSession, setLocalSession] = useState<{ id: string; status: "open" | "completed" } | null>(null);
+  const activeSession = localSession ?? sessions.data?.find((item) => item.status === "open") ?? null;
   const [sessionSubmitting, setSessionSubmitting] = useState(false);
 
-  useEffect(() => {
-    const latest = sessions.data?.[0];
-    setActiveSession(latest?.status === "open" ? { id: latest.id, status: latest.status } : null);
-  }, [sessions.data]);
   const { showToast } = useToast();
 
 
@@ -136,7 +133,7 @@ function ReconciliationView({ bankAccount }: { bankAccount: CompanyBankAccount }
         opening_balance_minor: toMinorUnits(openingBalance),
         closing_balance_minor: toMinorUnits(closingBalance),
       });
-      setActiveSession({ id: session.id, status: session.status });
+      setLocalSession({ id: session.id, status: session.status });
       sessions.reload();
       showToast("Reconciliation period created. Match all statement lines before completing it.", "good");
     } catch (error) {
@@ -223,7 +220,7 @@ function ReconciliationView({ bankAccount }: { bankAccount: CompanyBankAccount }
         </div>
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-ink-soft">{activeSession ? (activeSession.status === "completed" ? "This reconciliation is completed and locked." : "Period created. Complete it after all lines are matched.") : "No reconciliation period created for this session."}</p>
-          {!activeSession ? <Button disabled={sessionSubmitting || !sessionStart || !sessionEnd || !openingBalance || !closingBalance} onClick={createSession}>{sessionSubmitting ? "Creating…" : "Create Statement Period"}</Button> : activeSession.status === "open" ? <Button disabled={sessionSubmitting} onClick={completeSession}>{sessionSubmitting ? "Completing…" : "Complete & Lock"}</Button> : null}
+          {(!activeSession || activeSession.status === "completed") ? <Button disabled={sessionSubmitting || !sessionStart || !sessionEnd || !openingBalance || !closingBalance} onClick={createSession}>{sessionSubmitting ? "Creating…" : "Create Statement Period"}</Button> : activeSession.status === "open" ? <Button disabled={sessionSubmitting} onClick={completeSession}>{sessionSubmitting ? "Completing…" : "Complete & Lock"}</Button> : null}
         </div>
       </Card>
       <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">

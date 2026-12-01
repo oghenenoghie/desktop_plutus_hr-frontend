@@ -955,6 +955,11 @@ export const companyBankAccountsApi = {
     apiFetch<ReconciliationSummary>(
       `/company-bank-accounts/${id}/reconciliation`,
     ),
+  exportReconciliation: (id: string) =>
+    downloadAuthenticatedFile(
+      `/company-bank-accounts/${id}/reconciliation/export`,
+      `bank-reconciliation-${id}.csv`,
+    ),
 };
 
 // --- pay runs ---

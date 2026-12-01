@@ -37,7 +37,7 @@ import { useAuth } from "@/lib/auth/auth-context";
 import { currencyLabel, formatDate, formatMoney, fromMinorUnits, toMinorUnits } from "@/lib/format";
 import { useApiResource } from "@/lib/hooks";
 import { withCreated } from "@/lib/records";
-import type { ApprovalInstance, Bill, BillAttachment, BillPayment, ChartAccount, CompanyBankAccount, GoodsReceipt, Vendor } from "@/lib/types";
+import type { ApprovalInstance, Bill, BillPayment, ChartAccount, CompanyBankAccount, GoodsReceipt, Vendor } from "@/lib/types";
 
 export default function BillsPage() {
   const bills = useApiResource(() => billsApi.list());
@@ -764,7 +764,7 @@ function BillPaymentModal({
             </div>
           ) : null}
         </div>
-        {error || attachmentResource.error ? <p role="alert" className="text-sm text-bad">{error || attachmentResource.error}</p> : null}
+        {error ? <p role="alert" className="text-sm text-bad">{error}</p> : null}
       </div>
     </Modal>
   );
@@ -834,7 +834,7 @@ function BillAttachmentsModal({
             {uploading ? "Uploading…" : "Upload attachment"}
           </Button>
         </form>
-        {error ? <p role="alert" className="text-sm text-bad">{error}</p> : null}
+        {error || attachmentResource.error ? <p role="alert" className="text-sm text-bad">{error || attachmentResource.error}</p> : null}
         <div className="space-y-2">
           <h3 className="text-sm font-bold">Saved attachments</h3>
           {loading ? <LoadingState /> : null}

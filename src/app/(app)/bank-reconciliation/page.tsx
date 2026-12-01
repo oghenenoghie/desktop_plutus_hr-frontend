@@ -493,6 +493,7 @@ function MatchModal({
 
 function ByLedgerAccountTab() {
   const accounts = useApiResource(() => chartAccountsApi.list());
+  const { showToast } = useToast();
   const [accountCode, setAccountCode] = useState("");
   const status = useApiResource(
     () => (accountCode ? ledgerReconciliationApi.status(accountCode) : Promise.resolve(null)),
@@ -500,10 +501,27 @@ function ByLedgerAccountTab() {
   );
   const [addingLine, setAddingLine] = useState(false);
   const [matching, setMatching] = useState<LedgerStatementLine | null>(null);
+  const [autoMatching, setAutoMatching] = useState(false);
 
   const assetAccounts = (accounts.data ?? []).filter(
     (account) => account.type === "asset" && account.is_active,
   );
+
+  async function runAutoMatch() {
+    setAutoMatching(true);
+    try {
+      const result = await ledgerReconciliationApi.autoMatch(accountCode);
+      showToast(
+        `Matched ${result.matched}; ${result.ambiguous} ambiguous; ${result.unmatched} unmatched.`,
+        "good",
+      );
+      status.reload();
+    } catch (err) {
+      showToast(err instanceof ApiError ? String(err.detail ?? err.message) : "Auto-match failed.", "bad");
+    } finally {
+      setAutoMatching(false);
+    }
+  }
 
   return (
     <div>
@@ -520,99 +538,70 @@ function ByLedgerAccountTab() {
       </Card>
 
       {accountCode ? (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <Card>
-            <CardHeader
-              title="Unmatched Statement Lines"
-              action={<Button onClick={() => setAddingLine(true)}>Import Lines</Button>}
-            />
-            {status.loading ? <LoadingState /> : null}
-            {status.error ? <ErrorState message={status.error} /> : null}
-            {status.data && status.data.unmatched_statement_lines.length === 0 ? (
-              <EmptyState label="Nothing outstanding — every statement line is matched." />
-            ) : null}
-            {status.data && status.data.unmatched_statement_lines.length > 0 ? (
-              <Table>
-                <Thead>
-                  <tr>
-                    <Th>Date</Th>
-                    <Th>Description</Th>
-                    <Th align="right">Amount</Th>
-                    <Th align="right">Actions</Th>
-                  </tr>
-                </Thead>
-                <tbody>
-                  {status.data.unmatched_statement_lines.map((line) => (
-                    <tr key={line.id}>
-                      <Td>{formatDate(line.transaction_date)}</Td>
-                      <Td>{line.description}</Td>
-                      <Td align="right">{formatMoney(line.amount_minor)}</Td>
-                      <Td align="right">
-                        <Button variant="secondary" onClick={() => setMatching(line)}>
-                          Match
-                        </Button>
-                      </Td>
-                    </tr>
-                  ))}
-                </tbody>
-              </Table>
-            ) : null}
-          </Card>
-
-          <Card>
-            <CardHeader title="Unmatched Ledger Entries" />
-            {status.data && status.data.unmatched_ledger_entries.length === 0 ? (
-              <EmptyState label="Nothing outstanding — every ledger entry is matched." />
-            ) : null}
-            {status.data && status.data.unmatched_ledger_entries.length > 0 ? (
-              <Table>
-                <Thead>
-                  <tr>
-                    <Th>Date</Th>
-                    <Th>Description</Th>
-                    <Th align="right">Debit</Th>
-                    <Th align="right">Credit</Th>
-                  </tr>
-                </Thead>
-                <tbody>
-                  {status.data.unmatched_ledger_entries.map((entry) => (
-                    <tr key={entry.id}>
-                      <Td>{formatDate(entry.created_at)}</Td>
-                      <Td>{entry.description ?? "—"}</Td>
-                      <Td align="right">{entry.debit_minor ? formatMoney(entry.debit_minor) : "—"}</Td>
-                      <Td align="right">{entry.credit_minor ? formatMoney(entry.credit_minor) : "—"}</Td>
-                    </tr>
-                  ))}
-                </tbody>
-              </Table>
-            ) : null}
-          </Card>
-        </div>
+        <>
+          <div className="mb-4 flex flex-wrap justify-end gap-2">
+            <Button variant="secondary" onClick={runAutoMatch} disabled={autoMatching}>
+              {autoMatching ? "Matching…" : "Auto-match exact transactions"}
+            </Button>
+            <Button onClick={() => setAddingLine(true)}>Import Lines</Button>
+          </div>
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <Card>
+              <CardHeader title="Unmatched Statement Lines" />
+              {status.loading ? <LoadingState /> : null}
+              {status.error ? <ErrorState message={status.error} /> : null}
+              {status.data && status.data.unmatched_statement_lines.length === 0 ? (
+                <EmptyState label="Nothing outstanding — every statement line is matched." />
+              ) : null}
+              {status.data && status.data.unmatched_statement_lines.length > 0 ? (
+                <Table>
+                  <Thead><tr><Th>Date</Th><Th>Description</Th><Th align="right">Amount</Th><Th align="right">Actions</Th></tr></Thead>
+                  <tbody>
+                    {status.data.unmatched_statement_lines.map((line) => (
+                      <tr key={line.id}>
+                        <Td>{formatDate(line.transaction_date)}</Td>
+                        <Td>{line.description}</Td>
+                        <Td align="right">{formatMoney(line.amount_minor)}</Td>
+                        <Td align="right"><Button variant="secondary" onClick={() => setMatching(line)}>Match</Button></Td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </Table>
+              ) : null}
+            </Card>
+            <Card>
+              <CardHeader title="Unmatched Ledger Entries" />
+              {status.data && status.data.unmatched_ledger_entries.length === 0 ? (
+                <EmptyState label="Nothing outstanding — every ledger entry is matched." />
+              ) : null}
+              {status.data && status.data.unmatched_ledger_entries.length > 0 ? (
+                <Table>
+                  <Thead><tr><Th>Date</Th><Th>Description</Th><Th align="right">Debit</Th><Th align="right">Credit</Th></tr></Thead>
+                  <tbody>
+                    {status.data.unmatched_ledger_entries.map((entry) => (
+                      <tr key={entry.id}>
+                        <Td>{formatDate(entry.created_at)}</Td>
+                        <Td>{entry.description ?? "—"}</Td>
+                        <Td align="right">{entry.debit_minor ? formatMoney(entry.debit_minor) : "—"}</Td>
+                        <Td align="right">{entry.credit_minor ? formatMoney(entry.credit_minor) : "—"}</Td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </Table>
+              ) : null}
+            </Card>
+          </div>
+        </>
       ) : null}
 
       {addingLine ? (
-        <ImportLedgerStatementLinesModal
-          accountCode={accountCode}
-          onClose={() => setAddingLine(false)}
-          onImported={() => {
-            setAddingLine(false);
-            status.reload();
-          }}
-        />
+        <ImportLedgerStatementLinesModal accountCode={accountCode} onClose={() => setAddingLine(false)}
+          onImported={() => { setAddingLine(false); status.reload(); }} />
       ) : null}
-
       {matching ? (
-        <LedgerMatchModal
-          line={matching}
-          candidates={status.data?.unmatched_ledger_entries ?? []}
-          onClose={() => setMatching(null)}
-          onMatched={() => {
-            setMatching(null);
-            status.reload();
-          }}
-        />
+        <LedgerMatchModal line={matching} candidates={status.data?.unmatched_ledger_entries ?? []}
+          onClose={() => setMatching(null)} onMatched={() => { setMatching(null); status.reload(); }} />
       ) : null}
-
     </div>
   );
 }

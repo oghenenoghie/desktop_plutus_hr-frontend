@@ -761,10 +761,10 @@ export const invoicesApi = {
     apiFetch<Invoice>("/invoices", { method: "POST", body }),
   send: (id: string) =>
     apiFetch<Invoice>(`/invoices/${id}/send`, { method: "POST", body: {} }),
-  pay: (id: string, cash_account_code = "cash") =>
+  pay: (id: string, cash_account_code = "cash", amount_minor?: number) =>
     apiFetch<Invoice>(`/invoices/${id}/pay`, {
       method: "POST",
-      body: { cash_account_code },
+      body: { cash_account_code, ...(amount_minor === undefined ? {} : { amount_minor }) },
     }),
   void: (id: string) =>
     apiFetch<Invoice>(`/invoices/${id}/void`, { method: "POST", body: {} }),

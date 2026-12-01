@@ -976,6 +976,7 @@ export const companyBankAccountsApi = {
     apiFetch<ReconciliationSummary>(
       `/company-bank-accounts/${id}/reconciliation`,
     ),
+  reconciliationSessions: (id: string) => apiFetch<BankReconciliationSession[]>(`/company-bank-accounts/${id}/reconciliation-sessions`),
   createReconciliationSession: (id: string, body: BankReconciliationSessionCreateBody) =>
     apiFetch<BankReconciliationSession>(`/company-bank-accounts/${id}/reconciliation-sessions`, {
       method: "POST",

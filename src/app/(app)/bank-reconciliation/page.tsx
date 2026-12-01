@@ -107,9 +107,24 @@ function ReconciliationView({ bankAccount }: { bankAccount: CompanyBankAccount }
   );
   const [addingLine, setAddingLine] = useState(false);
   const [matching, setMatching] = useState<BankStatementLine | null>(null);
+  const { showToast } = useToast();
+
+  async function exportReport() {
+    try {
+      await companyBankAccountsApi.exportReconciliation(bankAccount.id);
+      showToast("Reconciliation report downloaded.", "good");
+    } catch (error) {
+      showToast(error instanceof ApiError ? String(error.detail ?? error.message) : "Report export failed.", "bad");
+    }
+  }
 
   return (
     <div>
+      <div className="mb-4 flex justify-end">
+        <Button variant="secondary" onClick={exportReport}>
+          Export Reconciliation CSV
+        </Button>
+      </div>
       <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
         <StatTile
           label="Bank Balance"

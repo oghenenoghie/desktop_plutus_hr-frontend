@@ -546,6 +546,42 @@ function CustomerStatementTab() {
         </Card>
       ) : null}
 
+      {statement.data?.some((line) => line.transactions.length > 0) ? (
+        <Card className="mt-6">
+          <h3 className="mb-3 text-sm font-bold text-ink">Customer Statement Activity</h3>
+          <Table>
+            <Thead>
+              <tr>
+                <Th>Invoice</Th>
+                <Th>Type</Th>
+                <Th>Date</Th>
+                <Th>Reference</Th>
+                <Th>Description</Th>
+                <Th align="right">Debit</Th>
+                <Th align="right">Credit</Th>
+                <Th align="right">Balance</Th>
+              </tr>
+            </Thead>
+            <tbody>
+              {statement.data.flatMap((line) =>
+                line.transactions.map((transaction) => (
+                  <tr key={line.invoice_id + transaction.transaction_type + transaction.reference}>
+                    <Td>{line.invoice_number}</Td>
+                    <Td>{transaction.transaction_type.replaceAll("_", " ")}</Td>
+                    <Td>{formatDate(transaction.transaction_date)}</Td>
+                    <Td>{transaction.reference}</Td>
+                    <Td>{transaction.description}</Td>
+                    <Td align="right">{formatMoney(transaction.debit_minor)}</Td>
+                    <Td align="right">{formatMoney(transaction.credit_minor)}</Td>
+                    <Td align="right" className="font-bold">{formatMoney(transaction.balance_minor)}</Td>
+                  </tr>
+                )),
+              )}
+            </tbody>
+          </Table>
+        </Card>
+      ) : null}
+
       {emailing && customer ? (
         <EmailPdfModal
           title={`Email Statement — ${customer.name}`}

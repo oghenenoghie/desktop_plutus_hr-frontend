@@ -761,8 +761,11 @@ export const invoicesApi = {
     apiFetch<Invoice>("/invoices", { method: "POST", body }),
   send: (id: string) =>
     apiFetch<Invoice>(`/invoices/${id}/send`, { method: "POST", body: {} }),
-  pay: (id: string) =>
-    apiFetch<Invoice>(`/invoices/${id}/pay`, { method: "POST", body: {} }),
+  pay: (id: string, cash_account_code = "cash") =>
+    apiFetch<Invoice>(`/invoices/${id}/pay`, {
+      method: "POST",
+      body: { cash_account_code },
+    }),
   void: (id: string) =>
     apiFetch<Invoice>(`/invoices/${id}/void`, { method: "POST", body: {} }),
   downloadPdf: (id: string, filename: string) =>

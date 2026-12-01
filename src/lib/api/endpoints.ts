@@ -93,6 +93,8 @@ import type {
   EmployeeUpdateBody,
   Expense,
   ExpenseCreateBody,
+  DirectExpenditure,
+  DirectExpenditureCreateBody,
   FinalSettlement,
   FinalSettlementCreateBody,
   FixedAsset,
@@ -1008,6 +1010,14 @@ export const leaveApi = {
     apiFetch<LeaveRequest>(`/leave-requests/${id}/approve`, { method: "POST" }),
   reject: (id: string) =>
     apiFetch<LeaveRequest>(`/leave-requests/${id}/reject`, { method: "POST" }),
+};
+
+// --- direct expenditures ---
+
+export const directExpendituresApi = {
+  list: () => apiFetch<DirectExpenditure[]>("/direct-expenditures"),
+  create: (body: DirectExpenditureCreateBody) =>
+    apiFetch<DirectExpenditure>("/direct-expenditures", { method: "POST", body }),
 };
 
 // --- expenses ---

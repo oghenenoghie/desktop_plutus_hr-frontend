@@ -930,6 +930,35 @@ export interface Expense {
   reimbursed_at: string | null;
 }
 
+export interface DirectExpenditureCreateBody {
+  expense_account_id: string;
+  payment_method: "cash" | "bank";
+  bank_account_id?: string | null;
+  category: string;
+  description: string;
+  payee?: string | null;
+  reference?: string | null;
+  amount_minor: number;
+  expenditure_date: string;
+}
+
+export interface DirectExpenditure {
+  id: string;
+  expense_account_id: string;
+  bank_account_id: string | null;
+  expense_account_code: string;
+  payment_account_code: string;
+  payment_method: "cash" | "bank";
+  category: string;
+  description: string;
+  payee: string | null;
+  reference: string | null;
+  amount_minor: number;
+  expenditure_date: string;
+  created_by: string | null;
+  created_at: string;
+}
+
 // --- loans ---
 
 export interface LoanCreateBody {

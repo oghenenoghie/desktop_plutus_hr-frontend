@@ -485,55 +485,91 @@ function MatchModal({
   onMatched: () => void;
 }) {
   const { showToast } = useToast();
-  const [matchingId, setMatchingId] = useState<string | null>(null);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [submitting, setSubmitting] = useState(false);
 
   const signedAmount = (entry: LedgerEntry) => entry.debit_minor - entry.credit_minor;
-  const eligible = candidates.filter((entry) => signedAmount(entry) === line.amount_minor);
+  const eligible = candidates.filter((entry) => {
+    const amount = signedAmount(entry);
+    return amount !== 0 && Math.sign(amount) === Math.sign(line.amount_minor);
+  });
+  const selected = eligible.filter((entry) => selectedIds.includes(entry.id));
+  const selectedTotal = selected.reduce((total, entry) => total + signedAmount(entry), 0);
+  const exactTotal = selected.length > 0 && selectedTotal === line.amount_minor;
 
-  async function match(entryId: string) {
-    setMatchingId(entryId);
+  function toggle(entryId: string) {
+    setSelectedIds((current) =>
+      current.includes(entryId)
+        ? current.filter((id) => id !== entryId)
+        : [...current, entryId],
+    );
+  }
+
+  async function allocate() {
+    if (!exactTotal) return;
+    setSubmitting(true);
     try {
-      await companyBankAccountsApi.matchStatementLine(bankAccount.id, line.id, {
-        ledger_entry_id: entryId,
+      await companyBankAccountsApi.allocateStatementLine(bankAccount.id, line.id, {
+        allocations: selected.map((entry) => ({
+          ledger_entry_id: entry.id,
+          allocated_minor: signedAmount(entry),
+        })),
       });
       onMatched();
     } catch (err) {
-      showToast(err instanceof ApiError ? String(err.detail ?? err.message) : "Action failed.", "bad");
-      setMatchingId(null);
+      showToast(err instanceof ApiError ? String(err.detail ?? err.message) : "Allocation failed.", "bad");
+      setSubmitting(false);
     }
   }
 
   return (
     <Modal title={`Match "${line.description}"`} onClose={onClose}>
       <div className="flex flex-1 flex-col gap-4">
-        <p className="text-[13px] text-ink-soft">
-          Statement amount: <span className="font-bold text-ink">{formatMoney(line.amount_minor)}</span>.
-          Only ledger entries with a matching amount are shown.
-        </p>
+        <div className="rounded-panel border border-border bg-surface-muted p-3 text-[13px]">
+          <div className="flex justify-between gap-3">
+            <span className="text-ink-soft">Statement amount</span>
+            <strong>{formatMoney(line.amount_minor)}</strong>
+          </div>
+          <div className="mt-2 flex justify-between gap-3">
+            <span className="text-ink-soft">Selected allocation</span>
+            <strong>{formatMoney(selectedTotal)}</strong>
+          </div>
+          <p className={`mt-2 text-xs ${exactTotal ? "text-good" : "text-ink-soft"}`}>
+            {exactTotal
+              ? "The selected entries exactly reconcile this statement line."
+              : "Select one or more ledger entries until the total equals the statement amount."}
+          </p>
+        </div>
         {eligible.length === 0 ? (
-          <EmptyState label="No unmatched ledger entry has this exact amount yet." />
+          <EmptyState label="No unmatched ledger entries with the same transaction direction are available." />
         ) : (
-          <div className="flex flex-col gap-2">
+          <div className="flex max-h-80 flex-col gap-2 overflow-y-auto">
             {eligible.map((entry) => (
-              <button
+              <label
                 key={entry.id}
-                type="button"
-                onClick={() => match(entry.id)}
-                disabled={matchingId !== null}
-                className="flex items-center justify-between rounded-panel border border-border px-3 py-2.5 text-left text-[13px] hover:bg-bg disabled:opacity-50"
+                className="flex cursor-pointer items-center gap-3 rounded-panel border border-border px-3 py-2.5 text-[13px] hover:bg-bg"
               >
-                <span>
-                  <span className="font-bold">{entry.description ?? "—"}</span>
+                <input
+                  type="checkbox"
+                  checked={selectedIds.includes(entry.id)}
+                  onChange={() => toggle(entry.id)}
+                  disabled={submitting}
+                />
+                <span className="min-w-0 flex-1">
+                  <span className="block font-bold">{entry.description ?? "—"}</span>
                   <span className="block text-[11px] text-ink-soft">{formatDate(entry.created_at)}</span>
                 </span>
                 <span className="font-bold">{formatMoney(signedAmount(entry))}</span>
-              </button>
+              </label>
             ))}
           </div>
         )}
         <div className="mt-auto flex justify-end gap-3 pt-4">
           <Button type="button" variant="secondary" onClick={onClose}>
             Cancel
+          </Button>
+          <Button type="button" onClick={allocate} disabled={!exactTotal || submitting}>
+            {submitting ? "Allocating…" : "Confirm Allocation"}
           </Button>
         </div>
       </div>

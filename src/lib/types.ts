@@ -2011,6 +2011,10 @@ export interface BankStatementLineMatchBody {
   ledger_entry_id: string;
 }
 
+export interface BankStatementSplitMatchBody {
+  ledger_entry_ids: string[];
+}
+
 export interface ReconciliationSummary {
   bank_account_id: string;
   bank_balance_minor: number;

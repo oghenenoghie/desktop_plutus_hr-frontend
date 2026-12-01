@@ -148,7 +148,7 @@ function ReconciliationView({ bankAccount }: { bankAccount: CompanyBankAccount }
     setSessionSubmitting(true);
     try {
       const session = await companyBankAccountsApi.completeReconciliationSession(bankAccount.id, activeSession.id);
-      setActiveSession({ id: session.id, status: session.status });
+      setLocalSession({ id: session.id, status: session.status });
       sessions.reload();
       showToast("Reconciliation completed and locked.", "good");
       summary.reload();

@@ -227,13 +227,13 @@ export default function BillsPage() {
                             >
                               Record Payment
                             </Button>
-                            {bill.status === "approved" ? (
+                            {bill.status === "approved" || bill.status === "partially_paid" || bill.status === "paid" ? (
                               <ConfirmActionButton
                                 action={() => act(billsApi.void, bill)}
                                 label="Cancel & Reverse"
                                 tone="danger"
-                                confirmTitle="Cancel this approved vendor bill?"
-                                confirmMessage="A reversing journal entry will be posted. The original accounting entries will remain in the audit trail."
+                                confirmTitle="Cancel this vendor bill?"
+                                confirmMessage="Any active payment journals will be reversed first, then the original bill approval journal. All original and reversing entries remain in the audit trail."
                                 confirmLabel="Cancel & Reverse"
                               />
                             ) : null}

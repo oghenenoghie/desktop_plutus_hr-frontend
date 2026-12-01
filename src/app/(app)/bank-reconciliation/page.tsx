@@ -112,7 +112,7 @@ function ReconciliationView({ bankAccount }: { bankAccount: CompanyBankAccount }
   async function exportReport() {
     try {
       await companyBankAccountsApi.exportReconciliation(bankAccount.id);
-      showToast("Reconciliation report downloaded.", "success");
+      showToast("Reconciliation report downloaded.", "good");
     } catch (error) {
       showToast(error instanceof ApiError ? String(error.detail ?? error.message) : "Report export failed.", "bad");
     }

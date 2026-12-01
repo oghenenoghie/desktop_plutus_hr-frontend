@@ -220,24 +220,22 @@ export default function BillsPage() {
                           </>
                         ) : null}
                         {bill.status === "approved" || bill.status === "partially_paid" ? (
-                          <>
-                            <Button
-                              size="md"
-                              onClick={() => setPayingBill(bill)}
-                            >
-                              Record Payment
-                            </Button>
-                            {bill.status === "approved" ? (
-                              <ConfirmActionButton
-                                action={() => act(billsApi.void, bill)}
-                                label="Cancel & Reverse"
-                                tone="danger"
-                                confirmTitle="Cancel this approved vendor bill?"
-                                confirmMessage="A reversing journal entry will be posted. The original accounting entries will remain in the audit trail."
-                                confirmLabel="Cancel & Reverse"
-                              />
-                            ) : null}
-                          </>
+                          <Button
+                            size="md"
+                            onClick={() => setPayingBill(bill)}
+                          >
+                            Record Payment
+                          </Button>
+                        ) : null}
+                        {bill.status === "approved" || bill.status === "partially_paid" || bill.status === "paid" ? (
+                          <ConfirmActionButton
+                            action={() => act(billsApi.void, bill)}
+                            label="Cancel & Reverse"
+                            tone="danger"
+                            confirmTitle="Cancel this vendor bill?"
+                            confirmMessage="Any active payment journals will be reversed first, then the original bill approval journal. All original and reversing entries remain in the audit trail."
+                            confirmLabel="Cancel & Reverse"
+                          />
                         ) : null}
                         <Button
                           size="md"

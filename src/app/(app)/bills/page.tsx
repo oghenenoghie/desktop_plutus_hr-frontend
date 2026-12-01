@@ -787,7 +787,7 @@ function BillAttachmentsModal({
   const [title, setTitle] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState("");
-
+  const [uploading, setUploading] = useState(false);
 
   async function upload(event: React.FormEvent) {
     event.preventDefault();

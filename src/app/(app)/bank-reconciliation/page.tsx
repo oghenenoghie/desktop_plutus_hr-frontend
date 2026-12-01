@@ -122,7 +122,7 @@ function ReconciliationView({ bankAccount }: { bankAccount: CompanyBankAccount }
 
   useEffect(() => {
     const latest = sessions.data?.[0];
-    if (latest) setActiveSession({ id: latest.id, status: latest.status });
+    setActiveSession(latest?.status === "open" ? { id: latest.id, status: latest.status } : null);
   }, [sessions.data]);
   const { showToast } = useToast();
 

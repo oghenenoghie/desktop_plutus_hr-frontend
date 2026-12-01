@@ -2252,6 +2252,16 @@ export interface VendorStatementLine {
   running_balance_minor: number;
 }
 
+export interface CustomerStatementTransaction {
+  transaction_type: string;
+  transaction_date: string;
+  reference: string;
+  description: string;
+  debit_minor: number;
+  credit_minor: number;
+  balance_minor: number;
+}
+
 export interface CustomerStatementLine {
   invoice_id: string;
   invoice_number: string;
@@ -2261,6 +2271,7 @@ export interface CustomerStatementLine {
   balance_due_minor: number;
   status: InvoiceStatus;
   running_balance_minor: number;
+  transactions: CustomerStatementTransaction[];
 }
 
 // --- credit notes ---

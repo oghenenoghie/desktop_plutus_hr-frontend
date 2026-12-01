@@ -610,13 +610,13 @@ function PayInvoiceModal({
   const bankAccounts = useApiResource(() => companyBankAccountsApi.list());
   const [category, setCategory] = useState<WhtCategory>("services");
   const [paymentDate, setPaymentDate] = useState(() => new Date().toISOString().slice(0, 10));
-  const [cashAccountCode, setCashAccountCode] = useState("");
-  const selectedCashAccountCode = cashAccountCode || bankAccounts.data?.[0]?.chart_account_code || "";
+  const [bankAccountId, setBankAccountId] = useState("");
+  const selectedBankAccountId = bankAccountId || bankAccounts.data?.[0]?.id || "";
   const [submitting, setSubmitting] = useState(false);
 
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
-    if (!selectedCashAccountCode) {
+    if (!selectedBankAccountId) {
       showToast("Configure a company bank account before paying this invoice.", "bad");
       return;
     }
@@ -625,7 +625,7 @@ function PayInvoiceModal({
       await contractorInvoicesApi.pay(contractor.id, invoice.id, {
         category,
         payment_date: paymentDate,
-        cash_account_code: selectedCashAccountCode,
+        company_bank_account_id: selectedBankAccountId,
       });
       showToast("Invoice paid — WHT withheld and posted", "good");
       onPaid();
@@ -658,13 +658,13 @@ function PayInvoiceModal({
           <Label htmlFor="invoice-pay-bank">Pay From Bank Account</Label>
           <Select
             id="invoice-pay-bank"
-            value={selectedCashAccountCode}
-            onChange={(event) => setCashAccountCode(event.target.value)}
+            value={selectedBankAccountId}
+            onChange={(event) => setBankAccountId(event.target.value)}
             required
             disabled={bankAccounts.loading || !bankAccounts.data?.length}
           >
             {bankAccounts.data?.map((account) => (
-              <option key={account.id} value={account.chart_account_code}>
+              <option key={account.id} value={account.id}>
                 {account.bank_name} · {account.account_name} · {account.account_number}
               </option>
             ))}
@@ -695,7 +695,7 @@ function PayInvoiceModal({
           <Button type="button" variant="secondary" onClick={onClose}>
             Cancel
           </Button>
-          <Button type="submit" disabled={submitting || bankAccounts.loading || !selectedCashAccountCode}>
+          <Button type="submit" disabled={submitting || bankAccounts.loading || !selectedBankAccountId}>
             {submitting ? "Paying…" : "Pay Invoice"}
           </Button>
         </div>

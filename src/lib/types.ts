@@ -2331,6 +2331,12 @@ export interface LedgerReconciliationStatus {
   unmatched_ledger_entries: LedgerReconciliationLedgerEntry[];
 }
 
+export interface LedgerAutoMatchResult {
+  matched: number;
+  ambiguous: number;
+  unmatched: number;
+}
+
 // --- fixed asset transfers / revaluations ---
 
 export interface FixedAssetTransferBody {

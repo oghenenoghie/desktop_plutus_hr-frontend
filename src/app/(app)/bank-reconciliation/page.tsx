@@ -24,6 +24,7 @@ import type {
   LedgerEntry,
   LedgerReconciliationLedgerEntry,
   LedgerStatementLine,
+  LedgerStatementLineImport,
 } from "@/lib/types";
 
 export default function BankReconciliationPage() {
@@ -493,6 +494,7 @@ function MatchModal({
 
 function ByLedgerAccountTab() {
   const accounts = useApiResource(() => chartAccountsApi.list());
+  const { showToast } = useToast();
   const [accountCode, setAccountCode] = useState("");
   const status = useApiResource(
     () => (accountCode ? ledgerReconciliationApi.status(accountCode) : Promise.resolve(null)),
@@ -500,10 +502,27 @@ function ByLedgerAccountTab() {
   );
   const [addingLine, setAddingLine] = useState(false);
   const [matching, setMatching] = useState<LedgerStatementLine | null>(null);
+  const [autoMatching, setAutoMatching] = useState(false);
 
   const assetAccounts = (accounts.data ?? []).filter(
     (account) => account.type === "asset" && account.is_active,
   );
+
+  async function runAutoMatch() {
+    setAutoMatching(true);
+    try {
+      const result = await ledgerReconciliationApi.autoMatch(accountCode);
+      showToast(
+        `Matched ${result.matched}; ${result.ambiguous} ambiguous; ${result.unmatched} unmatched.`,
+        "good",
+      );
+      status.reload();
+    } catch (err) {
+      showToast(err instanceof ApiError ? String(err.detail ?? err.message) : "Auto-match failed.", "bad");
+    } finally {
+      setAutoMatching(false);
+    }
+  }
 
   return (
     <div>
@@ -520,181 +539,189 @@ function ByLedgerAccountTab() {
       </Card>
 
       {accountCode ? (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <Card>
-            <CardHeader
-              title="Unmatched Statement Lines"
-              action={<Button onClick={() => setAddingLine(true)}>Import Lines</Button>}
-            />
-            {status.loading ? <LoadingState /> : null}
-            {status.error ? <ErrorState message={status.error} /> : null}
-            {status.data && status.data.unmatched_statement_lines.length === 0 ? (
-              <EmptyState label="Nothing outstanding — every statement line is matched." />
-            ) : null}
-            {status.data && status.data.unmatched_statement_lines.length > 0 ? (
-              <Table>
-                <Thead>
-                  <tr>
-                    <Th>Date</Th>
-                    <Th>Description</Th>
-                    <Th align="right">Amount</Th>
-                    <Th align="right">Actions</Th>
-                  </tr>
-                </Thead>
-                <tbody>
-                  {status.data.unmatched_statement_lines.map((line) => (
-                    <tr key={line.id}>
-                      <Td>{formatDate(line.transaction_date)}</Td>
-                      <Td>{line.description}</Td>
-                      <Td align="right">{formatMoney(line.amount_minor)}</Td>
-                      <Td align="right">
-                        <Button variant="secondary" onClick={() => setMatching(line)}>
-                          Match
-                        </Button>
-                      </Td>
-                    </tr>
-                  ))}
-                </tbody>
-              </Table>
-            ) : null}
-          </Card>
-
-          <Card>
-            <CardHeader title="Unmatched Ledger Entries" />
-            {status.data && status.data.unmatched_ledger_entries.length === 0 ? (
-              <EmptyState label="Nothing outstanding — every ledger entry is matched." />
-            ) : null}
-            {status.data && status.data.unmatched_ledger_entries.length > 0 ? (
-              <Table>
-                <Thead>
-                  <tr>
-                    <Th>Date</Th>
-                    <Th>Description</Th>
-                    <Th align="right">Debit</Th>
-                    <Th align="right">Credit</Th>
-                  </tr>
-                </Thead>
-                <tbody>
-                  {status.data.unmatched_ledger_entries.map((entry) => (
-                    <tr key={entry.id}>
-                      <Td>{formatDate(entry.created_at)}</Td>
-                      <Td>{entry.description ?? "—"}</Td>
-                      <Td align="right">{entry.debit_minor ? formatMoney(entry.debit_minor) : "—"}</Td>
-                      <Td align="right">{entry.credit_minor ? formatMoney(entry.credit_minor) : "—"}</Td>
-                    </tr>
-                  ))}
-                </tbody>
-              </Table>
-            ) : null}
-          </Card>
-        </div>
+        <>
+          <div className="mb-4 flex flex-wrap justify-end gap-2">
+            <Button variant="secondary" onClick={runAutoMatch} disabled={autoMatching}>
+              {autoMatching ? "Matching…" : "Auto-match exact transactions"}
+            </Button>
+            <Button onClick={() => setAddingLine(true)}>Import Lines</Button>
+          </div>
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <Card>
+              <CardHeader title="Unmatched Statement Lines" />
+              {status.loading ? <LoadingState /> : null}
+              {status.error ? <ErrorState message={status.error} /> : null}
+              {status.data && status.data.unmatched_statement_lines.length === 0 ? (
+                <EmptyState label="Nothing outstanding — every statement line is matched." />
+              ) : null}
+              {status.data && status.data.unmatched_statement_lines.length > 0 ? (
+                <Table>
+                  <Thead><tr><Th>Date</Th><Th>Description</Th><Th align="right">Amount</Th><Th align="right">Actions</Th></tr></Thead>
+                  <tbody>
+                    {status.data.unmatched_statement_lines.map((line) => (
+                      <tr key={line.id}>
+                        <Td>{formatDate(line.transaction_date)}</Td>
+                        <Td>{line.description}</Td>
+                        <Td align="right">{formatMoney(line.amount_minor)}</Td>
+                        <Td align="right"><Button variant="secondary" onClick={() => setMatching(line)}>Match</Button></Td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </Table>
+              ) : null}
+            </Card>
+            <Card>
+              <CardHeader title="Unmatched Ledger Entries" />
+              {status.data && status.data.unmatched_ledger_entries.length === 0 ? (
+                <EmptyState label="Nothing outstanding — every ledger entry is matched." />
+              ) : null}
+              {status.data && status.data.unmatched_ledger_entries.length > 0 ? (
+                <Table>
+                  <Thead><tr><Th>Date</Th><Th>Description</Th><Th align="right">Debit</Th><Th align="right">Credit</Th></tr></Thead>
+                  <tbody>
+                    {status.data.unmatched_ledger_entries.map((entry) => (
+                      <tr key={entry.id}>
+                        <Td>{formatDate(entry.created_at)}</Td>
+                        <Td>{entry.description ?? "—"}</Td>
+                        <Td align="right">{entry.debit_minor ? formatMoney(entry.debit_minor) : "—"}</Td>
+                        <Td align="right">{entry.credit_minor ? formatMoney(entry.credit_minor) : "—"}</Td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </Table>
+              ) : null}
+            </Card>
+          </div>
+        </>
       ) : null}
 
       {addingLine ? (
-        <ImportLedgerStatementLinesModal
-          accountCode={accountCode}
-          onClose={() => setAddingLine(false)}
-          onImported={() => {
-            setAddingLine(false);
-            status.reload();
-          }}
-        />
+        <ImportLedgerStatementLinesModal accountCode={accountCode} onClose={() => setAddingLine(false)}
+          onImported={() => { setAddingLine(false); status.reload(); }} />
       ) : null}
-
       {matching ? (
-        <LedgerMatchModal
-          line={matching}
-          candidates={status.data?.unmatched_ledger_entries ?? []}
-          onClose={() => setMatching(null)}
-          onMatched={() => {
-            setMatching(null);
-            status.reload();
-          }}
-        />
+        <LedgerMatchModal line={matching} candidates={status.data?.unmatched_ledger_entries ?? []}
+          onClose={() => setMatching(null)} onMatched={() => { setMatching(null); status.reload(); }} />
       ) : null}
-
     </div>
   );
 }
 
+function parseBankStatementCsv(contents: string): LedgerStatementLineImport[] {
+  const rows = contents.split(/\r?\n/).filter((row) => row.trim().length > 0);
+  if (rows.length < 2) throw new Error("The CSV must contain a header and at least one transaction.");
+  const cells = (row: string) => {
+    const values: string[] = []; let value = ""; let quoted = false;
+    for (let i = 0; i < row.length; i += 1) {
+      const char = row[i];
+      if (char === '"' && row[i + 1] === '"' && quoted) { value += '"'; i += 1; }
+      else if (char === '"') quoted = !quoted;
+      else if (char === "," && !quoted) { values.push(value.trim()); value = ""; }
+      else value += char;
+    }
+    values.push(value.trim()); return values;
+  };
+  const headers = cells(rows[0]).map((value) => value.toLowerCase().replace(/[ _-]+/g, ""));
+  const index = (...names: string[]) => headers.findIndex((header) => names.includes(header));
+  const dateIndex = index("date", "transactiondate", "valuedate");
+  const descriptionIndex = index("description", "narration", "details", "transactiondetails");
+  const amountIndex = index("amount", "transactionamount");
+  const debitIndex = index("debit", "withdrawal", "moneyout");
+  const creditIndex = index("credit", "deposit", "moneyin");
+  const referenceIndex = index("reference", "ref", "transactionreference", "externalreference");
+  if (dateIndex < 0 || descriptionIndex < 0 || (amountIndex < 0 && debitIndex < 0 && creditIndex < 0))
+    throw new Error("CSV headers must include Date, Description and Amount (or Debit/Credit).");
+  const parseDate = (raw: string) => {
+    const clean = raw.trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(clean)) return clean;
+    const match = /^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/.exec(clean);
+    if (match) return `${match[3]}-${match[2].padStart(2, "0")}-${match[1].padStart(2, "0")}`;
+    throw new Error(`Unsupported transaction date: ${clean}`);
+  };
+  const parseAmount = (raw: string) => {
+    const clean = raw.replace(/[₦,$,\s]/g, "").replace(/^\((.*)\)$/, "-$1");
+    if (!clean) return 0;
+    const value = Number(clean);
+    if (!Number.isFinite(value)) throw new Error(`Invalid amount: ${raw}`);
+    return toMinorUnits(String(value));
+  };
+  return rows.slice(1).map((row, rowIndex) => {
+    const values = cells(row); const transactionDate = parseDate(values[dateIndex] ?? "");
+    const description = values[descriptionIndex] ?? "";
+    if (!description) throw new Error(`Missing description on CSV row ${rowIndex + 2}.`);
+    let amount = amountIndex >= 0 ? parseAmount(values[amountIndex] ?? "") : 0;
+    if (amountIndex < 0) {
+      const debit = debitIndex >= 0 ? parseAmount(values[debitIndex] ?? "") : 0;
+      const credit = creditIndex >= 0 ? parseAmount(values[creditIndex] ?? "") : 0;
+      if (debit > 0 && credit > 0) throw new Error(`Both debit and credit are populated on row ${rowIndex + 2}.`);
+      amount = credit > 0 ? credit : -debit;
+    }
+    if (amount === 0) throw new Error(`Zero or missing amount on CSV row ${rowIndex + 2}.`);
+    return { transaction_date: transactionDate, description, amount_minor: amount,
+      external_reference: referenceIndex >= 0 ? (values[referenceIndex] || null) : null };
+  });
+}
+
 function ImportLedgerStatementLinesModal({
-  accountCode,
-  onClose,
-  onImported,
-}: {
-  accountCode: string;
-  onClose: () => void;
-  onImported: () => void;
-}) {
+  accountCode, onClose, onImported,
+}: { accountCode: string; onClose: () => void; onImported: () => void }) {
   const { showToast } = useToast();
   const [transactionDate, setTransactionDate] = useState("");
   const [description, setDescription] = useState("");
   const [direction, setDirection] = useState<"in" | "out">("in");
   const [amount, setAmount] = useState("");
+  const [statementFile, setStatementFile] = useState<File | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   async function onSubmit(event: React.FormEvent) {
-    event.preventDefault();
-    setSubmitting(true);
+    event.preventDefault(); setSubmitting(true);
     try {
-      const minor = toMinorUnits(amount);
-      await ledgerReconciliationApi.importLines(accountCode, [
-        {
-          transaction_date: transactionDate,
-          description,
-          amount_minor: direction === "in" ? minor : -minor,
-        },
-      ]);
+      const lines = statementFile ? parseBankStatementCsv(await statementFile.text()) : [{
+        transaction_date: transactionDate, description,
+        amount_minor: direction === "in" ? toMinorUnits(amount) : -toMinorUnits(amount),
+      }];
+      await ledgerReconciliationApi.importLines(accountCode, lines);
+      showToast(`Processed ${lines.length} statement transaction(s). Duplicate rows are ignored.`, "good");
       onImported();
     } catch (err) {
-      showToast(err instanceof ApiError ? String(err.detail ?? err.message) : "Action failed.", "bad");
+      showToast(err instanceof Error ? err.message : "Statement import failed.", "bad");
       setSubmitting(false);
     }
   }
 
   return (
-    <Modal title="Import Statement Line" onClose={onClose}>
+    <Modal title="Import Bank Statement" onClose={onClose}>
       <form onSubmit={onSubmit} className="flex flex-1 flex-col gap-4">
         <div>
-          <Label htmlFor="transactionDate">Transaction Date</Label>
-          <Input
-            id="transactionDate"
-            type="date"
-            value={transactionDate}
-            onChange={(event) => setTransactionDate(event.target.value)}
-            required
-          />
+          <Label htmlFor="statementCsv">Import CSV statement</Label>
+          <Input id="statementCsv" type="file" accept=".csv,text/csv"
+            onChange={(event) => setStatementFile(event.target.files?.[0] ?? null)} />
+          <p className="mt-1 text-xs text-ink-soft">
+            Headers: Date, Description, Amount, Reference; or Date, Description, Debit, Credit, Reference.
+            Dates: YYYY-MM-DD or DD/MM/YYYY. Excel files are not supported yet.
+          </p>
         </div>
-        <div>
-          <Label htmlFor="description">Description</Label>
-          <Input
-            id="description"
-            value={description}
-            onChange={(event) => setDescription(event.target.value)}
-            placeholder="e.g. Customer deposit"
-            required
-          />
-        </div>
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <Label htmlFor="direction">Direction</Label>
-            <Select id="direction" value={direction} onChange={(event) => setDirection(event.target.value as "in" | "out")}>
-              <option value="in">Money In</option>
-              <option value="out">Money Out</option>
-            </Select>
-          </div>
-          <div>
-            <Label htmlFor="amount">Amount ({currencyLabel()})</Label>
-            <Input id="amount" value={amount} onChange={(event) => setAmount(event.target.value)} inputMode="decimal" required />
+        <div className="border-t border-border pt-4">
+          <p className="mb-3 text-sm font-semibold">Or add one transaction manually</p>
+          <div className="mb-3"><Label htmlFor="transactionDate">Transaction Date</Label>
+            <Input id="transactionDate" type="date" value={transactionDate}
+              onChange={(event) => setTransactionDate(event.target.value)} required={!statementFile} /></div>
+          <div className="mb-3"><Label htmlFor="description">Description</Label>
+            <Input id="description" value={description} onChange={(event) => setDescription(event.target.value)}
+              placeholder="e.g. Customer deposit" required={!statementFile} /></div>
+          <div className="grid grid-cols-2 gap-3">
+            <div><Label htmlFor="direction">Direction</Label>
+              <Select id="direction" value={direction} onChange={(event) => setDirection(event.target.value as "in" | "out")}>
+                <option value="in">Money In</option><option value="out">Money Out</option>
+              </Select></div>
+            <div><Label htmlFor="amount">Amount ({currencyLabel()})</Label>
+              <Input id="amount" value={amount} onChange={(event) => setAmount(event.target.value)}
+                inputMode="decimal" required={!statementFile} /></div>
           </div>
         </div>
         <div className="mt-auto flex justify-end gap-3 pt-4">
-          <Button type="button" variant="secondary" onClick={onClose}>
-            Cancel
-          </Button>
-          <Button type="submit" disabled={submitting}>
-            {submitting ? "Importing…" : "Import Line"}
-          </Button>
+          <Button type="button" variant="secondary" onClick={onClose}>Cancel</Button>
+          <Button type="submit" disabled={submitting}>{submitting ? "Importing…" : statementFile ? "Import CSV" : "Import Line"}</Button>
         </div>
       </form>
     </Modal>

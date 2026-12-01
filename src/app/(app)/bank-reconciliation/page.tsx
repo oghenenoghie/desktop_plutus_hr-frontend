@@ -24,6 +24,7 @@ import type {
   LedgerEntry,
   LedgerReconciliationLedgerEntry,
   LedgerStatementLine,
+  LedgerStatementLineImport,
 } from "@/lib/types";
 
 export default function BankReconciliationPage() {

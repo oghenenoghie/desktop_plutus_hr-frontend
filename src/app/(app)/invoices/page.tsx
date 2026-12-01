@@ -275,6 +275,7 @@ export default function InvoicesPage() {
 function InvoiceReceiptsModal({ invoice, onClose, onSaved }: { invoice: Invoice; onClose: () => void; onSaved: () => void }) {
   const { showToast } = useToast();
   const history = useApiResource(() => invoicesApi.payments(invoice.id), [invoice.id]);
+  const accounts = useApiResource(() => chartAccountsApi.list());
   const [amount, setAmount] = useState("");
   const [accountCode, setAccountCode] = useState("cash");
   const [reason, setReason] = useState("");
@@ -307,7 +308,15 @@ function InvoiceReceiptsModal({ invoice, onClose, onSaved }: { invoice: Invoice;
       </tbody></Table> : <p className="text-sm text-ink-soft">No receipts recorded yet.</p>}
       {balance > 0 ? <form onSubmit={record} className="flex flex-col gap-3 border-t border-border pt-4">
         <div><Label htmlFor="receiptAmount">Receipt amount ({currencyLabel()})</Label><Input id="receiptAmount" value={amount} onChange={(event) => setAmount(event.target.value)} inputMode="decimal" required /></div>
-        <div><Label htmlFor="receiptAccount">Cash/bank account code</Label><Input id="receiptAccount" value={accountCode} onChange={(event) => setAccountCode(event.target.value)} required /></div>
+        <div>
+          <Label htmlFor="receiptAccount">Receipt account</Label>
+          <Select value={accountCode} onChange={(event) => setAccountCode(event.target.value)} aria-label="Customer receipt account">
+            <option value="cash">Default cash account</option>
+            {(accounts.data ?? []).filter((account) => account.type === "asset" && account.is_active && account.is_posting).map((account) => (
+              <option key={account.id} value={account.code}>{account.account_number} · {account.name}</option>
+            ))}
+          </Select>
+        </div>
         <div className="flex justify-end"><Button type="submit" disabled={submitting}>{submitting ? "Recording…" : "Record Receipt"}</Button></div>
       </form> : null}
       <div className="border-t border-border pt-3"><Label htmlFor="receiptReversalReason">Reason for receipt reversal</Label><Input id="receiptReversalReason" value={reason} onChange={(event) => setReason(event.target.value)} placeholder="e.g. Duplicate bank receipt" /></div>

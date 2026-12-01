@@ -46,6 +46,8 @@ function invoiceTotal(invoice: Invoice): number {
 export default function InvoicesPage() {
   const invoices = useApiResource(() => invoicesApi.list());
   const customers = useApiResource(() => customersApi.list());
+  const paymentAccounts = useApiResource(() => chartAccountsApi.list());
+  const [paymentAccountCode, setPaymentAccountCode] = useState("cash");
   const { showToast } = useToast();
   const [creating, setCreating] = useState(false);
   const [creditingInvoice, setCreditingInvoice] = useState<Invoice | null>(
@@ -175,14 +177,29 @@ export default function InvoicesPage() {
                         </>
                       ) : null}
                       {invoice.status === "sent" ? (
-                        <ConfirmActionButton
-                          action={() => act(invoicesApi.pay, invoice)}
-                          label="Mark Paid"
-                          tone="primary"
-                          confirmTitle="Mark this customer invoice as paid?"
-                          confirmMessage={`This clears ${formatMoney(invoiceTotal(invoice))} from accounts receivable against Cash and Bank.`}
-                          confirmLabel="Mark Paid"
-                        />
+                        <div className="flex items-center gap-2">
+                          <Select
+                            value={paymentAccountCode}
+                            onChange={(event) => setPaymentAccountCode(event.target.value)}
+                            aria-label="Customer receipt account"
+                          >
+                            {(paymentAccounts.data ?? [])
+                              .filter((account) => account.type === "asset" && account.is_active && account.is_posting)
+                              .map((account) => (
+                                <option key={account.id} value={account.code}>
+                                  {account.account_number} · {account.name}
+                                </option>
+                              ))}
+                          </Select>
+                          <ConfirmActionButton
+                            action={() => act((id) => invoicesApi.pay(id, paymentAccountCode), invoice)}
+                            label="Mark Paid"
+                            tone="primary"
+                            confirmTitle="Record customer invoice payment?"
+                            confirmMessage={`This clears ${formatMoney(invoiceTotal(invoice))} from accounts receivable and debits ${paymentAccountCode}.`}
+                            confirmLabel="Record Payment"
+                          />
+                        </div>
                       ) : null}
                       {invoice.status === "sent" ||
                       invoice.status === "paid" ? (

@@ -47,7 +47,7 @@ export default function InvoicesPage() {
   const invoices = useApiResource(() => invoicesApi.list());
   const customers = useApiResource(() => customersApi.list());
   const paymentAccounts = useApiResource(() => chartAccountsApi.list());
-  const [paymentAccountCode, setPaymentAccountCode] = useState("cash");
+  const [payingInvoice, setPayingInvoice] = useState<Invoice | null>(null);
   const { showToast } = useToast();
   const [creating, setCreating] = useState(false);
   const [creditingInvoice, setCreditingInvoice] = useState<Invoice | null>(
@@ -177,29 +177,13 @@ export default function InvoicesPage() {
                         </>
                       ) : null}
                       {invoice.status === "sent" ? (
-                        <div className="flex items-center gap-2">
-                          <Select
-                            value={paymentAccountCode}
-                            onChange={(event) => setPaymentAccountCode(event.target.value)}
-                            aria-label="Customer receipt account"
-                          >
-                            {(paymentAccounts.data ?? [])
-                              .filter((account) => account.type === "asset" && account.is_active && account.is_posting)
-                              .map((account) => (
-                                <option key={account.id} value={account.code}>
-                                  {account.account_number} · {account.name}
-                                </option>
-                              ))}
-                          </Select>
-                          <ConfirmActionButton
-                            action={() => act((id) => invoicesApi.pay(id, paymentAccountCode), invoice)}
-                            label="Mark Paid"
-                            tone="primary"
-                            confirmTitle="Record customer invoice payment?"
-                            confirmMessage={`This clears ${formatMoney(invoiceTotal(invoice))} from accounts receivable and debits ${paymentAccountCode}.`}
-                            confirmLabel="Record Payment"
-                          />
-                        </div>
+                        <Button
+                          size="md"
+                          variant="primary"
+                          onClick={() => setPayingInvoice(invoice)}
+                        >
+                          Record Payment
+                        </Button>
                       ) : null}
                       {invoice.status === "sent" ||
                       invoice.status === "paid" ? (
@@ -265,6 +249,17 @@ export default function InvoicesPage() {
         />
       ) : null}
 
+      {payingInvoice ? (
+        <InvoicePaymentModal
+          invoice={payingInvoice}
+          accounts={paymentAccounts.data ?? []}
+          onClose={() => setPayingInvoice(null)}
+          onPaid={() => {
+            setPayingInvoice(null);
+            invoices.reload();
+          }}
+        />
+      ) : null}
       {creditingInvoice ? (
         <CreditNoteModal
           invoice={creditingInvoice}
@@ -679,6 +674,131 @@ function NewInvoiceModal({
           }}
         />
       ) : null}
+    </Modal>
+  );
+}
+
+
+function InvoicePaymentModal({
+  invoice,
+  accounts,
+  onClose,
+  onPaid,
+}: {
+  invoice: Invoice;
+  accounts: ChartAccount[];
+  onClose: () => void;
+  onPaid: () => void;
+}) {
+  const { showToast } = useToast();
+  const receiptAccounts = accounts
+    .filter(
+      (account) =>
+        account.type === "asset" &&
+        account.category === "current_asset" &&
+        account.code !== "accounts_receivable" &&
+        account.is_active &&
+        account.is_posting,
+    )
+    .sort(byNumber);
+  const balanceDue = Math.max(
+    invoice.balance_due_minor ?? invoiceTotal(invoice) - (invoice.amount_paid_minor ?? 0),
+    0,
+  );
+  const [accountCode, setAccountCode] = useState(
+    receiptAccounts.some((account) => account.code === "cash")
+      ? "cash"
+      : (receiptAccounts[0]?.code ?? "cash"),
+  );
+  const [amount, setAmount] = useState(() => (balanceDue / 100).toFixed(2));
+  const [submitting, setSubmitting] = useState(false);
+
+  async function onSubmit(event: React.FormEvent) {
+    event.preventDefault();
+    const amountMinor = toMinorUnits(amount);
+    if (amountMinor <= 0 || amountMinor > balanceDue) {
+      showToast("Enter a payment greater than zero and no more than the outstanding balance.", "bad");
+      return;
+    }
+    if (!receiptAccounts.some((account) => account.code === accountCode)) {
+      showToast("Choose an active cash or bank account.", "bad");
+      return;
+    }
+    setSubmitting(true);
+    try {
+      await invoicesApi.pay(invoice.id, accountCode, amountMinor);
+      showToast("Customer receipt recorded", "good");
+      onPaid();
+    } catch (err) {
+      showToast(
+        err instanceof ApiError
+          ? String(err.detail ?? err.message)
+          : "Payment failed.",
+        "bad",
+      );
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <Modal title={`Record Payment — ${invoice.invoice_number}`} onClose={onClose}>
+      <form onSubmit={onSubmit} className="flex flex-1 flex-col gap-4">
+        <div className="rounded-lg border border-line bg-surface-muted p-3 text-sm">
+          <div className="flex justify-between gap-4">
+            <span className="text-ink-soft">Invoice total</span>
+            <strong>{formatMoney(invoiceTotal(invoice))}</strong>
+          </div>
+          <div className="mt-1 flex justify-between gap-4">
+            <span className="text-ink-soft">Previously received</span>
+            <strong>{formatMoney(invoice.amount_paid_minor ?? 0)}</strong>
+          </div>
+          <div className="mt-2 flex justify-between gap-4 border-t border-line pt-2">
+            <span>Outstanding balance</span>
+            <strong>{formatMoney(balanceDue)}</strong>
+          </div>
+        </div>
+        <div>
+          <Label htmlFor="receiptAccount">Deposit Account</Label>
+          <Select
+            id="receiptAccount"
+            value={accountCode}
+            onChange={(event) => setAccountCode(event.target.value)}
+            aria-label="Customer receipt account"
+          >
+            {receiptAccounts.map((account) => (
+              <option key={account.id} value={account.code}>
+                {account.account_number} · {account.name}
+              </option>
+            ))}
+          </Select>
+          {receiptAccounts.length === 0 ? (
+            <p className="mt-1 text-xs text-danger">
+              Create an active cash or bank account in the chart of accounts before recording a receipt.
+            </p>
+          ) : null}
+        </div>
+        <div>
+          <Label htmlFor="receiptAmount">Amount Received ({currencyLabel()})</Label>
+          <Input
+            id="receiptAmount"
+            value={amount}
+            onChange={(event) => setAmount(event.target.value)}
+            inputMode="decimal"
+            required
+          />
+        </div>
+        <p className="text-xs text-ink-soft">
+          This receipt debits the selected cash/bank account and credits accounts receivable. Revenue and VAT are not posted again.
+        </p>
+        <div className="mt-auto flex justify-end gap-3 pt-2">
+          <Button type="button" variant="secondary" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button type="submit" disabled={submitting || receiptAccounts.length === 0 || balanceDue <= 0}>
+            {submitting ? "Recording…" : "Record Receipt"}
+          </Button>
+        </div>
+      </form>
     </Modal>
   );
 }

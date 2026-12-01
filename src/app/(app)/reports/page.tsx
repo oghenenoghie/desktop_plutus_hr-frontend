@@ -409,6 +409,8 @@ function VendorStatementTab() {
                       <StatusBadge status={line.status} />
                     </Td>
                     <Td align="right">{formatMoney(line.amount_minor)}</Td>
+                    <Td align="right">{formatMoney(line.amount_received_minor)}</Td>
+                    <Td align="right">{formatMoney(line.balance_due_minor)}</Td>
                     <Td align="right" className="font-bold">
                       {formatMoney(line.running_balance_minor)}
                     </Td>
@@ -518,7 +520,9 @@ function CustomerStatementTab() {
                   <Th>Customer Invoice #</Th>
                   <Th>Date</Th>
                   <Th>Status</Th>
-                  <Th align="right">Amount</Th>
+                  <Th align="right">Invoice Amount</Th>
+                  <Th align="right">Received</Th>
+                  <Th align="right">Balance Due</Th>
                   <Th align="right">Running Balance</Th>
                 </tr>
               </Thead>

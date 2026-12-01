@@ -2001,6 +2001,12 @@ export interface BankStatementLine {
   created_at: string;
 }
 
+export interface BankStatementImportResult {
+  imported: number;
+  duplicates: number;
+  lines: BankStatementLine[];
+}
+
 export interface BankStatementLineMatchBody {
   ledger_entry_id: string;
 }

@@ -106,6 +106,7 @@ function ReconciliationView({ bankAccount }: { bankAccount: CompanyBankAccount }
     [bankAccount.id],
   );
   const [addingLine, setAddingLine] = useState(false);
+  const [importingStatement, setImportingStatement] = useState(false);
   const [matching, setMatching] = useState<BankStatementLine | null>(null);
   const { showToast } = useToast();
 
@@ -118,9 +119,42 @@ function ReconciliationView({ bankAccount }: { bankAccount: CompanyBankAccount }
     }
   }
 
+  async function importStatementFile(file: File) {
+    setImportingStatement(true);
+    try {
+      const result = await companyBankAccountsApi.importStatementFile(bankAccount.id, file);
+      showToast(
+        `Imported ${result.imported} statement lines; skipped ${result.duplicates} duplicates.`,
+        "good",
+      );
+      summary.reload();
+    } catch (error) {
+      showToast(
+        error instanceof ApiError ? String(error.detail ?? error.message) : "Statement import failed.",
+        "bad",
+      );
+    } finally {
+      setImportingStatement(false);
+    }
+  }
+
   return (
     <div>
-      <div className="mb-4 flex justify-end">
+      <div className="mb-4 flex flex-wrap justify-end gap-3">
+        <label className={`inline-flex cursor-pointer items-center rounded-md border border-border px-3 py-2 text-sm font-semibold text-ink hover:bg-surface-muted ${importingStatement ? "pointer-events-none opacity-60" : ""}`}>
+          {importingStatement ? "Importing…" : "Import Statement (CSV / Excel)"}
+          <input
+            type="file"
+            accept=".csv,.xlsx,.xlsm"
+            className="sr-only"
+            disabled={importingStatement}
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              if (file) void importStatementFile(file);
+              event.target.value = "";
+            }}
+          />
+        </label>
         <Button variant="secondary" onClick={exportReport}>
           Export Reconciliation CSV
         </Button>

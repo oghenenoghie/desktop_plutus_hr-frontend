@@ -108,6 +108,7 @@ function ReconciliationView({ bankAccount }: { bankAccount: CompanyBankAccount }
   const [addingLine, setAddingLine] = useState(false);
   const [importingStatement, setImportingStatement] = useState(false);
   const [matching, setMatching] = useState<BankStatementLine | null>(null);
+  const [allocating, setAllocating] = useState<BankStatementLine | null>(null);
   const { showToast } = useToast();
 
   async function exportReport() {
@@ -204,9 +205,10 @@ function ReconciliationView({ bankAccount }: { bankAccount: CompanyBankAccount }
                       <Td>{line.description}</Td>
                       <Td align="right">{formatMoney(line.amount_minor)}</Td>
                       <Td align="right">
-                        <Button variant="secondary" onClick={() => setMatching(line)}>
-                          Match
-                        </Button>
+                        <div className="flex justify-end gap-2">
+                          <Button variant="secondary" onClick={() => setMatching(line)}>Match One</Button>
+                          <Button onClick={() => setAllocating(line)}>Split Match</Button>
+                        </div>
                       </Td>
                     </tr>
                   ))}
@@ -264,10 +266,16 @@ function ReconciliationView({ bankAccount }: { bankAccount: CompanyBankAccount }
           line={matching}
           candidates={summary.data?.unmatched_ledger_entries ?? []}
           onClose={() => setMatching(null)}
-          onMatched={() => {
-            setMatching(null);
-            summary.reload();
-          }}
+          onMatched={() => { setMatching(null); summary.reload(); }}
+        />
+      ) : null}
+      {allocating ? (
+        <SplitAllocationModal
+          bankAccount={bankAccount}
+          line={allocating}
+          candidates={summary.data?.unmatched_ledger_entries ?? []}
+          onClose={() => setAllocating(null)}
+          onAllocated={() => { setAllocating(null); summary.reload(); }}
         />
       ) : null}
     </div>
@@ -873,6 +881,71 @@ function LedgerMatchModal({
           <Button type="button" variant="secondary" onClick={onClose}>
             Cancel
           </Button>
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
+function SplitAllocationModal({
+  bankAccount, line, candidates, onClose, onAllocated,
+}: {
+  bankAccount: CompanyBankAccount;
+  line: BankStatementLine;
+  candidates: LedgerEntry[];
+  onClose: () => void;
+  onAllocated: () => void;
+}) {
+  const { showToast } = useToast();
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [submitting, setSubmitting] = useState(false);
+  const signedAmount = (entry: LedgerEntry) => entry.debit_minor - entry.credit_minor;
+  const selected = candidates.filter((entry) => selectedIds.includes(entry.id));
+  const total = selected.reduce((sum, entry) => sum + signedAmount(entry), 0);
+  const exact = selected.length > 1 && total === line.amount_minor;
+
+  async function submit() {
+    setSubmitting(true);
+    try {
+      await companyBankAccountsApi.allocateStatementLine(bankAccount.id, line.id, {
+        allocations: selected.map((entry) => ({
+          ledger_entry_id: entry.id,
+          allocated_minor: signedAmount(entry),
+        })),
+      });
+      onAllocated();
+    } catch (error) {
+      showToast(error instanceof ApiError ? String(error.detail ?? error.message) : "Split allocation failed.", "bad");
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <Modal title={`Split match: ${line.description}`} onClose={onClose}>
+      <div className="flex flex-1 flex-col gap-4">
+        <p className="text-[13px] text-ink-soft">
+          Select at least two unmatched ledger entries whose signed total equals {formatMoney(line.amount_minor)}.
+        </p>
+        <div className="max-h-72 overflow-y-auto rounded-panel border border-border">
+          {candidates.map((entry) => (
+            <label key={entry.id} className="flex cursor-pointer items-center gap-3 border-b border-border px-3 py-2.5 last:border-b-0">
+              <input type="checkbox" checked={selectedIds.includes(entry.id)}
+                onChange={() => setSelectedIds((current) => current.includes(entry.id) ? current.filter((id) => id !== entry.id) : [...current, entry.id])} />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[13px] font-semibold text-ink">{entry.description ?? entry.account}</span>
+                <span className="block text-[11px] text-ink-soft">{formatDate(entry.created_at)} · {entry.account}</span>
+              </span>
+              <span className="text-[13px] font-semibold tabular-nums">{formatMoney(signedAmount(entry))}</span>
+            </label>
+          ))}
+        </div>
+        <div className="flex items-center justify-between rounded-panel bg-surface-muted px-3 py-3 text-[13px]">
+          <span>Selected total</span>
+          <span className={`font-bold tabular-nums ${exact ? "text-good" : "text-ink"}`}>{formatMoney(total)} / {formatMoney(line.amount_minor)}</span>
+        </div>
+        <div className="mt-auto flex justify-end gap-3">
+          <Button type="button" variant="secondary" onClick={onClose}>Cancel</Button>
+          <Button onClick={submit} disabled={!exact || submitting}>{submitting ? "Allocating…" : "Confirm Split Match"}</Button>
         </div>
       </div>
     </Modal>

@@ -53,7 +53,8 @@ export default function InvoicesPage() {
   const [creditingInvoice, setCreditingInvoice] = useState<Invoice | null>(
     null,
   );
-  const [downloadingId, setDownloadingId] = useState<string | null>(null);
+
+  const [receiptingInvoice, setReceiptingInvoice] = useState<Invoice | null>(null);  const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const [emailingInvoice, setEmailingInvoice] = useState<Invoice | null>(null);
 
   const customerNameById = new Map(
@@ -176,30 +177,10 @@ export default function InvoicesPage() {
                           />
                         </>
                       ) : null}
-                      {invoice.status === "sent" ? (
-                        <div className="flex items-center gap-2">
-                          <Select
-                            value={paymentAccountCode}
-                            onChange={(event) => setPaymentAccountCode(event.target.value)}
-                            aria-label="Customer receipt account"
-                          >
-                            {(paymentAccounts.data ?? [])
-                              .filter((account) => account.type === "asset" && account.is_active && account.is_posting)
-                              .map((account) => (
-                                <option key={account.id} value={account.code}>
-                                  {account.account_number} · {account.name}
-                                </option>
-                              ))}
-                          </Select>
-                          <ConfirmActionButton
-                            action={() => act((id) => invoicesApi.pay(id, paymentAccountCode), invoice)}
-                            label="Mark Paid"
-                            tone="primary"
-                            confirmTitle="Record customer invoice payment?"
-                            confirmMessage={`This clears ${formatMoney(invoiceTotal(invoice))} from accounts receivable and debits ${paymentAccountCode}.`}
-                            confirmLabel="Record Payment"
-                          />
-                        </div>
+                      {invoice.status === "sent" || invoice.status === "paid" ? (
+                        <Button size="md" variant="primary" onClick={() => setReceiptingInvoice(invoice)}>
+                          Receipts & Balance
+                        </Button>
                       ) : null}
                       {invoice.status === "sent" ||
                       invoice.status === "paid" ? (
@@ -265,6 +246,14 @@ export default function InvoicesPage() {
         />
       ) : null}
 
+      {receiptingInvoice ? (
+        <InvoiceReceiptsModal
+          invoice={receiptingInvoice}
+          onClose={() => setReceiptingInvoice(null)}
+          onSaved={() => invoices.reload()}
+        />
+      ) : null}
+
       {creditingInvoice ? (
         <CreditNoteModal
           invoice={creditingInvoice}
@@ -277,6 +266,60 @@ export default function InvoicesPage() {
       ) : null}
     </div>
   );
+}
+
+
+function InvoiceReceiptsModal({ invoice, onClose, onSaved }: { invoice: Invoice; onClose: () => void; onSaved: () => void }) {
+  const { showToast } = useToast();
+  const history = useApiResource(() => invoicesApi.payments(invoice.id), [invoice.id]);
+  const accounts = useApiResource(() => chartAccountsApi.list());
+  const [amount, setAmount] = useState("");
+  const [accountCode, setAccountCode] = useState("cash");
+  const [reason, setReason] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  async function record(event: React.FormEvent) {
+    event.preventDefault(); setSubmitting(true);
+    try {
+      await invoicesApi.receivePayment(invoice.id, { amount_minor: toMinorUnits(amount), cash_account_code: accountCode.trim() || "cash" });
+      showToast("Customer receipt recorded", "good"); await history.reload(); setAmount(""); onSaved();
+    } catch (err) { showToast(err instanceof ApiError ? String(err.detail ?? err.message) : "Receipt failed.", "bad"); }
+    finally { setSubmitting(false); }
+  }
+  async function reverse(paymentId: string) {
+    if (reason.trim().length < 3) { showToast("Enter a reversal reason (at least 3 characters).", "bad"); return; }
+    try { await invoicesApi.reversePayment(invoice.id, paymentId, reason.trim()); showToast("Receipt reversed with a journal entry", "good"); setReason(""); await history.reload(); onSaved(); }
+    catch (err) { showToast(err instanceof ApiError ? String(err.detail ?? err.message) : "Reversal failed.", "bad"); }
+  }
+  const balance = history.data?.balance_due_minor ?? invoiceTotal(invoice);
+  return <Modal title={`Customer Receipts — ${invoice.invoice_number}`} onClose={onClose}>
+    <div className="flex flex-col gap-4">
+      <div className="grid grid-cols-3 gap-3 rounded-lg bg-surface-muted p-3 text-sm">
+        <div><span className="block text-ink-soft">Invoice total</span><strong>{formatMoney(invoiceTotal(invoice))}</strong></div>
+        <div><span className="block text-ink-soft">Received</span><strong>{formatMoney(history.data?.amount_received_minor ?? 0)}</strong></div>
+        <div><span className="block text-ink-soft">Balance due</span><strong>{formatMoney(balance)}</strong></div>
+      </div>
+      {history.loading ? <LoadingState /> : null}
+      {history.error ? <ErrorState message={history.error} /> : null}
+      {history.data?.payments.length ? <Table><Thead><tr><Th>Date</Th><Th>Account</Th><Th align="right">Amount</Th><Th>Status</Th><Th align="right">Action</Th></tr></Thead><tbody>
+        {history.data.payments.map((payment) => <tr key={payment.id}><Td>{formatDate(payment.payment_date)}</Td><Td>{payment.cash_account_code}</Td><Td align="right">{formatMoney(payment.amount_minor)}</Td><Td>{payment.reversed ? "Reversed" : "Posted"}</Td><Td align="right">{!payment.reversed ? <Button size="sm" variant="secondary" onClick={() => void reverse(payment.id)}>Reverse</Button> : "—"}</Td></tr>)}
+      </tbody></Table> : <p className="text-sm text-ink-soft">No receipts recorded yet.</p>}
+      {balance > 0 ? <form onSubmit={record} className="flex flex-col gap-3 border-t border-border pt-4">
+        <div><Label htmlFor="receiptAmount">Receipt amount ({currencyLabel()})</Label><Input id="receiptAmount" value={amount} onChange={(event) => setAmount(event.target.value)} inputMode="decimal" required /></div>
+        <div>
+          <Label htmlFor="receiptAccount">Receipt account</Label>
+          <Select value={accountCode} onChange={(event) => setAccountCode(event.target.value)} aria-label="Customer receipt account">
+            <option value="cash">Default cash account</option>
+            {(accounts.data ?? []).filter((account) => account.type === "asset" && account.is_active && account.is_posting).map((account) => (
+              <option key={account.id} value={account.code}>{account.account_number} · {account.name}</option>
+            ))}
+          </Select>
+        </div>
+        <div className="flex justify-end"><Button type="submit" disabled={submitting}>{submitting ? "Recording…" : "Record Receipt"}</Button></div>
+      </form> : null}
+      <div className="border-t border-border pt-3"><Label htmlFor="receiptReversalReason">Reason for receipt reversal</Label><Input id="receiptReversalReason" value={reason} onChange={(event) => setReason(event.target.value)} placeholder="e.g. Duplicate bank receipt" /></div>
+      <div className="flex justify-end"><Button type="button" variant="secondary" onClick={onClose}>Close</Button></div>
+    </div>
+  </Modal>;
 }
 
 function CreditNoteModal({

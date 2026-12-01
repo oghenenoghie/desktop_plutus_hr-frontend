@@ -120,6 +120,10 @@ function ReconciliationView({ bankAccount }: { bankAccount: CompanyBankAccount }
   }
 
   async function importStatementFile(file: File) {
+    if (file.size > 10 * 1024 * 1024) {
+      showToast("Statement files must be 10 MB or smaller.", "bad");
+      return;
+    }
     setImportingStatement(true);
     try {
       const result = await companyBankAccountsApi.importStatementFile(bankAccount.id, file);

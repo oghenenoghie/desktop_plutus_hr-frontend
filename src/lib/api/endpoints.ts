@@ -134,6 +134,7 @@ import type {
   InventoryWarehouseBody,
   Invoice,
   InvoiceCreateBody,
+  InvoicePayments,
   VatOptions,
   VatReport,
   IssueBranch,
@@ -766,6 +767,11 @@ export const invoicesApi = {
       method: "POST",
       body: { cash_account_code },
     }),
+  payments: (id: string) => apiFetch<InvoicePayments>(`/invoices/${id}/payments`),
+  receivePayment: (id: string, body: { amount_minor: number; cash_account_code: string }) =>
+    apiFetch<{ payment_id: string; amount_minor: number; amount_received_minor: number; balance_due_minor: number; invoice_status: string }>(`/invoices/${id}/payments`, { method: "POST", body }),
+  reversePayment: (id: string, paymentId: string, reason: string) =>
+    apiFetch<{ reversal_id: string; amount_received_minor: number; balance_due_minor: number; invoice_status: string }>(`/invoices/${id}/payments/${paymentId}/reverse`, { method: "POST", body: { reason } }),
   void: (id: string) =>
     apiFetch<Invoice>(`/invoices/${id}/void`, { method: "POST", body: {} }),
   downloadPdf: (id: string, filename: string) =>

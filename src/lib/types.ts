@@ -1484,6 +1484,19 @@ export interface Bill {
   created_at: string;
 }
 
+export interface BillAttachment {
+  id: string;
+  org_id: string;
+  bill_id: string;
+  title: string;
+  file_name: string;
+  content_type: string;
+  size_bytes: number;
+  uploaded_by: string | null;
+  created_at: string;
+  storage_url: string | null;
+}
+
 export interface BillPayment {
   id: string;
   bill_id: string;

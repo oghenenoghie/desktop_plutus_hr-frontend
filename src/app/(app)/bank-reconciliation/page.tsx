@@ -109,7 +109,47 @@ function ReconciliationView({ bankAccount }: { bankAccount: CompanyBankAccount }
   const [importingStatement, setImportingStatement] = useState(false);
   const [matching, setMatching] = useState<BankStatementLine | null>(null);
   const [allocating, setAllocating] = useState<BankStatementLine | null>(null);
+  const [sessionStart, setSessionStart] = useState("");
+  const [sessionEnd, setSessionEnd] = useState("");
+  const [openingBalance, setOpeningBalance] = useState("");
+  const [closingBalance, setClosingBalance] = useState("");
+  const [activeSession, setActiveSession] = useState<{ id: string; status: "open" | "completed" } | null>(null);
+  const [sessionSubmitting, setSessionSubmitting] = useState(false);
   const { showToast } = useToast();
+
+
+  async function createSession() {
+    setSessionSubmitting(true);
+    try {
+      const session = await companyBankAccountsApi.createReconciliationSession(bankAccount.id, {
+        statement_start_date: sessionStart,
+        statement_end_date: sessionEnd,
+        opening_balance_minor: toMinorUnits(openingBalance),
+        closing_balance_minor: toMinorUnits(closingBalance),
+      });
+      setActiveSession({ id: session.id, status: session.status });
+      showToast("Reconciliation period created. Match all statement lines before completing it.", "good");
+    } catch (error) {
+      showToast(error instanceof ApiError ? String(error.detail ?? error.message) : "Could not create reconciliation period.", "bad");
+    } finally {
+      setSessionSubmitting(false);
+    }
+  }
+
+  async function completeSession() {
+    if (!activeSession) return;
+    setSessionSubmitting(true);
+    try {
+      const session = await companyBankAccountsApi.completeReconciliationSession(bankAccount.id, activeSession.id);
+      setActiveSession({ id: session.id, status: session.status });
+      showToast("Reconciliation completed and locked.", "good");
+      summary.reload();
+    } catch (error) {
+      showToast(error instanceof ApiError ? String(error.detail ?? error.message) : "Could not complete reconciliation.", "bad");
+    } finally {
+      setSessionSubmitting(false);
+    }
+  }
 
   async function exportReport() {
     try {
@@ -160,6 +200,21 @@ function ReconciliationView({ bankAccount }: { bankAccount: CompanyBankAccount }
           Export Reconciliation CSV
         </Button>
       </div>
+
+      <Card className="mb-6">
+        <CardHeader title="Statement Period Control" />
+        <p className="mb-4 text-sm text-ink-soft">Set the statement period and balances. Completion is permitted only when every statement line is matched and opening balance plus statement movements equals the closing balance. A completed period is locked against edits and imports.</p>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div><Label htmlFor="reconStart">Statement Start</Label><Input id="reconStart" type="date" value={sessionStart} onChange={(event) => setSessionStart(event.target.value)} disabled={!!activeSession} /></div>
+          <div><Label htmlFor="reconEnd">Statement End</Label><Input id="reconEnd" type="date" value={sessionEnd} onChange={(event) => setSessionEnd(event.target.value)} disabled={!!activeSession} /></div>
+          <div><Label htmlFor="reconOpening">Opening Balance</Label><Input id="reconOpening" type="number" step="0.01" value={openingBalance} onChange={(event) => setOpeningBalance(event.target.value)} disabled={!!activeSession} /></div>
+          <div><Label htmlFor="reconClosing">Closing Balance</Label><Input id="reconClosing" type="number" step="0.01" value={closingBalance} onChange={(event) => setClosingBalance(event.target.value)} disabled={!!activeSession} /></div>
+        </div>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-ink-soft">{activeSession ? (activeSession.status === "completed" ? "This reconciliation is completed and locked." : "Period created. Complete it after all lines are matched.") : "No reconciliation period created for this session."}</p>
+          {!activeSession ? <Button disabled={sessionSubmitting || !sessionStart || !sessionEnd || !openingBalance || !closingBalance} onClick={createSession}>{sessionSubmitting ? "Creating…" : "Create Statement Period"}</Button> : activeSession.status === "open" ? <Button disabled={sessionSubmitting} onClick={completeSession}>{sessionSubmitting ? "Completing…" : "Complete & Lock"}</Button> : null}
+        </div>
+      </Card>
       <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
         <StatTile
           label="Bank Balance"

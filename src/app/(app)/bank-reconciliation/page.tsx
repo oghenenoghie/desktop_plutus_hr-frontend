@@ -485,55 +485,94 @@ function MatchModal({
   onMatched: () => void;
 }) {
   const { showToast } = useToast();
-  const [matchingId, setMatchingId] = useState<string | null>(null);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [matching, setMatching] = useState(false);
 
   const signedAmount = (entry: LedgerEntry) => entry.debit_minor - entry.credit_minor;
-  const eligible = candidates.filter((entry) => signedAmount(entry) === line.amount_minor);
+  const eligible = candidates.filter((entry) => {
+    const amount = signedAmount(entry);
+    return amount !== 0 &&
+      (amount > 0) === (line.amount_minor > 0) &&
+      Math.abs(amount) <= Math.abs(line.amount_minor);
+  });
+  const selectedTotal = eligible
+    .filter((entry) => selectedIds.includes(entry.id))
+    .reduce((total, entry) => total + signedAmount(entry), 0);
+  const totalMatches = selectedIds.length > 0 && selectedTotal === line.amount_minor;
 
-  async function match(entryId: string) {
-    setMatchingId(entryId);
+  function toggleEntry(entryId: string) {
+    setSelectedIds((current) =>
+      current.includes(entryId)
+        ? current.filter((id) => id !== entryId)
+        : [...current, entryId],
+    );
+  }
+
+  async function matchSelected() {
+    if (!totalMatches) return;
+    setMatching(true);
     try {
-      await companyBankAccountsApi.matchStatementLine(bankAccount.id, line.id, {
-        ledger_entry_id: entryId,
+      await companyBankAccountsApi.splitMatchStatementLine(bankAccount.id, line.id, {
+        ledger_entry_ids: selectedIds,
       });
       onMatched();
     } catch (err) {
       showToast(err instanceof ApiError ? String(err.detail ?? err.message) : "Action failed.", "bad");
-      setMatchingId(null);
+      setMatching(false);
     }
   }
 
   return (
     <Modal title={`Match "${line.description}"`} onClose={onClose}>
       <div className="flex flex-1 flex-col gap-4">
-        <p className="text-[13px] text-ink-soft">
-          Statement amount: <span className="font-bold text-ink">{formatMoney(line.amount_minor)}</span>.
-          Only ledger entries with a matching amount are shown.
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-ink-soft">
+          <span>
+            Statement amount: <span className="font-bold text-ink">{formatMoney(line.amount_minor)}</span>
+          </span>
+          <span>
+            Selected: <span className="font-bold text-ink">{formatMoney(selectedTotal)}</span>
+          </span>
+        </div>
+        <p className="text-[12px] text-ink-soft">
+          Select one or more ledger entries. Their signed total must equal the bank statement amount exactly.
         </p>
         {eligible.length === 0 ? (
-          <EmptyState label="No unmatched ledger entry has this exact amount yet." />
+          <EmptyState label="No eligible unmatched ledger entries are available for this amount." />
         ) : (
-          <div className="flex flex-col gap-2">
+          <div className="flex max-h-80 flex-col gap-2 overflow-y-auto">
             {eligible.map((entry) => (
-              <button
+              <label
                 key={entry.id}
-                type="button"
-                onClick={() => match(entry.id)}
-                disabled={matchingId !== null}
-                className="flex items-center justify-between rounded-panel border border-border px-3 py-2.5 text-left text-[13px] hover:bg-bg disabled:opacity-50"
+                className="flex cursor-pointer items-center justify-between gap-3 rounded-panel border border-border px-3 py-2.5 text-left text-[13px] hover:bg-bg"
               >
-                <span>
-                  <span className="font-bold">{entry.description ?? "—"}</span>
-                  <span className="block text-[11px] text-ink-soft">{formatDate(entry.created_at)}</span>
+                <span className="flex min-w-0 items-center gap-3">
+                  <input
+                    type="checkbox"
+                    checked={selectedIds.includes(entry.id)}
+                    disabled={matching}
+                    onChange={() => toggleEntry(entry.id)}
+                  />
+                  <span className="min-w-0">
+                    <span className="block truncate font-bold">{entry.description ?? "—"}</span>
+                    <span className="block text-[11px] text-ink-soft">{formatDate(entry.created_at)}</span>
+                  </span>
                 </span>
-                <span className="font-bold">{formatMoney(signedAmount(entry))}</span>
-              </button>
+                <span className="shrink-0 font-bold">{formatMoney(signedAmount(entry))}</span>
+              </label>
             ))}
           </div>
         )}
+        {selectedIds.length > 0 && !totalMatches ? (
+          <p className="text-[12px] text-warn">
+            Selected entries must total exactly {formatMoney(line.amount_minor)} before matching.
+          </p>
+        ) : null}
         <div className="mt-auto flex justify-end gap-3 pt-4">
-          <Button type="button" variant="secondary" onClick={onClose}>
+          <Button type="button" variant="secondary" onClick={onClose} disabled={matching}>
             Cancel
+          </Button>
+          <Button type="button" onClick={matchSelected} disabled={!totalMatches || matching}>
+            {matching ? "Matching…" : "Match selected entries"}
           </Button>
         </div>
       </div>

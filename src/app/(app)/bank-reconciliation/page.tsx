@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
@@ -105,6 +105,10 @@ function ReconciliationView({ bankAccount }: { bankAccount: CompanyBankAccount }
     () => companyBankAccountsApi.reconciliation(bankAccount.id),
     [bankAccount.id],
   );
+  const sessions = useApiResource(
+    () => companyBankAccountsApi.reconciliationSessions(bankAccount.id),
+    [bankAccount.id],
+  );
   const [addingLine, setAddingLine] = useState(false);
   const [importingStatement, setImportingStatement] = useState(false);
   const [matching, setMatching] = useState<BankStatementLine | null>(null);
@@ -115,6 +119,11 @@ function ReconciliationView({ bankAccount }: { bankAccount: CompanyBankAccount }
   const [closingBalance, setClosingBalance] = useState("");
   const [activeSession, setActiveSession] = useState<{ id: string; status: "open" | "completed" } | null>(null);
   const [sessionSubmitting, setSessionSubmitting] = useState(false);
+
+  useEffect(() => {
+    const latest = sessions.data?.[0];
+    if (latest) setActiveSession({ id: latest.id, status: latest.status });
+  }, [sessions.data]);
   const { showToast } = useToast();
 
 
@@ -128,6 +137,7 @@ function ReconciliationView({ bankAccount }: { bankAccount: CompanyBankAccount }
         closing_balance_minor: toMinorUnits(closingBalance),
       });
       setActiveSession({ id: session.id, status: session.status });
+      sessions.reload();
       showToast("Reconciliation period created. Match all statement lines before completing it.", "good");
     } catch (error) {
       showToast(error instanceof ApiError ? String(error.detail ?? error.message) : "Could not create reconciliation period.", "bad");
@@ -142,6 +152,7 @@ function ReconciliationView({ bankAccount }: { bankAccount: CompanyBankAccount }
     try {
       const session = await companyBankAccountsApi.completeReconciliationSession(bankAccount.id, activeSession.id);
       setActiveSession({ id: session.id, status: session.status });
+      sessions.reload();
       showToast("Reconciliation completed and locked.", "good");
       summary.reload();
     } catch (error) {

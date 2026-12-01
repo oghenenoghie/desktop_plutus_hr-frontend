@@ -2020,6 +2020,33 @@ export interface BankStatementLineAllocateBody {
   allocations: BankStatementLineAllocationItem[];
 }
 
+export interface BankReconciliationAdjustment {
+  id: string;
+  org_id: string;
+  session_id: string;
+  bank_account_id: string;
+  journal_entry_id: string;
+  statement_date: string;
+  amount_minor: number;
+  offset_account_code: string;
+  reason: string;
+  created_by: string | null;
+  created_at: string;
+  reversed: boolean;
+}
+
+export interface BankReconciliationAdjustmentCreateBody {
+  statement_date: string;
+  amount_minor: number;
+  offset_account_code: string;
+  reason: string;
+}
+
+export interface BankReconciliationAdjustmentReverseBody {
+  reversal_date: string;
+  reason: string;
+}
+
 export interface BankReconciliationSession {
   id: string;
   org_id: string;

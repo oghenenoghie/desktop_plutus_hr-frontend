@@ -701,6 +701,7 @@ function InvoicePaymentModal({
       (account) =>
         account.type === "asset" &&
         account.category === "current_asset" &&
+        account.account_number.startsWith("10") &&
         account.code !== "accounts_receivable" &&
         account.is_active &&
         account.is_posting,

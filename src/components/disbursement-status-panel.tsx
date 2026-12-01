@@ -36,7 +36,6 @@ export function DisbursementStatusPanel({ payRunId }: { payRunId: string }) {
 
   useEffect(() => {
     let active = true;
-    setLoading(true);
     payRunsApi.disbursementStatus(payRunId)
       .then((result) => { if (active) setRows(result); })
       .catch((err: unknown) => {

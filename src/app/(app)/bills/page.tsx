@@ -786,7 +786,6 @@ function BillAttachmentsModal({
   const [error, setError] = useState("");
 
   const reload = useCallback(async () => {
-    setLoading(true);
     try {
       setAttachments(await billsApi.attachments(bill.id));
       setError("");

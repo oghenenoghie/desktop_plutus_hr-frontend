@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Fragment, useCallback, useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 
 import { ApprovalHistoryPanel } from "@/components/approval-history-panel";
 import { AccountCreateModal } from "@/components/accounting/account-create-modal";
@@ -764,7 +764,7 @@ function BillPaymentModal({
             </div>
           ) : null}
         </div>
-        {error ? <p role="alert" className="text-sm text-bad">{error}</p> : null}
+        {error || attachmentResource.error ? <p role="alert" className="text-sm text-bad">{error || attachmentResource.error}</p> : null}
       </div>
     </Modal>
   );
@@ -778,27 +778,16 @@ function BillAttachmentsModal({
   bill: Bill;
   onClose: () => void;
 }) {
-  const [attachments, setAttachments] = useState<BillAttachment[]>([]);
+  const attachmentResource = useApiResource(
+    () => billsApi.attachments(bill.id),
+    [bill.id],
+  );
+  const attachments = attachmentResource.data ?? [];
+  const loading = attachmentResource.loading;
   const [title, setTitle] = useState("");
   const [file, setFile] = useState<File | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
 
-  const reload = useCallback(async () => {
-    try {
-      setAttachments(await billsApi.attachments(bill.id));
-      setError("");
-    } catch (err) {
-      setError(err instanceof ApiError ? String(err.detail ?? err.message) : "Could not load attachments.");
-    } finally {
-      setLoading(false);
-    }
-  }, [bill.id]);
-
-  useEffect(() => {
-    void reload();
-  }, [reload]);
 
   async function upload(event: React.FormEvent) {
     event.preventDefault();
@@ -815,7 +804,7 @@ function BillAttachmentsModal({
       await billsApi.uploadAttachment(bill.id, form);
       setTitle("");
       setFile(null);
-      await reload();
+      attachmentResource.reload();
     } catch (err) {
       setError(err instanceof ApiError ? String(err.detail ?? err.message) : "Upload failed.");
     } finally {

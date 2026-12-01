@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useCallback, useEffect, useState } from "react";
 
 import { ApprovalHistoryPanel } from "@/components/approval-history-panel";
 import { AccountCreateModal } from "@/components/accounting/account-create-modal";
@@ -785,7 +785,7 @@ function BillAttachmentsModal({
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
 
-  async function reload() {
+  const reload = useCallback(async () => {
     setLoading(true);
     try {
       setAttachments(await billsApi.attachments(bill.id));
@@ -795,11 +795,11 @@ function BillAttachmentsModal({
     } finally {
       setLoading(false);
     }
-  }
+  }, [bill.id]);
 
   useEffect(() => {
     void reload();
-  }, [bill.id]);
+  }, [reload]);
 
   async function upload(event: React.FormEvent) {
     event.preventDefault();

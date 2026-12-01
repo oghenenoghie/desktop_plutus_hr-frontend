@@ -1488,6 +1488,7 @@ export interface Bill {
   id: string;
   org_id: string;
   vendor_id: string;
+  accounting_category_id: string | null;
   bill_number: string;
   bill_date: string;
   due_date: string;
@@ -1540,6 +1541,7 @@ export interface BillPayment {
 
 export interface BillCreateBody {
   vendor_id: string;
+  accounting_category_id?: string | null;
   bill_number: string;
   bill_date: string;
   due_date: string;

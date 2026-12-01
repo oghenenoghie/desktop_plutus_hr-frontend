@@ -2257,6 +2257,8 @@ export interface CustomerStatementLine {
   invoice_number: string;
   issue_date: string;
   amount_minor: number;
+  amount_received_minor: number;
+  balance_due_minor: number;
   status: InvoiceStatus;
   running_balance_minor: number;
 }

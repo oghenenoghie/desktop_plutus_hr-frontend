@@ -2020,6 +2020,27 @@ export interface BankStatementLineAllocateBody {
   allocations: BankStatementLineAllocationItem[];
 }
 
+export interface BankReconciliationSession {
+  id: string;
+  org_id: string;
+  bank_account_id: string;
+  statement_start_date: string;
+  statement_end_date: string;
+  opening_balance_minor: number;
+  closing_balance_minor: number;
+  status: "open" | "completed";
+  completed_at: string | null;
+  completed_by: string | null;
+  created_at: string;
+}
+
+export interface BankReconciliationSessionCreateBody {
+  statement_start_date: string;
+  statement_end_date: string;
+  opening_balance_minor: number;
+  closing_balance_minor: number;
+}
+
 export interface ReconciliationSummary {
   bank_account_id: string;
   bank_balance_minor: number;

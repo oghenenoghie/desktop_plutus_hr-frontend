@@ -150,6 +150,11 @@ export default function InvoicesPage() {
                     ) : invoice.vat_treatment ? (
                       <span className="block text-[11px] text-ink-soft">{invoice.vat_rate_name}</span>
                     ) : null}
+                    {invoice.status !== "draft" && invoice.status !== "void" ? (
+                      <span className="mt-1 block text-[11px] text-ink-soft">
+                        Received {formatMoney(invoice.amount_paid_minor ?? 0)} · Due {formatMoney(invoice.balance_due_minor ?? invoiceTotal(invoice) - (invoice.amount_paid_minor ?? 0))}
+                      </span>
+                    ) : null}
                   </Td>
                   <Td>
                     <StatusBadge status={invoice.status} />

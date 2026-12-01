@@ -13,7 +13,7 @@ import { Select } from "@/components/ui/select";
 import { Table, Td, Th, Thead } from "@/components/ui/table";
 import { useToast } from "@/components/ui/toast";
 import { ApiError } from "@/lib/api/client";
-import { contractorInvoicesApi, contractorsApi } from "@/lib/api/endpoints";
+import { companyBankAccountsApi, contractorInvoicesApi, contractorsApi } from "@/lib/api/endpoints";
 import { currencyLabel, formatDate, formatMoney, titleCase, toMinorUnits } from "@/lib/format";
 import { useApiResource } from "@/lib/hooks";
 import type { Contractor, ContractorInvoice, WhtCategory, WhtPayment } from "@/lib/types";
@@ -607,15 +607,26 @@ function PayInvoiceModal({
   onPaid: () => void;
 }) {
   const { showToast } = useToast();
+  const bankAccounts = useApiResource(() => companyBankAccountsApi.list());
   const [category, setCategory] = useState<WhtCategory>("services");
   const [paymentDate, setPaymentDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [cashAccountCode, setCashAccountCode] = useState("");
+  const selectedCashAccountCode = cashAccountCode || bankAccounts.data?.[0]?.chart_account_code || "";
   const [submitting, setSubmitting] = useState(false);
 
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
+    if (!selectedCashAccountCode) {
+      showToast("Configure a company bank account before paying this invoice.", "bad");
+      return;
+    }
     setSubmitting(true);
     try {
-      await contractorInvoicesApi.pay(contractor.id, invoice.id, { category, payment_date: paymentDate });
+      await contractorInvoicesApi.pay(contractor.id, invoice.id, {
+        category,
+        payment_date: paymentDate,
+        cash_account_code: selectedCashAccountCode,
+      });
       showToast("Invoice paid — WHT withheld and posted", "good");
       onPaid();
     } catch (err) {
@@ -644,6 +655,33 @@ function PayInvoiceModal({
           </Select>
         </div>
         <div>
+          <Label htmlFor="invoice-pay-bank">Pay From Bank Account</Label>
+          <Select
+            id="invoice-pay-bank"
+            value={selectedCashAccountCode}
+            onChange={(event) => setCashAccountCode(event.target.value)}
+            required
+            disabled={bankAccounts.loading || !bankAccounts.data?.length}
+          >
+            {bankAccounts.data?.map((account) => (
+              <option key={account.id} value={account.chart_account_code}>
+                {account.bank_name} · {account.account_name} · {account.account_number}
+              </option>
+            ))}
+          </Select>
+          {bankAccounts.loading ? (
+            <p className="mt-1 text-xs text-ink-soft">Loading company bank accounts…</p>
+          ) : null}
+          {bankAccounts.error ? (
+            <p className="mt-1 text-xs text-danger">{bankAccounts.error}</p>
+          ) : null}
+          {!bankAccounts.loading && !bankAccounts.error && !bankAccounts.data?.length ? (
+            <p className="mt-1 text-xs text-danger">
+              No company bank accounts configured. Add one in Accounting Settings before paying.
+            </p>
+          ) : null}
+        </div>
+        <div>
           <Label htmlFor="invoice-pay-date">Payment Date</Label>
           <Input
             id="invoice-pay-date"
@@ -657,7 +695,7 @@ function PayInvoiceModal({
           <Button type="button" variant="secondary" onClick={onClose}>
             Cancel
           </Button>
-          <Button type="submit" disabled={submitting}>
+          <Button type="submit" disabled={submitting || bankAccounts.loading || !selectedCashAccountCode}>
             {submitting ? "Paying…" : "Pay Invoice"}
           </Button>
         </div>

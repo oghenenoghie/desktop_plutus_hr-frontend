@@ -135,6 +135,7 @@ test("a new customer is selected and the invoice saves with it", async ({ page }
   expect(writesTo(store, "POST", "/invoices/inv1/send")).toHaveLength(1);
   expect(invoices[0].body).toEqual({
     customer_id: acme.id,
+    accounting_category_id: null,
     invoice_number: "INV-9001",
     issue_date: "2026-11-01",
     due_date: "2026-11-30",

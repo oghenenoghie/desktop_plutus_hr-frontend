@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Fragment, use, useState } from "react";
 
 import { PageHeader } from "@/components/layout/page-header";
+import { DisbursementStatusPanel } from "@/components/disbursement-status-panel";
 import { useIsNigeria } from "@/components/region-field";
 import { StatusBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -371,6 +372,7 @@ export default function PayRunDetailPage({ params }: { params: Promise<{ id: str
           {charges.data && charges.data.charges.length > 0 ? (
             <StatutoryChargesCard charges={charges.data} />
           ) : null}
+          {run.status === "locked" ? <DisbursementStatusPanel payRunId={id} /> : null}
           {charges.error ? <ErrorState message={charges.error} /> : null}
 
           <Card>

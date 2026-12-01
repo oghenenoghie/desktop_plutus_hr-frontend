@@ -859,6 +859,21 @@ export interface Disbursement {
   skipped_employee_numbers: string[];
 }
 
+export type DisbursementStatus = "settled" | "failed";
+
+export interface DisbursementStatusLine {
+  payslip_id: string;
+  employee_id: string;
+  employee_number: string;
+  employee_name: string;
+  net_minor: number;
+  status: DisbursementStatus | null;
+  attempt_count: number;
+  latest_reference: string | null;
+  latest_note: string | null;
+  last_recorded_at: string | null;
+}
+
 export type PayslipDeliveryStatus = "sent" | "failed";
 
 export interface PayslipDelivery {

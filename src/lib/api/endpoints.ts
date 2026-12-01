@@ -81,6 +81,7 @@ import type {
   DepartmentCreateBody,
   DepartmentUpdateBody,
   Disbursement,
+  DisbursementStatusLine,
   DisciplinaryCase,
   DisciplinaryCaseCreateBody,
   DisciplinaryCaseResolveBody,
@@ -1019,6 +1020,17 @@ export const payRunsApi = {
   payslips: (id: string) => apiFetch<Payslip[]>(`/pay-runs/${id}/payslips`),
   disbursement: (id: string) =>
     apiFetch<Disbursement>(`/pay-runs/${id}/disbursement`),
+  disbursementStatus: (id: string) =>
+    apiFetch<DisbursementStatusLine[]>(`/pay-runs/${id}/disbursement-status`),
+  recordDisbursementOutcome: (
+    payRunId: string,
+    payslipId: string,
+    body: { status: "settled" | "failed"; reference?: string | null; note?: string | null },
+  ) =>
+    apiFetch<void>(
+      `/pay-runs/${payRunId}/payslips/${payslipId}/disbursement-outcome`,
+      { method: "POST", body },
+    ),
   myPayslips: () => apiFetch<Payslip[]>("/pay-runs/me/payslips"),
   deliveries: (payRunId: string, payslipId: string) =>
     apiFetch<PayslipDelivery[]>(

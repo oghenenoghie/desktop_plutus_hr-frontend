@@ -51,7 +51,7 @@ export default function BillsPage() {
   const [loadingHistoryId, setLoadingHistoryId] = useState<string | null>(null);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const [emailingBill, setEmailingBill] = useState<Bill | null>(null);
-  const [payingBill, setPayingBill] = useState<Bill | null>(null);
+  const [payingBill, setPayingBill] = useState<Bill | null>(null);\n  const [attachmentBill, setAttachmentBill] = useState<Bill | null>(null);
 
   const vendorNameById = new Map(
     (vendors.data ?? []).map((vendor) => [vendor.id, vendor.name]),
@@ -297,6 +297,9 @@ export default function BillsPage() {
         />
       ) : null}
 
+      {attachmentBill ? (
+        <BillAttachmentsModal bill={attachmentBill} onClose={() => setAttachmentBill(null)} />
+      ) : null}
       {payingBill ? (
         <BillPaymentModal
           bill={payingBill}
@@ -758,6 +761,104 @@ function BillPaymentModal({
           ) : null}
         </div>
         {error ? <p role="alert" className="text-sm text-bad">{error}</p> : null}
+      </div>
+    </Modal>
+  );
+}
+
+
+function BillAttachmentsModal({
+  bill,
+  onClose,
+}: {
+  bill: Bill;
+  onClose: () => void;
+}) {
+  const [attachments, setAttachments] = useState<BillAttachment[]>([]);
+  const [title, setTitle] = useState("");
+  const [file, setFile] = useState<File | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState("");
+
+  async function reload() {
+    setLoading(true);
+    try {
+      setAttachments(await billsApi.attachments(bill.id));
+      setError("");
+    } catch (err) {
+      setError(err instanceof ApiError ? String(err.detail ?? err.message) : "Could not load attachments.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    void reload();
+  }, [bill.id]);
+
+  async function upload(event: React.FormEvent) {
+    event.preventDefault();
+    if (!file || !title.trim()) {
+      setError("Enter a title and choose a file.");
+      return;
+    }
+    const form = new FormData();
+    form.append("title", title.trim());
+    form.append("file", file);
+    setUploading(true);
+    setError("");
+    try {
+      await billsApi.uploadAttachment(bill.id, form);
+      setTitle("");
+      setFile(null);
+      await reload();
+    } catch (err) {
+      setError(err instanceof ApiError ? String(err.detail ?? err.message) : "Upload failed.");
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  return (
+    <Modal title={`Attachments · ${bill.bill_number}`} onClose={onClose} size="lg">
+      <div className="space-y-5">
+        <form onSubmit={upload} className="space-y-3">
+          <div>
+            <Label htmlFor="bill-attachment-title">Attachment title</Label>
+            <Input id="bill-attachment-title" value={title} onChange={(event) => setTitle(event.target.value)} required />
+          </div>
+          <div>
+            <Label htmlFor="bill-attachment-file">File (PDF, image or Word document; max 10 MB)</Label>
+            <input
+              id="bill-attachment-file"
+              type="file"
+              accept=".pdf,.jpg,.jpeg,.png,.webp,.heic,.heif,.doc,.docx"
+              onChange={(event) => setFile(event.target.files?.[0] ?? null)}
+              className="block w-full text-sm"
+            />
+          </div>
+          <Button type="submit" disabled={uploading || !file || !title.trim()}>
+            {uploading ? "Uploading…" : "Upload attachment"}
+          </Button>
+        </form>
+        {error ? <p role="alert" className="text-sm text-bad">{error}</p> : null}
+        <div className="space-y-2">
+          <h3 className="text-sm font-bold">Saved attachments</h3>
+          {loading ? <LoadingState /> : null}
+          {!loading && attachments.length === 0 ? <p className="text-sm text-ink-soft">No attachments uploaded.</p> : null}
+          {attachments.map((attachment) => (
+            <div key={attachment.id} className="flex flex-wrap items-center justify-between gap-3 rounded-panel border border-border p-3">
+              <div>
+                <div className="text-sm font-semibold">{attachment.title}</div>
+                <div className="text-xs text-ink-soft">{attachment.file_name} · {(attachment.size_bytes / 1024).toFixed(0)} KB</div>
+              </div>
+              {attachment.storage_url ? (
+                <a href={attachment.storage_url} target="_blank" rel="noreferrer" className="text-sm font-semibold text-primary hover:underline">Open file</a>
+              ) : null}
+            </div>
+          ))}
+        </div>
       </div>
     </Modal>
   );

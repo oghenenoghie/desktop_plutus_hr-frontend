@@ -22,6 +22,7 @@ import type {
   BankAccount,
   BankAccountInput,
   BankStatementLine,
+  BankStatementImportResult,
   BankStatementLineCreateBody,
   BankStatementLineMatchBody,
   Benefit,
@@ -929,6 +930,14 @@ export const companyBankAccountsApi = {
     apiFetch<BankStatementLine[]>(
       `/company-bank-accounts/${id}/statement-lines`,
     ),
+  importStatementFile: (id: string, file: File) => {
+    const formData = new FormData();
+    formData.append("file", file);
+    return uploadFile<BankStatementImportResult>(
+      `/company-bank-accounts/${id}/statement-lines/import`,
+      formData,
+    );
+  },
   addStatementLine: (id: string, body: BankStatementLineCreateBody) =>
     apiFetch<BankStatementLine>(
       `/company-bank-accounts/${id}/statement-lines`,

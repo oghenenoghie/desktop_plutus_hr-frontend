@@ -13,11 +13,11 @@ import { EmptyState, ErrorState, LoadingState } from "@/components/ui/data-state
 import { Table, Td, Th, Thead } from "@/components/ui/table";
 import { useToast } from "@/components/ui/toast";
 import { ApiError } from "@/lib/api/client";
-import { approvalInstancesApi, expensesApi } from "@/lib/api/endpoints";
+import { approvalInstancesApi, chartAccountsApi, companyBankAccountsApi, directExpendituresApi, expensesApi } from "@/lib/api/endpoints";
 import { currencyLabel, formatDate, formatMoney, fromMinorUnits, toMinorUnits } from "@/lib/format";
 import { useAuth } from "@/lib/auth/auth-context";
 import { useApiResource } from "@/lib/hooks";
-import type { ApprovalInstance, Expense, ExpenseCreateBody, ExpenseStatus } from "@/lib/types";
+import type { ApprovalInstance, ChartAccount, CompanyBankAccount, DirectExpenditure, DirectExpenditureCreateBody, Expense, ExpenseCreateBody, ExpenseStatus } from "@/lib/types";
 
 const NEXT_ACTION: Partial<Record<ExpenseStatus, { label: string; run: (id: string) => Promise<unknown> }>> = {
   pending: { label: "Approve", run: (id) => expensesApi.approve(id) },
@@ -29,6 +29,9 @@ export default function ExpensesPage() {
   const canViewAll = ["admin", "payroll_manager", "accountant", "manager", "auditor"].includes(user?.role ?? "");
   const canManageExpenses = ["admin", "payroll_manager", "accountant"].includes(user?.role ?? "");
   const expenses = useApiResource(() => canViewAll ? expensesApi.list() : expensesApi.mine(), [canViewAll]);
+  const directExpenditures = useApiResource(() => canManageExpenses ? directExpendituresApi.list() : Promise.resolve([]), [canManageExpenses]);
+  const chartAccounts = useApiResource(() => canManageExpenses ? chartAccountsApi.list() : Promise.resolve([]), [canManageExpenses]);
+  const companyBankAccounts = useApiResource(() => canManageExpenses ? companyBankAccountsApi.list() : Promise.resolve([]), [canManageExpenses]);
   const { showToast } = useToast();
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [category, setCategory] = useState("");
@@ -39,6 +42,16 @@ export default function ExpensesPage() {
   const [submitting, setSubmitting] = useState(false);
   const [history, setHistory] = useState<Record<string, ApprovalInstance | null>>({});
   const [loadingHistoryId, setLoadingHistoryId] = useState<string | null>(null);
+  const [directCategory, setDirectCategory] = useState("");
+  const [directDescription, setDirectDescription] = useState("");
+  const [directAmount, setDirectAmount] = useState("");
+  const [directDate, setDirectDate] = useState(new Date().toISOString().slice(0, 10));
+  const [directPayee, setDirectPayee] = useState("");
+  const [directReference, setDirectReference] = useState("");
+  const [directExpenseAccountId, setDirectExpenseAccountId] = useState("");
+  const [directPaymentMethod, setDirectPaymentMethod] = useState<"cash" | "bank">("cash");
+  const [directBankAccountId, setDirectBankAccountId] = useState("");
+  const [savingDirect, setSavingDirect] = useState(false);
 
   async function act(run: (id: string) => Promise<unknown>, id: string, successMessage: string) {
     try {
@@ -81,6 +94,42 @@ export default function ExpensesPage() {
     }
   }
 
+  async function submitDirectExpenditure(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const amountMinor = toMinorUnits(directAmount);
+    if (amountMinor <= 0 || !directExpenseAccountId || !directCategory.trim() || !directDescription.trim()) {
+      showToast("Complete the expenditure details and enter an amount greater than zero.", "bad");
+      return;
+    }
+    if (directPaymentMethod === "bank" && !directBankAccountId) {
+      showToast("Select the company bank account used for payment.", "bad");
+      return;
+    }
+    const body: DirectExpenditureCreateBody = {
+      expense_account_id: directExpenseAccountId,
+      payment_method: directPaymentMethod,
+      bank_account_id: directPaymentMethod === "bank" ? directBankAccountId : null,
+      category: directCategory.trim(),
+      description: directDescription.trim(),
+      payee: directPayee.trim() || null,
+      reference: directReference.trim() || null,
+      amount_minor: amountMinor,
+      expenditure_date: directDate,
+    };
+    setSavingDirect(true);
+    try {
+      await directExpendituresApi.create(body);
+      showToast("Expenditure recorded and payment journal posted.", "good");
+      setDirectCategory(""); setDirectDescription(""); setDirectAmount(""); setDirectPayee(""); setDirectReference("");
+      setDirectExpenseAccountId(""); setDirectBankAccountId("");
+      directExpenditures.reload();
+    } catch (err) {
+      showToast(err instanceof ApiError ? String(err.detail ?? err.message) : "Could not record expenditure.", "bad");
+    } finally {
+      setSavingDirect(false);
+    }
+  }
+
   async function toggleHistory(expenseId: string) {
     if (expandedId === expenseId) {
       setExpandedId(null);
@@ -105,7 +154,26 @@ export default function ExpensesPage() {
 
   return (
     <div>
-      <PageHeader title="Expense Reimbursement" subtitle={canViewAll ? "Claims, approvals and taxable/non-taxable handling" : "Submit and track your expense claims"} />
+      <PageHeader title="Expenses" subtitle={canViewAll ? "Employee claims and direct business expenditure" : "Submit and track your expense claims"} />
+
+      {canManageExpenses ? (
+        <Card className="mb-5">
+          <div className="mb-4"><h2 className="text-lg font-semibold">Record direct expenditure</h2><p className="text-sm text-muted-foreground">Record an expense already paid from cash or a company bank account. The accounting journal is posted immediately.</p></div>
+          <form onSubmit={submitDirectExpenditure} className="grid gap-4 md:grid-cols-2">
+            <div><Label htmlFor="direct-category">Category</Label><Input id="direct-category" value={directCategory} onChange={(event) => setDirectCategory(event.target.value)} maxLength={64} required placeholder="e.g. Office supplies" /></div>
+            <div><Label htmlFor="direct-date">Payment date</Label><Input id="direct-date" type="date" value={directDate} onChange={(event) => setDirectDate(event.target.value)} required /></div>
+            <div><Label htmlFor="direct-expense-account">Expense account</Label><select id="direct-expense-account" className="w-full rounded-md border border-border bg-bg px-3 py-2 text-sm" value={directExpenseAccountId} onChange={(event) => setDirectExpenseAccountId(event.target.value)} required><option value="">Select expense account</option>{(chartAccounts.data ?? []).filter((account: ChartAccount) => account.type === "expense" && account.is_active && account.is_posting).map((account: ChartAccount) => <option key={account.id} value={account.id}>{account.account_number} · {account.name}</option>)}</select></div>
+            <div><Label htmlFor="direct-amount">Amount ({currencyLabel()})</Label><Input id="direct-amount" type="number" min={fromMinorUnits(1)} step={fromMinorUnits(1)} value={directAmount} onChange={(event) => setDirectAmount(event.target.value)} required /></div>
+            <div><Label htmlFor="direct-payment-method">Paid from</Label><select id="direct-payment-method" className="w-full rounded-md border border-border bg-bg px-3 py-2 text-sm" value={directPaymentMethod} onChange={(event) => setDirectPaymentMethod(event.target.value as "cash" | "bank")}><option value="cash">Cash</option><option value="bank">Company bank account</option></select></div>
+            {directPaymentMethod === "bank" ? <div><Label htmlFor="direct-bank-account">Company bank account</Label><select id="direct-bank-account" className="w-full rounded-md border border-border bg-bg px-3 py-2 text-sm" value={directBankAccountId} onChange={(event) => setDirectBankAccountId(event.target.value)} required><option value="">Select bank account</option>{(companyBankAccounts.data ?? []).map((account: CompanyBankAccount) => <option key={account.id} value={account.id}>{account.bank_name} · {account.account_number}</option>)}</select></div> : null}
+            <div><Label htmlFor="direct-payee">Payee (optional)</Label><Input id="direct-payee" value={directPayee} onChange={(event) => setDirectPayee(event.target.value)} maxLength={255} /></div>
+            <div><Label htmlFor="direct-reference">Reference (optional)</Label><Input id="direct-reference" value={directReference} onChange={(event) => setDirectReference(event.target.value)} maxLength={100} /></div>
+            <div className="md:col-span-2"><Label htmlFor="direct-description">Description</Label><Textarea id="direct-description" rows={2} value={directDescription} onChange={(event) => setDirectDescription(event.target.value)} maxLength={500} required /></div>
+            <div className="md:col-span-2"><Button type="submit" disabled={savingDirect || !directExpenseAccountId || !directCategory.trim() || !directDescription.trim() || !directAmount || (directPaymentMethod === "bank" && !directBankAccountId)}>{savingDirect ? "Posting…" : "Record and pay expenditure"}</Button></div>
+          </form>
+          <div className="mt-5 border-t border-border pt-4"><h3 className="mb-3 font-semibold">Recent direct expenditures</h3>{directExpenditures.loading ? <LoadingState /> : null}{directExpenditures.error ? <ErrorState message={directExpenditures.error} /> : null}{directExpenditures.data?.length ? <Table><Thead><tr><Th>Category</Th><Th>Description</Th><Th>Date</Th><Th>Paid from</Th><Th align="right">Amount</Th></tr></Thead><tbody>{directExpenditures.data.map((item: DirectExpenditure) => <tr key={item.id}><Td>{item.category}</Td><Td>{item.description}</Td><Td>{formatDate(item.expenditure_date)}</Td><Td>{item.payment_method === "cash" ? "Cash" : item.payment_account_code}</Td><Td align="right">{formatMoney(item.amount_minor)}</Td></tr>)}</tbody></Table> : <EmptyState label="No direct expenditures recorded yet." />}</div>
+        </Card>
+      ) : null}
 
       <Card className="mb-5">
         <form onSubmit={submitExpense} className="grid gap-4 md:grid-cols-2">

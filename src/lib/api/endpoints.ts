@@ -1016,6 +1016,11 @@ export const companyBankAccountsApi = {
     apiFetch<PayrollReconciliationSummary>(`/company-bank-accounts/${id}/payroll-reconciliation`),
   payrollExceptions: (bankAccountId: string) =>
     apiFetch<PayrollReconciliationException[]>(`/company-bank-accounts/${bankAccountId}/payroll-exceptions`),
+  exportPayrollExceptions: (bankAccountId: string) =>
+    downloadAuthenticatedFile(
+      `/company-bank-accounts/${bankAccountId}/payroll-exceptions/export`,
+      `payroll-exceptions-${bankAccountId}.csv`,
+    ),
   resolvePayrollException: (bankAccountId: string, exceptionId: string, resolutionNote: string) =>
     apiFetch<PayrollReconciliationException>(`/company-bank-accounts/${bankAccountId}/payroll-exceptions/${exceptionId}/resolve`, {
       method: "POST",

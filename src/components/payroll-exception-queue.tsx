@@ -41,11 +41,17 @@ export function PayrollExceptionQueue({ bankAccountId }: { bankAccountId: string
 
   const open = (resource.data ?? []).filter((item) => item.status === "open");
   const resolved = (resource.data ?? []).filter((item) => item.status === "resolved");
+  const openExposure = open.reduce((total, item) => total + item.amount_minor, 0);
 
   return (
     <Card>
       <CardHeader title="Payroll reconciliation exceptions" />
       <div className="mb-3 flex justify-end"><Button size="sm" variant="secondary" onClick={() => companyBankAccountsApi.exportPayrollExceptions(bankAccountId)}>Export CSV</Button></div>
+      <div className="mb-4 grid gap-3 sm:grid-cols-3">
+        <div className="rounded-panel border border-border p-3"><p className="text-xs text-ink-soft">Open exceptions</p><p className="text-xl font-bold tabular-nums">{open.length}</p></div>
+        <div className="rounded-panel border border-border p-3"><p className="text-xs text-ink-soft">Open exposure</p><p className="text-xl font-bold tabular-nums">{formatMoney(openExposure)}</p></div>
+        <div className="rounded-panel border border-border p-3"><p className="text-xs text-ink-soft">Resolved items</p><p className="text-xl font-bold tabular-nums">{resolved.length}</p></div>
+      </div>
       <p className="mb-3 text-sm text-ink-soft">
         Review outstanding statement balances and allocations linked to reversed pay runs. Resolving an item requires a note and is audit logged; it does not alter bank transactions or payroll allocations.
       </p>

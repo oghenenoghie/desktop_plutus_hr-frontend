@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { PayrollMatchSuggestions } from "@/components/payroll-match-suggestions";
+import { PayrollExceptionQueue } from "@/components/payroll-exception-queue";
 import { Card, CardHeader } from "@/components/ui/card";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/data-state";
 import { Label } from "@/components/ui/input";
@@ -44,7 +45,6 @@ export function PayrollReconciliationTab() {
     return totals;
   }, [summary.data]);
   const lockedRuns = (runs.data ?? []).filter((item) => item.status === "locked");
-  const { showToast } = useToast();
 
   async function refresh() {
     summary.reload();
@@ -108,6 +108,7 @@ export function PayrollReconciliationTab() {
           )}
         </Card>
       ) : null}
+      {bankAccount ? <PayrollExceptionQueue bankAccountId={bankAccount.id} /> : null}
     </div>
   );
 }

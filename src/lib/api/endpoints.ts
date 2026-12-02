@@ -31,6 +31,7 @@ import type {
   PayrollReconciliationSummary,
   PayrollMatchSuggestion,
   PayrollStatementAllocation,
+  PayrollReconciliationException,
   BankStatementLineCreateBody,
   BankStatementLineMatchBody,
   BankStatementLineAllocateBody,
@@ -1013,6 +1014,23 @@ export const companyBankAccountsApi = {
     }),
   payrollReconciliation: (id: string) =>
     apiFetch<PayrollReconciliationSummary>(`/company-bank-accounts/${id}/payroll-reconciliation`),
+  refreshPayrollExceptions: (bankAccountId: string) =>
+    apiFetch<PayrollReconciliationException[]>(`/company-bank-accounts/${bankAccountId}/payroll-exceptions/refresh`, {
+      method: "POST",
+      body: {},
+    }),
+  payrollExceptions: (bankAccountId: string) =>
+    apiFetch<PayrollReconciliationException[]>(`/company-bank-accounts/${bankAccountId}/payroll-exceptions`),
+  exportPayrollExceptions: (bankAccountId: string) =>
+    downloadAuthenticatedFile(
+      `/company-bank-accounts/${bankAccountId}/payroll-exceptions/export`,
+      `payroll-exceptions-${bankAccountId}.csv`,
+    ),
+  resolvePayrollException: (bankAccountId: string, exceptionId: string, resolutionNote: string) =>
+    apiFetch<PayrollReconciliationException>(`/company-bank-accounts/${bankAccountId}/payroll-exceptions/${exceptionId}/resolve`, {
+      method: "POST",
+      body: { resolution_note: resolutionNote },
+    }),
   payrollMatchSuggestions: (bankAccountId: string, lineId: string) =>
     apiFetch<PayrollMatchSuggestion[]>(`/company-bank-accounts/${bankAccountId}/statement-lines/${lineId}/payroll-match-suggestions`),
   allocatePayrollStatementLine: (bankAccountId: string, lineId: string, payslipId: string, allocatedMinor: number) =>

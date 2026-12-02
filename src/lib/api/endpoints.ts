@@ -28,6 +28,9 @@ import type {
   BankReconciliationAdjustmentReverseBody,
   BankReconciliationSessionCreateBody,
   BankStatementImportResult,
+  PayrollReconciliationSummary,
+  PayrollAutoMatchResult,
+  PayrollStatementAllocation,
   BankStatementLineCreateBody,
   BankStatementLineMatchBody,
   BankStatementLineAllocateBody,
@@ -285,6 +288,7 @@ import type {
   StocktakeStatus,
   ValuationReport,
   VarianceReport,
+  PayRunDisbursementReconciliation,
 } from "@/lib/types";
 
 // --- auth ---
@@ -1003,6 +1007,20 @@ export const companyBankAccountsApi = {
       method: "POST",
       body,
     }),
+  classifyPayrollStatementLine: (id: string, lineId: string) =>
+    apiFetch<BankStatementLine>(`/company-bank-accounts/${id}/statement-lines/${lineId}/classify-payroll`, {
+      method: "POST", body: {},
+    }),
+  autoMatchPayrollStatementLines: (id: string) =>
+    apiFetch<PayrollAutoMatchResult>(`/company-bank-accounts/${id}/payroll-reconciliation/auto-match`, {
+      method: "POST", body: {},
+    }),
+  payrollReconciliation: (id: string) =>
+    apiFetch<PayrollReconciliationSummary>(`/company-bank-accounts/${id}/payroll-reconciliation`),
+  allocatePayrollStatementLine: (bankAccountId: string, lineId: string, payslipId: string, allocatedMinor: number) =>
+    apiFetch<PayrollStatementAllocation>(`/company-bank-accounts/${bankAccountId}/statement-lines/${lineId}/payroll-allocations`, {
+      method: "POST", body: { payslip_id: payslipId, allocated_minor: allocatedMinor },
+    }),
   exportReconciliation: (id: string) =>
     downloadAuthenticatedFile(
       `/company-bank-accounts/${id}/reconciliation/export`,
@@ -1022,6 +1040,10 @@ export const payRunsApi = {
     apiFetch<Disbursement>(`/pay-runs/${id}/disbursement`),
   disbursementStatus: (id: string) =>
     apiFetch<DisbursementStatusLine[]>(`/pay-runs/${id}/disbursement-status`),
+  disbursementReconciliation: (id: string) =>
+    apiFetch<PayRunDisbursementReconciliation>(
+      `/pay-runs/${id}/disbursement-reconciliation`,
+    ),
   recordDisbursementOutcome: (
     payRunId: string,
     payslipId: string,

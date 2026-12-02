@@ -859,6 +859,21 @@ export interface Disbursement {
   skipped_employee_numbers: string[];
 }
 
+export interface PayRunDisbursementReconciliation {
+  pay_run_id: string;
+  employee_count: number;
+  expected_total_minor: number;
+  settled_total_minor: number;
+  failed_total_minor: number;
+  pending_total_minor: number;
+  outstanding_total_minor: number;
+  settled_count: number;
+  failed_count: number;
+  pending_count: number;
+  reconciliation_status: "settled" | "exceptions" | "pending";
+  exceptions: DisbursementStatusLine[];
+}
+
 export type DisbursementStatus = "settled" | "failed";
 
 export interface DisbursementStatusLine {
@@ -2013,7 +2028,43 @@ export interface BankStatementLine {
   description: string;
   amount_minor: number;
   matched_ledger_entry_id: string | null;
+  is_payroll: boolean;
   created_at: string;
+}
+
+export interface PayrollStatementAllocation {
+  id: string;
+  org_id: string;
+  statement_line_id: string;
+  payslip_id: string;
+  allocated_minor: number;
+  created_by: string | null;
+  created_at: string;
+}
+
+export interface PayrollReconciliationLine {
+  statement_line_id: string;
+  statement_date: string;
+  description: string;
+  statement_amount_minor: number;
+  allocated_minor: number;
+  unallocated_minor: number;
+  allocations: PayrollStatementAllocation[];
+}
+
+export interface PayrollAutoMatchResult {
+  matched: number;
+  ambiguous: number;
+  unmatched: number;
+}
+
+export interface PayrollReconciliationSummary {
+  bank_account_id: string;
+  statement_line_count: number;
+  payroll_statement_line_count: number;
+  allocated_minor: number;
+  unallocated_minor: number;
+  lines: PayrollReconciliationLine[];
 }
 
 export interface BankStatementImportResult {

@@ -2052,6 +2052,22 @@ export interface PayrollMatchSuggestion {
   evidence: string[];
 }
 
+export interface PayrollOperationsReport {
+  bank_account_id: string;
+  generated_at: string;
+  sessions_total: number;
+  sessions_open: number;
+  sessions_completed: number;
+  payroll_statement_line_count: number;
+  payroll_debit_minor: number;
+  allocated_minor: number;
+  outstanding_minor: number;
+  open_exception_count: number;
+  open_exception_exposure_minor: number;
+  resolved_exception_count: number;
+  resolved_exception_amount_minor: number;
+}
+
 export interface PayrollReconciliationSummary {
   bank_account_id: string;
   statement_line_count: number;

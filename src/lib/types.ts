@@ -2028,7 +2028,37 @@ export interface BankStatementLine {
   description: string;
   amount_minor: number;
   matched_ledger_entry_id: string | null;
+  is_payroll: boolean;
   created_at: string;
+}
+
+export interface PayrollStatementAllocation {
+  id: string;
+  org_id: string;
+  statement_line_id: string;
+  payslip_id: string;
+  allocated_minor: number;
+  created_by: string | null;
+  created_at: string;
+}
+
+export interface PayrollReconciliationLine {
+  statement_line_id: string;
+  statement_date: string;
+  description: string;
+  statement_amount_minor: number;
+  allocated_minor: number;
+  unallocated_minor: number;
+  allocations: PayrollStatementAllocation[];
+}
+
+export interface PayrollReconciliationSummary {
+  bank_account_id: string;
+  statement_line_count: number;
+  payroll_statement_line_count: number;
+  allocated_minor: number;
+  unallocated_minor: number;
+  lines: PayrollReconciliationLine[];
 }
 
 export interface BankStatementImportResult {

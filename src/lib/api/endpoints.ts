@@ -28,6 +28,7 @@ import type {
   BankReconciliationAdjustmentReverseBody,
   BankReconciliationSessionCreateBody,
   BankStatementImportResult,
+  PayrollOperationalReport,
   PayrollReconciliationSummary,
   PayrollMatchSuggestion,
   PayrollStatementAllocation,
@@ -1012,6 +1013,13 @@ export const companyBankAccountsApi = {
       method: "POST",
       body: {},
     }),
+  payrollOperationalReport: (bankAccountId: string, startDate: string, endDate: string) =>
+    apiFetch<PayrollOperationalReport>(`/company-bank-accounts/${bankAccountId}/payroll-operational-report?start_date=${startDate}&end_date=${endDate}`),
+  exportPayrollOperationalReport: (bankAccountId: string, startDate: string, endDate: string) =>
+    downloadAuthenticatedFile(
+      `/company-bank-accounts/${bankAccountId}/payroll-operational-report/export?start_date=${startDate}&end_date=${endDate}`,
+      `payroll-operational-report-${bankAccountId}.csv`,
+    ),
   payrollReconciliation: (id: string) =>
     apiFetch<PayrollReconciliationSummary>(`/company-bank-accounts/${id}/payroll-reconciliation`),
   payrollAuditHistory: (id: string) =>

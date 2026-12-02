@@ -1014,6 +1014,11 @@ export const companyBankAccountsApi = {
     }),
   payrollReconciliation: (id: string) =>
     apiFetch<PayrollReconciliationSummary>(`/company-bank-accounts/${id}/payroll-reconciliation`),
+  refreshPayrollExceptions: (bankAccountId: string) =>
+    apiFetch<PayrollReconciliationException[]>(`/company-bank-accounts/${bankAccountId}/payroll-exceptions/refresh`, {
+      method: "POST",
+      body: {},
+    }),
   payrollExceptions: (bankAccountId: string) =>
     apiFetch<PayrollReconciliationException[]>(`/company-bank-accounts/${bankAccountId}/payroll-exceptions`),
   exportPayrollExceptions: (bankAccountId: string) =>

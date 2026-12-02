@@ -64,11 +64,17 @@ export function PayrollExceptionQueue({ bankAccountId }: { bankAccountId: string
         </div>
         <Button size="sm" variant="secondary" onClick={() => companyBankAccountsApi.exportPayrollExceptions(bankAccountId, startDate || undefined, endDate || undefined)}>Export filtered CSV</Button>
       </div>
-      <div className="mb-4 grid gap-3 sm:grid-cols-4">
+      <div className="mb-4 grid gap-3 sm:grid-cols-4 xl:grid-cols-7">
         <div className="rounded-panel border border-border p-3"><p className="text-xs text-ink-soft">Total exceptions</p><p className="text-xl font-bold tabular-nums">{summaryResource.data?.total_count ?? visibleExceptions.length}</p></div>
         <div className="rounded-panel border border-border p-3"><p className="text-xs text-ink-soft">Open exceptions</p><p className="text-xl font-bold tabular-nums">{summaryResource.data?.open_count ?? open.length}</p></div>
         <div className="rounded-panel border border-border p-3"><p className="text-xs text-ink-soft">Open exposure</p><p className="text-xl font-bold tabular-nums">{formatMoney(openExposure)}</p></div>
         <div className="rounded-panel border border-border p-3"><p className="text-xs text-ink-soft">Resolved items</p><p className="text-xl font-bold tabular-nums">{summaryResource.data?.resolved_count ?? resolved.length}</p></div>
+        <div className="rounded-panel border border-border p-3"><p className="text-xs text-ink-soft">Payroll lines</p><p className="text-xl font-bold tabular-nums">{summaryResource.data?.payroll_statement_line_count ?? 0}</p></div>
+        <div className="rounded-panel border border-border p-3"><p className="text-xs text-ink-soft">Unmatched lines</p><p className="text-xl font-bold tabular-nums">{summaryResource.data?.unmatched_statement_line_count ?? 0}</p></div>
+        <div className="rounded-panel border border-border p-3"><p className="text-xs text-ink-soft">Partial settlements</p><p className="text-xl font-bold tabular-nums">{summaryResource.data?.partial_settlement_count ?? 0}</p></div>
+        <div className="rounded-panel border border-border p-3"><p className="text-xs text-ink-soft">Allocated</p><p className="text-xl font-bold tabular-nums">{formatMoney(summaryResource.data?.allocated_minor ?? 0)}</p></div>
+        <div className="rounded-panel border border-border p-3"><p className="text-xs text-ink-soft">Unallocated</p><p className="text-xl font-bold tabular-nums">{formatMoney(summaryResource.data?.unallocated_minor ?? 0)}</p></div>
+        <div className="rounded-panel border border-border p-3"><p className="text-xs text-ink-soft">Overallocated</p><p className="text-xl font-bold tabular-nums">{summaryResource.data?.overallocated_exception_count ?? 0}</p></div>
       </div>
       <p className="mb-3 text-sm text-ink-soft">
         Review outstanding statement balances and allocations linked to reversed pay runs. Resolving an item requires a note and is audit logged; it does not alter bank transactions or payroll allocations.

@@ -11,11 +11,11 @@ import { useToast } from "@/components/ui/toast";
 import { ApiError } from "@/lib/api/client";
 import { payRunsApi } from "@/lib/api/endpoints";
 import { formatDate, formatMoney } from "@/lib/format";
-import type { DisbursementStatus, DisbursementStatusLine } from "@/lib/types";
+import type { DisbursementStatus, DisbursementStatusLine, PayRunDisbursementReconciliation } from "@/lib/types";
 
 export function DisbursementStatusPanel({ payRunId }: { payRunId: string }) {
   const { showToast } = useToast();
-  const [rows, setRows] = useState<DisbursementStatusLine[]>([]);
+  const [rows, setRows] = useState<DisbursementStatusLine[]>([]);\n  const [reconciliation, setReconciliation] = useState<PayRunDisbursementReconciliation | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -26,7 +26,7 @@ export function DisbursementStatusPanel({ payRunId }: { payRunId: string }) {
   async function load() {
     setError(null);
     try {
-      setRows(await payRunsApi.disbursementStatus(payRunId));
+      const [statusRows, summary] = await Promise.all([\n        payRunsApi.disbursementStatus(payRunId),\n        payRunsApi.disbursementReconciliation(payRunId),\n      ]);\n      setRows(statusRows);\n      setReconciliation(summary);
     } catch (err) {
       setError(err instanceof ApiError ? String(err.detail ?? err.message) : "Couldn't load payment status.");
     } finally {
@@ -36,10 +36,18 @@ export function DisbursementStatusPanel({ payRunId }: { payRunId: string }) {
 
   useEffect(() => {
     let active = true;
-    payRunsApi.disbursementStatus(payRunId)
-      .then((result) => { if (active) setRows(result); })
+    Promise.all([
+      payRunsApi.disbursementStatus(payRunId),
+      payRunsApi.disbursementReconciliation(payRunId),
+    ])
+      .then(([statusRows, summary]) => {
+        if (active) {
+          setRows(statusRows);
+          setReconciliation(summary);
+        }
+      })
       .catch((err: unknown) => {
-        if (active) setError(err instanceof ApiError ? String(err.detail ?? err.message) : "Couldn't load payment status.");
+        if (active) setError(err instanceof ApiError ? String(err.detail ?? err.message) : "Couldn't load payment reconciliation.");
       })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
@@ -81,6 +89,14 @@ export function DisbursementStatusPanel({ payRunId }: { payRunId: string }) {
         <Summary label="Failed" value={String(failed.length)} />
         <Summary label="Awaiting outcome" value={String(pending.length)} />
       </div>
+      {reconciliation ? (
+        <div className="mb-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <Summary label="Expected net pay" value={formatMoney(reconciliation.expected_total_minor)} />
+          <Summary label="Settled" value={formatMoney(reconciliation.settled_total_minor)} />
+          <Summary label="Failed" value={formatMoney(reconciliation.failed_total_minor)} />
+          <Summary label="Outstanding" value={formatMoney(reconciliation.outstanding_total_minor)} />
+        </div>
+      ) : null}
       {loading ? <LoadingState /> : null}
       {error ? <ErrorState message={error} /> : null}
       {!loading && !error ? (

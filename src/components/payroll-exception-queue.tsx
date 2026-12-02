@@ -3,8 +3,6 @@
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
-
-import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/data-state";
 import { useToast } from "@/components/ui/toast";

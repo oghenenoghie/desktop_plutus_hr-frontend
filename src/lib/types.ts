@@ -2037,6 +2037,21 @@ export interface PayrollReconciliationLine {
   allocations: PayrollStatementAllocation[];
 }
 
+export interface PayrollMatchSuggestion {
+  payslip_id: string;
+  pay_run_id: string;
+  employee_name: string;
+  employee_number: string;
+  period_start: string;
+  period_end: string;
+  net_minor: number;
+  outstanding_minor: number;
+  statement_remaining_minor: number;
+  exact_amount_match: boolean;
+  confidence_score: number;
+  evidence: string[];
+}
+
 export interface PayrollReconciliationSummary {
   bank_account_id: string;
   statement_line_count: number;

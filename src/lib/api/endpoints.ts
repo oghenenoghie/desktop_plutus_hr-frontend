@@ -32,6 +32,7 @@ import type {
   PayrollMatchSuggestion,
   PayrollStatementAllocation,
   PayrollReconciliationException,
+  PayrollReconciliationExceptionSummary,
   BankStatementLineCreateBody,
   BankStatementLineMatchBody,
   BankStatementLineAllocateBody,
@@ -1021,11 +1022,25 @@ export const companyBankAccountsApi = {
     }),
   payrollExceptions: (bankAccountId: string) =>
     apiFetch<PayrollReconciliationException[]>(`/company-bank-accounts/${bankAccountId}/payroll-exceptions`),
-  exportPayrollExceptions: (bankAccountId: string) =>
-    downloadAuthenticatedFile(
-      `/company-bank-accounts/${bankAccountId}/payroll-exceptions/export`,
+  payrollExceptionSummary: (bankAccountId: string, startDate?: string, endDate?: string) => {
+    const params = new URLSearchParams();
+    if (startDate) params.set("start_date", startDate);
+    if (endDate) params.set("end_date", endDate);
+    const query = params.toString();
+    return apiFetch<PayrollReconciliationExceptionSummary>(
+      `/company-bank-accounts/${bankAccountId}/payroll-exceptions/summary${query ? `?${query}` : ""}`,
+    );
+  },
+  exportPayrollExceptions: (bankAccountId: string, startDate?: string, endDate?: string) => {
+    const params = new URLSearchParams();
+    if (startDate) params.set("start_date", startDate);
+    if (endDate) params.set("end_date", endDate);
+    const query = params.toString();
+    return downloadAuthenticatedFile(
+      `/company-bank-accounts/${bankAccountId}/payroll-exceptions/export${query ? `?${query}` : ""}`,
       `payroll-exceptions-${bankAccountId}.csv`,
-    ),
+    );
+  },
   resolvePayrollException: (bankAccountId: string, exceptionId: string, resolutionNote: string) =>
     apiFetch<PayrollReconciliationException>(`/company-bank-accounts/${bankAccountId}/payroll-exceptions/${exceptionId}/resolve`, {
       method: "POST",

@@ -31,6 +31,7 @@ import type {
   PayrollReconciliationSummary,
   PayrollMatchSuggestion,
   PayrollStatementAllocation,
+  PayrollReconciliationException,
   BankStatementLineCreateBody,
   BankStatementLineMatchBody,
   BankStatementLineAllocateBody,

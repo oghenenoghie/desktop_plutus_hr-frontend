@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { PayrollMatchSuggestions } from "@/components/payroll-match-suggestions";
+import { PayrollExceptionQueue } from "@/components/payroll-exception-queue";
 import { Card, CardHeader } from "@/components/ui/card";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/data-state";
 import { Label } from "@/components/ui/input";

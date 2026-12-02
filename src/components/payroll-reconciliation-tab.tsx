@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { PayrollMatchSuggestions } from "@/components/payroll-match-suggestions";
 import { Card, CardHeader } from "@/components/ui/card";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/data-state";
 import { Label } from "@/components/ui/input";
@@ -157,6 +158,7 @@ function PayrollAllocationRow({
         <div><p className="font-semibold">{line.description}</p><p className="text-xs text-ink-soft">{formatDate(line.statement_date)}</p></div>
         <div className="text-right"><p className="font-semibold">{formatMoney(-line.statement_amount_minor)}</p><p className="text-xs text-ink-soft">Unallocated {formatMoney(line.unallocated_minor)}</p></div>
       </div>
+      {lineOutstanding > 0 ? <PayrollMatchSuggestions bankAccountId={bankAccountId} lineId={line.statement_line_id} onAllocated={onAllocated} /> : null}
       {line.allocations.length > 0 ? (
         <div className="mb-3 text-xs text-ink-soft">
           Allocated: {line.allocations.map((item) => formatMoney(item.allocated_minor)).join(" + ")}

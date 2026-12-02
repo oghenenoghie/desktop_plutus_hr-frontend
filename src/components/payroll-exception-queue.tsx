@@ -13,7 +13,7 @@ import { useApiResource } from "@/lib/hooks";
 
 export function PayrollExceptionQueue({ bankAccountId }: { bankAccountId: string }) {
   const resource = useApiResource(
-    () => companyBankAccountsApi.payrollExceptions(bankAccountId),
+    () => companyBankAccountsApi.refreshPayrollExceptions(bankAccountId),
     [bankAccountId],
   );
   const [notes, setNotes] = useState<Record<string, string>>({});

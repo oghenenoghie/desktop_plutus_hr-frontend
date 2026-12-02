@@ -28,6 +28,8 @@ import type {
   BankReconciliationAdjustmentReverseBody,
   BankReconciliationSessionCreateBody,
   BankStatementImportResult,
+  PayrollReconciliationSummary,
+  PayrollStatementAllocation,
   BankStatementLineCreateBody,
   BankStatementLineMatchBody,
   BankStatementLineAllocateBody,
@@ -1003,6 +1005,16 @@ export const companyBankAccountsApi = {
     apiFetch<void>(`/company-bank-accounts/${id}/reconciliation-sessions/${sessionId}/adjustments/${adjustmentId}/reverse`, {
       method: "POST",
       body,
+    }),
+  classifyPayrollStatementLine: (id: string, lineId: string) =>
+    apiFetch<BankStatementLine>(`/company-bank-accounts/${id}/statement-lines/${lineId}/classify-payroll`, {
+      method: "POST", body: {},
+    }),
+  payrollReconciliation: (id: string) =>
+    apiFetch<PayrollReconciliationSummary>(`/company-bank-accounts/${id}/payroll-reconciliation`),
+  allocatePayrollStatementLine: (bankAccountId: string, lineId: string, payslipId: string, allocatedMinor: number) =>
+    apiFetch<PayrollStatementAllocation>(`/company-bank-accounts/${bankAccountId}/statement-lines/${lineId}/payroll-allocations`, {
+      method: "POST", body: { payslip_id: payslipId, allocated_minor: allocatedMinor },
     }),
   exportReconciliation: (id: string) =>
     downloadAuthenticatedFile(

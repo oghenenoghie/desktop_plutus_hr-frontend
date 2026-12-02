@@ -859,6 +859,21 @@ export interface Disbursement {
   skipped_employee_numbers: string[];
 }
 
+export interface PayRunDisbursementReconciliation {
+  pay_run_id: string;
+  employee_count: number;
+  expected_total_minor: number;
+  settled_total_minor: number;
+  failed_total_minor: number;
+  pending_total_minor: number;
+  outstanding_total_minor: number;
+  settled_count: number;
+  failed_count: number;
+  pending_count: number;
+  reconciliation_status: "settled" | "exceptions" | "pending";
+  exceptions: DisbursementStatusLine[];
+}
+
 export type DisbursementStatus = "settled" | "failed";
 
 export interface DisbursementStatusLine {

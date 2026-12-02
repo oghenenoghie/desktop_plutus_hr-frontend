@@ -3973,6 +3973,46 @@ export interface InvoicePayments {
 }
 
 
+export interface PayrollOperationalReportLine {
+  statement_line_id: string;
+  statement_date: string;
+  description: string;
+  statement_amount_minor: number;
+  allocated_minor: number;
+  unallocated_minor: number;
+  settlement_status: "fully_settled" | "partially_settled" | "unmatched";
+  open_exception_count: number;
+}
+
+export interface PayrollOperationalReportSession {
+  id: string;
+  statement_start_date: string;
+  statement_end_date: string;
+  status: string;
+  opening_balance_minor: number;
+  closing_balance_minor: number;
+  completed_at: string | null;
+}
+
+export interface PayrollOperationalReport {
+  bank_account_id: string;
+  start_date: string;
+  end_date: string;
+  statement_line_count: number;
+  fully_settled_line_count: number;
+  partially_settled_line_count: number;
+  unmatched_line_count: number;
+  statement_amount_minor: number;
+  allocated_minor: number;
+  unallocated_minor: number;
+  open_exception_count: number;
+  open_exception_amount_minor: number;
+  open_session_count: number;
+  completed_session_count: number;
+  lines: PayrollOperationalReportLine[];
+  sessions: PayrollOperationalReportSession[];
+}
+
 export interface PayrollReconciliationException {
   id: string;
   org_id: string;

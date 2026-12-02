@@ -2052,6 +2052,12 @@ export interface PayrollReconciliationLine {
   allocations: PayrollStatementAllocation[];
 }
 
+export interface PayrollAutoMatchResult {
+  matched: number;
+  ambiguous: number;
+  unmatched: number;
+}
+
 export interface PayrollReconciliationSummary {
   bank_account_id: string;
   statement_line_count: number;

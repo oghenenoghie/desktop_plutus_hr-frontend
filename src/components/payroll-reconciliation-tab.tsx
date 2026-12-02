@@ -109,6 +109,7 @@ export function PayrollReconciliationTab() {
           )}
         </Card>
       ) : null}
+      {bankAccount ? <PayrollExceptionQueue bankAccountId={bankAccount.id} /> : null}
     </div>
   );
 }

@@ -3,7 +3,6 @@
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/data-state";
 import { ApiError } from "@/lib/api/client";
 import { companyBankAccountsApi } from "@/lib/api/endpoints";

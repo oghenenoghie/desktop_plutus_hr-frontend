@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { PageHeader } from "@/components/layout/page-header";
+import { PayrollReconciliationTab } from "@/components/payroll-reconciliation-tab";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/data-state";
@@ -39,6 +40,7 @@ export default function BankReconciliationPage() {
         tabs={[
           { id: "by-bank-account", label: "By Bank Account", content: <ByBankAccountTab /> },
           { id: "by-ledger-account", label: "By Ledger Account", content: <ByLedgerAccountTab /> },
+          { id: "payroll", label: "Payroll", content: <PayrollReconciliationTab /> },
         ]}
       />
     </div>

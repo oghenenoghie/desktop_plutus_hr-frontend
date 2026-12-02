@@ -7,13 +7,12 @@ import { Card, CardHeader } from "@/components/ui/card";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/data-state";
 import { Label } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
-import { Table, Td, Th, Thead } from "@/components/ui/table";
 import { useToast } from "@/components/ui/toast";
 import { ApiError } from "@/lib/api/client";
 import { companyBankAccountsApi, payRunsApi } from "@/lib/api/endpoints";
 import { formatDate, formatMoney, toMinorUnits } from "@/lib/format";
 import { useApiResource } from "@/lib/hooks";
-import type { DisbursementStatusLine, PayrollReconciliationSummary } from "@/lib/types";
+import type { BankStatementLine, DisbursementStatusLine, PayrollReconciliationSummary } from "@/lib/types";
 
 export function PayrollReconciliationTab() {
   const accounts = useApiResource(() => companyBankAccountsApi.list());
@@ -22,6 +21,10 @@ export function PayrollReconciliationTab() {
   const bankAccount = (accounts.data ?? []).find((item) => item.id === bankAccountId) ?? (accounts.data ?? [])[0] ?? null;
   const runs = useApiResource(() => payRunsApi.list());
   const run = (runs.data ?? []).find((item) => item.id === payRunId) ?? (runs.data ?? []).find((item) => item.status === "locked") ?? null;
+  const statementLines = useApiResource(
+    () => bankAccount ? companyBankAccountsApi.statementLines(bankAccount.id) : Promise.resolve([]),
+    [bankAccount?.id],
+  );
   const summary = useApiResource(
     () => bankAccount ? companyBankAccountsApi.payrollReconciliation(bankAccount.id) : Promise.resolve(null),
     [bankAccount?.id],
@@ -45,6 +48,7 @@ export function PayrollReconciliationTab() {
   async function refresh() {
     summary.reload();
     statuses.reload();
+    statementLines.reload();
   }
 
   return (
@@ -75,7 +79,9 @@ export function PayrollReconciliationTab() {
         </div>
       </Card>
 
-      {summary.loading || statuses.loading ? <LoadingState /> : null}
+      {summary.loading || statuses.loading || statementLines.loading ? <LoadingState /> : null}
+      {statementLines.error ? <ErrorState message={statementLines.error} /> : null}
+      {bankAccount ? <UnclassifiedPayrollLines lines={(statementLines.data ?? []).filter((line) => line.amount_minor < 0 && !line.is_payroll)} onClassified={refresh} bankAccountId={bankAccount.id} /> : null}
       {summary.error ? <ErrorState message={summary.error} /> : null}
       {summary.data ? (
         <Card>
@@ -93,6 +99,7 @@ export function PayrollReconciliationTab() {
                   line={line}
                   candidates={statuses.data ?? []}
                   alreadyAllocated={outstandingByPayslip}
+                  bankAccountId={bankAccount.id}
                   onAllocated={refresh}
                 />
               ))}
@@ -105,11 +112,12 @@ export function PayrollReconciliationTab() {
 }
 
 function PayrollAllocationRow({
-  line, candidates, alreadyAllocated, onAllocated,
+  line, candidates, alreadyAllocated, bankAccountId, onAllocated,
 }: {
   line: PayrollReconciliationSummary["lines"][number];
   candidates: DisbursementStatusLine[];
   alreadyAllocated: Map<string, number>;
+  bankAccountId: string;
   onAllocated: () => void;
 }) {
   const [payslipId, setPayslipId] = useState("");
@@ -168,5 +176,44 @@ function PayrollAllocationRow({
         </div>
       ) : <p className="text-sm font-medium text-good">Statement line fully allocated.</p>}
     </div>
+  );
+}
+
+
+function UnclassifiedPayrollLines({
+  lines, bankAccountId, onClassified,
+}: {
+  lines: BankStatementLine[];
+  bankAccountId: string;
+  onClassified: () => void;
+}) {
+  const [classifyingId, setClassifyingId] = useState<string | null>(null);
+  const { showToast } = useToast();
+  if (lines.length === 0) return null;
+  async function classify(lineId: string) {
+    setClassifyingId(lineId);
+    try {
+      await companyBankAccountsApi.classifyPayrollStatementLine(bankAccountId, lineId);
+      showToast("Statement line classified as a payroll payment.", "good");
+      onClassified();
+    } catch (error) {
+      showToast(error instanceof ApiError ? String(error.detail ?? error.message) : "Could not classify statement line.", "bad");
+    } finally {
+      setClassifyingId(null);
+    }
+  }
+  return (
+    <Card>
+      <CardHeader title="Unclassified outgoing transactions" />
+      <p className="mb-3 text-sm text-ink-soft">Choose only transactions that represent payroll payments. Other bank debits remain in general bank reconciliation.</p>
+      <div className="space-y-2">
+        {lines.map((line) => (
+          <div key={line.id} className="flex flex-wrap items-center justify-between gap-3 rounded-panel border border-border p-3">
+            <div><p className="text-sm font-semibold">{line.description}</p><p className="text-xs text-ink-soft">{formatDate(line.statement_date)} · {formatMoney(line.amount_minor)}</p></div>
+            <Button size="sm" variant="secondary" disabled={classifyingId !== null} onClick={() => classify(line.id)}>{classifyingId === line.id ? "Classifying…" : "Mark as payroll"}</Button>
+          </div>
+        ))}
+      </div>
+    </Card>
   );
 }

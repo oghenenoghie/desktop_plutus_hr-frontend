@@ -1013,6 +1013,13 @@ export const companyBankAccountsApi = {
     }),
   payrollReconciliation: (id: string) =>
     apiFetch<PayrollReconciliationSummary>(`/company-bank-accounts/${id}/payroll-reconciliation`),
+  payrollExceptions: (bankAccountId: string) =>
+    apiFetch<PayrollReconciliationException[]>(`/company-bank-accounts/${bankAccountId}/payroll-exceptions`),
+  resolvePayrollException: (bankAccountId: string, exceptionId: string, resolutionNote: string) =>
+    apiFetch<PayrollReconciliationException>(`/company-bank-accounts/${bankAccountId}/payroll-exceptions/${exceptionId}/resolve`, {
+      method: "POST",
+      body: { resolution_note: resolutionNote },
+    }),
   payrollMatchSuggestions: (bankAccountId: string, lineId: string) =>
     apiFetch<PayrollMatchSuggestion[]>(`/company-bank-accounts/${bankAccountId}/statement-lines/${lineId}/payroll-match-suggestions`),
   allocatePayrollStatementLine: (bankAccountId: string, lineId: string, payslipId: string, allocatedMinor: number) =>

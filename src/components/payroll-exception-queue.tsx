@@ -16,6 +16,12 @@ export function PayrollExceptionQueue({ bankAccountId }: { bankAccountId: string
     () => companyBankAccountsApi.refreshPayrollExceptions(bankAccountId),
     [bankAccountId],
   );
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
+  const summaryResource = useApiResource(
+    () => companyBankAccountsApi.payrollExceptionSummary(bankAccountId, startDate || undefined, endDate || undefined),
+    [bankAccountId, startDate, endDate],
+  );
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [resolvingId, setResolvingId] = useState<string | null>(null);
   const { showToast } = useToast();
@@ -39,18 +45,36 @@ export function PayrollExceptionQueue({ bankAccountId }: { bankAccountId: string
     }
   }
 
-  const open = (resource.data ?? []).filter((item) => item.status === "open");
-  const resolved = (resource.data ?? []).filter((item) => item.status === "resolved");
-  const openExposure = open.reduce((total, item) => total + item.amount_minor, 0);
+  const visibleExceptions = (resource.data ?? []).filter((item) => {
+    const created = item.created_at.slice(0, 10);
+    return (!startDate || created >= startDate) && (!endDate || created <= endDate);
+  });
+  const open = visibleExceptions.filter((item) => item.status === "open");
+  const resolved = visibleExceptions.filter((item) => item.status === "resolved");
+  const openExposure = summaryResource.data?.open_exposure_minor ?? open.reduce((total, item) => total + item.amount_minor, 0);
 
   return (
     <Card>
       <CardHeader title="Payroll reconciliation exceptions" />
-      <div className="mb-3 flex justify-end"><Button size="sm" variant="secondary" onClick={() => companyBankAccountsApi.exportPayrollExceptions(bankAccountId)}>Export CSV</Button></div>
-      <div className="mb-4 grid gap-3 sm:grid-cols-3">
-        <div className="rounded-panel border border-border p-3"><p className="text-xs text-ink-soft">Open exceptions</p><p className="text-xl font-bold tabular-nums">{open.length}</p></div>
+      <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
+        <div className="flex flex-wrap gap-3">
+          <label className="grid gap-1 text-xs text-ink-soft">From date<input aria-label="Exception report start date" type="date" value={startDate} max={endDate || undefined} onChange={(event) => setStartDate(event.target.value)} className="rounded-md border border-border bg-surface px-2 py-1 text-sm text-ink" /></label>
+          <label className="grid gap-1 text-xs text-ink-soft">To date<input aria-label="Exception report end date" type="date" value={endDate} min={startDate || undefined} onChange={(event) => setEndDate(event.target.value)} className="rounded-md border border-border bg-surface px-2 py-1 text-sm text-ink" /></label>
+          <Button size="sm" variant="ghost" onClick={() => { setStartDate(""); setEndDate(""); }}>Clear dates</Button>
+        </div>
+        <Button size="sm" variant="secondary" onClick={() => companyBankAccountsApi.exportPayrollExceptions(bankAccountId, startDate || undefined, endDate || undefined)}>Export filtered CSV</Button>
+      </div>
+      <div className="mb-4 grid gap-3 sm:grid-cols-4 xl:grid-cols-7">
+        <div className="rounded-panel border border-border p-3"><p className="text-xs text-ink-soft">Total exceptions</p><p className="text-xl font-bold tabular-nums">{summaryResource.data?.total_count ?? visibleExceptions.length}</p></div>
+        <div className="rounded-panel border border-border p-3"><p className="text-xs text-ink-soft">Open exceptions</p><p className="text-xl font-bold tabular-nums">{summaryResource.data?.open_count ?? open.length}</p></div>
         <div className="rounded-panel border border-border p-3"><p className="text-xs text-ink-soft">Open exposure</p><p className="text-xl font-bold tabular-nums">{formatMoney(openExposure)}</p></div>
-        <div className="rounded-panel border border-border p-3"><p className="text-xs text-ink-soft">Resolved items</p><p className="text-xl font-bold tabular-nums">{resolved.length}</p></div>
+        <div className="rounded-panel border border-border p-3"><p className="text-xs text-ink-soft">Resolved items</p><p className="text-xl font-bold tabular-nums">{summaryResource.data?.resolved_count ?? resolved.length}</p></div>
+        <div className="rounded-panel border border-border p-3"><p className="text-xs text-ink-soft">Payroll lines</p><p className="text-xl font-bold tabular-nums">{summaryResource.data?.payroll_statement_line_count ?? 0}</p></div>
+        <div className="rounded-panel border border-border p-3"><p className="text-xs text-ink-soft">Unmatched lines</p><p className="text-xl font-bold tabular-nums">{summaryResource.data?.unmatched_statement_line_count ?? 0}</p></div>
+        <div className="rounded-panel border border-border p-3"><p className="text-xs text-ink-soft">Partial settlements</p><p className="text-xl font-bold tabular-nums">{summaryResource.data?.partial_settlement_count ?? 0}</p></div>
+        <div className="rounded-panel border border-border p-3"><p className="text-xs text-ink-soft">Allocated</p><p className="text-xl font-bold tabular-nums">{formatMoney(summaryResource.data?.allocated_minor ?? 0)}</p></div>
+        <div className="rounded-panel border border-border p-3"><p className="text-xs text-ink-soft">Unallocated</p><p className="text-xl font-bold tabular-nums">{formatMoney(summaryResource.data?.unallocated_minor ?? 0)}</p></div>
+        <div className="rounded-panel border border-border p-3"><p className="text-xs text-ink-soft">Overallocated</p><p className="text-xl font-bold tabular-nums">{summaryResource.data?.overallocated_exception_count ?? 0}</p></div>
       </div>
       <p className="mb-3 text-sm text-ink-soft">
         Review outstanding statement balances and allocations linked to reversed pay runs. Resolving an item requires a note and is audit logged; it does not alter bank transactions or payroll allocations.

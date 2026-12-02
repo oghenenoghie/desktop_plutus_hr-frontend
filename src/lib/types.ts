@@ -3988,3 +3988,13 @@ export interface PayrollReconciliationException {
   created_at: string;
   updated_at: string;
 }
+
+
+export interface PayrollReconciliationExceptionSummary {
+  total_count: number;
+  open_count: number;
+  resolved_count: number;
+  open_exposure_minor: number;
+  resolved_amount_minor: number;
+  exception_type_counts: Record<string, number>;
+}

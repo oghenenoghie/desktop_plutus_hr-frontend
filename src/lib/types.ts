@@ -3971,3 +3971,20 @@ export interface InvoicePayments {
   balance_due_minor: number;
   payments: InvoiceReceipt[];
 }
+
+
+export interface PayrollReconciliationException {
+  id: string;
+  org_id: string;
+  bank_account_id: string;
+  statement_line_id: string;
+  exception_type: string;
+  description: string;
+  amount_minor: number;
+  status: "open" | "resolved";
+  resolution_note: string | null;
+  resolved_by: string | null;
+  resolved_at: string | null;
+  created_at: string;
+  updated_at: string;
+}

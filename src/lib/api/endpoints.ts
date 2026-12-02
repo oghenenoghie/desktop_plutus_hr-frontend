@@ -29,6 +29,7 @@ import type {
   BankReconciliationSessionCreateBody,
   BankStatementImportResult,
   PayrollReconciliationSummary,
+  PayrollMatchSuggestion,
   PayrollStatementAllocation,
   BankStatementLineCreateBody,
   BankStatementLineMatchBody,
@@ -1012,6 +1013,8 @@ export const companyBankAccountsApi = {
     }),
   payrollReconciliation: (id: string) =>
     apiFetch<PayrollReconciliationSummary>(`/company-bank-accounts/${id}/payroll-reconciliation`),
+  payrollMatchSuggestions: (bankAccountId: string, lineId: string) =>
+    apiFetch<PayrollMatchSuggestion[]>(`/company-bank-accounts/${bankAccountId}/statement-lines/${lineId}/payroll-match-suggestions`),
   allocatePayrollStatementLine: (bankAccountId: string, lineId: string, payslipId: string, allocatedMinor: number) =>
     apiFetch<PayrollStatementAllocation>(`/company-bank-accounts/${bankAccountId}/statement-lines/${lineId}/payroll-allocations`, {
       method: "POST",

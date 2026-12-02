@@ -139,7 +139,7 @@ function PayrollAllocationRow({
     setSubmitting(true);
     try {
       await companyBankAccountsApi.allocatePayrollStatementLine(
-        line.statement_line_id, selected.payslip_id, value, selected.employee_id,
+        bankAccountId, line.statement_line_id, selected.payslip_id, value,
       );
       showToast("Payroll statement allocation recorded.", "good");
       setAmount("");

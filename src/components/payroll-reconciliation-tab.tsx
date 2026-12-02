@@ -9,7 +9,6 @@ import { Card, CardHeader } from "@/components/ui/card";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/data-state";
 import { Label } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
-import { useToast } from "@/components/ui/toast";
 import { ApiError } from "@/lib/api/client";
 import { companyBankAccountsApi, payRunsApi } from "@/lib/api/endpoints";
 import { formatDate, formatMoney, toMinorUnits } from "@/lib/format";
@@ -45,7 +44,6 @@ export function PayrollReconciliationTab() {
     return totals;
   }, [summary.data]);
   const lockedRuns = (runs.data ?? []).filter((item) => item.status === "locked");
-  const { showToast } = useToast();
 
   async function refresh() {
     summary.reload();

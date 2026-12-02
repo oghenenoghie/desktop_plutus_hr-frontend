@@ -18,6 +18,7 @@ export function PayrollReconciliationTab() {
   const accounts = useApiResource(() => companyBankAccountsApi.list());
   const [bankAccountId, setBankAccountId] = useState("");
   const [payRunId, setPayRunId] = useState("");
+  const [autoMatching, setAutoMatching] = useState(false);
   const bankAccount = (accounts.data ?? []).find((item) => item.id === bankAccountId) ?? (accounts.data ?? [])[0] ?? null;
   const runs = useApiResource(() => payRunsApi.list());
   const run = (runs.data ?? []).find((item) => item.id === payRunId) ?? (runs.data ?? []).find((item) => item.status === "locked") ?? null;
@@ -44,6 +45,20 @@ export function PayrollReconciliationTab() {
   }, [summary.data]);
   const lockedRuns = (runs.data ?? []).filter((item) => item.status === "locked");
   const { showToast } = useToast();
+
+  async function runAutoMatch() {
+    if (!bankAccount) return;
+    setAutoMatching(true);
+    try {
+      const result = await companyBankAccountsApi.autoMatchPayrollStatementLines(bankAccount.id);
+      showToast(`Auto-matched ${result.matched}; ${result.ambiguous} ambiguous; ${result.unmatched} left for manual review.`, "good");
+      await refresh();
+    } catch (error) {
+      showToast(error instanceof ApiError ? String(error.detail ?? error.message) : "Payroll auto-match failed.", "bad");
+    } finally {
+      setAutoMatching(false);
+    }
+  }
 
   async function refresh() {
     summary.reload();
@@ -83,6 +98,13 @@ export function PayrollReconciliationTab() {
       {statementLines.error ? <ErrorState message={statementLines.error} /> : null}
       {bankAccount ? <UnclassifiedPayrollLines lines={(statementLines.data ?? []).filter((line) => line.amount_minor < 0 && !line.is_payroll)} onClassified={refresh} bankAccountId={bankAccount.id} /> : null}
       {summary.error ? <ErrorState message={summary.error} /> : null}
+      {summary.data ? (
+        <div className="mb-3 flex justify-end">
+          <Button variant="secondary" onClick={runAutoMatch} disabled={autoMatching}>
+            {autoMatching ? "Matching…" : "Auto-match exact employee references"}
+          </Button>
+        </div>
+      ) : null}
       {summary.data ? (
         <Card>
           <CardHeader title="Statement allocation summary" />

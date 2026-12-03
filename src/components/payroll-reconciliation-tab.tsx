@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { PayrollMatchSuggestions } from "@/components/payroll-match-suggestions";
 import { PayrollExceptionQueue } from "@/components/payroll-exception-queue";
 import { PayrollAuditHistory } from "@/components/payroll-audit-history";
+import { PayrollOperationalReport } from "@/components/payroll-operational-report";
 import { PayrollOperationsReport } from "@/components/payroll-operations-report";
 import { Card, CardHeader } from "@/components/ui/card";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/data-state";
@@ -112,6 +113,7 @@ export function PayrollReconciliationTab() {
       ) : null}
       {bankAccount ? <PayrollExceptionQueue bankAccountId={bankAccount.id} /> : null}
       {bankAccount ? <PayrollAuditHistory bankAccountId={bankAccount.id} /> : null}
+      {bankAccount ? <PayrollOperationalReport bankAccountId={bankAccount.id} /> : null}
       {bankAccount ? <PayrollOperationsReport bankAccountId={bankAccount.id} /> : null}
     </div>
   );

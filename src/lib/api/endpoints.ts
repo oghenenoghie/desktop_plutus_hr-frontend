@@ -28,6 +28,7 @@ import type {
   BankReconciliationAdjustmentReverseBody,
   BankReconciliationSessionCreateBody,
   BankStatementImportResult,
+  PayrollOperationalReport,
   PayrollReconciliationSummary,
   PayrollOperationsReport,
   PayrollMatchSuggestion,
@@ -776,10 +777,10 @@ export const invoicesApi = {
     apiFetch<Invoice>("/invoices", { method: "POST", body }),
   send: (id: string) =>
     apiFetch<Invoice>(`/invoices/${id}/send`, { method: "POST", body: {} }),
-  pay: (id: string, cash_account_code = "cash") =>
+  pay: (id: string, cash_account_code = "cash", amount_minor?: number) =>
     apiFetch<Invoice>(`/invoices/${id}/pay`, {
       method: "POST",
-      body: { cash_account_code },
+      body: { cash_account_code, ...(amount_minor === undefined ? {} : { amount_minor }) },
     }),
   payments: (id: string) => apiFetch<InvoicePayments>(`/invoices/${id}/payments`),
   receivePayment: (id: string, body: { amount_minor: number; cash_account_code: string }) =>
@@ -1013,6 +1014,13 @@ export const companyBankAccountsApi = {
       method: "POST",
       body: {},
     }),
+  payrollOperationalReport: (bankAccountId: string, startDate: string, endDate: string) =>
+    apiFetch<PayrollOperationalReport>(`/company-bank-accounts/${bankAccountId}/payroll-operational-report?start_date=${startDate}&end_date=${endDate}`),
+  exportPayrollOperationalReport: (bankAccountId: string, startDate: string, endDate: string) =>
+    downloadAuthenticatedFile(
+      `/company-bank-accounts/${bankAccountId}/payroll-operational-report/export?start_date=${startDate}&end_date=${endDate}`,
+      `payroll-operational-report-${bankAccountId}.csv`,
+    ),
   payrollReconciliation: (id: string) =>
     apiFetch<PayrollReconciliationSummary>(`/company-bank-accounts/${id}/payroll-reconciliation`),
   payrollAuditHistory: (id: string) =>

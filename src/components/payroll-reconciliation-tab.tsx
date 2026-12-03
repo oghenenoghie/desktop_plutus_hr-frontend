@@ -111,7 +111,7 @@ export function PayrollReconciliationTab() {
           )}
         </Card>
       ) : null}
-      {bankAccount ? <PayrollExceptionQueue bankAccountId={bankAccount.id} /> : null}
+      {bankAccount ? <PayrollExceptionQueue bankAccountId={bankAccount.id} statementLines={statementLines.data ?? []} /> : null}
       {bankAccount ? <PayrollAuditHistory bankAccountId={bankAccount.id} /> : null}
       {bankAccount ? <PayrollOperationalReport bankAccountId={bankAccount.id} /> : null}
       {bankAccount ? <PayrollOperationsReport bankAccountId={bankAccount.id} /> : null}

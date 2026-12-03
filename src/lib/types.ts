@@ -859,6 +859,21 @@ export interface Disbursement {
   skipped_employee_numbers: string[];
 }
 
+export type DisbursementStatus = "settled" | "failed";
+
+export interface DisbursementStatusLine {
+  payslip_id: string;
+  employee_id: string;
+  employee_number: string;
+  employee_name: string;
+  net_minor: number;
+  status: DisbursementStatus | null;
+  attempt_count: number;
+  latest_reference: string | null;
+  latest_note: string | null;
+  last_recorded_at: string | null;
+}
+
 export type PayslipDeliveryStatus = "sent" | "failed";
 
 export interface PayslipDelivery {
@@ -2000,11 +2015,119 @@ export interface BankStatementLine {
   description: string;
   amount_minor: number;
   matched_ledger_entry_id: string | null;
+  is_payroll: boolean;
   created_at: string;
+}
+
+export interface PayrollStatementAllocation {
+  id: string;
+  org_id: string;
+  statement_line_id: string;
+  payslip_id: string;
+  allocated_minor: number;
+  created_by: string | null;
+  created_at: string;
+}
+
+export interface PayrollReconciliationLine {
+  statement_line_id: string;
+  statement_date: string;
+  description: string;
+  statement_amount_minor: number;
+  allocated_minor: number;
+  unallocated_minor: number;
+  allocations: PayrollStatementAllocation[];
+}
+
+export interface PayrollMatchSuggestion {
+  payslip_id: string;
+  pay_run_id: string;
+  employee_name: string;
+  employee_number: string;
+  period_start: string;
+  period_end: string;
+  net_minor: number;
+  outstanding_minor: number;
+  statement_remaining_minor: number;
+  exact_amount_match: boolean;
+  confidence_score: number;
+  evidence: string[];
+}
+
+export interface PayrollReconciliationSummary {
+  bank_account_id: string;
+  statement_line_count: number;
+  payroll_statement_line_count: number;
+  allocated_minor: number;
+  unallocated_minor: number;
+  lines: PayrollReconciliationLine[];
+}
+
+export interface BankStatementImportResult {
+  imported: number;
+  duplicates: number;
+  lines: BankStatementLine[];
 }
 
 export interface BankStatementLineMatchBody {
   ledger_entry_id: string;
+}
+
+export interface BankStatementLineAllocationItem {
+  ledger_entry_id: string;
+  allocated_minor: number;
+}
+
+export interface BankStatementLineAllocateBody {
+  allocations: BankStatementLineAllocationItem[];
+}
+
+export interface BankReconciliationAdjustment {
+  id: string;
+  org_id: string;
+  session_id: string;
+  bank_account_id: string;
+  journal_entry_id: string;
+  statement_date: string;
+  amount_minor: number;
+  offset_account_code: string;
+  reason: string;
+  created_by: string | null;
+  created_at: string;
+  reversed: boolean;
+}
+
+export interface BankReconciliationAdjustmentCreateBody {
+  statement_date: string;
+  amount_minor: number;
+  offset_account_code: string;
+  reason: string;
+}
+
+export interface BankReconciliationAdjustmentReverseBody {
+  reversal_date: string;
+  reason: string;
+}
+
+export interface BankReconciliationSession {
+  id: string;
+  org_id: string;
+  bank_account_id: string;
+  statement_start_date: string;
+  statement_end_date: string;
+  opening_balance_minor: number;
+  closing_balance_minor: number;
+  status: "open" | "completed";
+  completed_at: string | null;
+  completed_by: string | null;
+  created_at: string;
+}
+
+export interface BankReconciliationSessionCreateBody {
+  statement_start_date: string;
+  statement_end_date: string;
+  opening_balance_minor: number;
+  closing_balance_minor: number;
 }
 
 export interface ReconciliationSummary {
@@ -2254,13 +2377,26 @@ export interface VendorStatementLine {
   running_balance_minor: number;
 }
 
+export interface CustomerStatementTransaction {
+  transaction_type: string;
+  transaction_date: string;
+  reference: string;
+  description: string;
+  debit_minor: number;
+  credit_minor: number;
+  balance_minor: number;
+}
+
 export interface CustomerStatementLine {
   invoice_id: string;
   invoice_number: string;
   issue_date: string;
   amount_minor: number;
+  amount_received_minor: number;
+  balance_due_minor: number;
   status: InvoiceStatus;
   running_balance_minor: number;
+  transactions: CustomerStatementTransaction[];
 }
 
 // --- credit notes ---
@@ -2318,6 +2454,12 @@ export interface LedgerReconciliationLedgerEntry {
 export interface LedgerReconciliationStatus {
   unmatched_statement_lines: LedgerStatementLine[];
   unmatched_ledger_entries: LedgerReconciliationLedgerEntry[];
+}
+
+export interface LedgerAutoMatchResult {
+  matched: number;
+  ambiguous: number;
+  unmatched: number;
 }
 
 // --- fixed asset transfers / revaluations ---
@@ -3814,3 +3956,77 @@ export interface OutstandingOrders {
 }
 
 export type InventoryReportFormat = "csv" | "pdf";
+
+export interface InvoiceReceipt {
+  id: string;
+  payment_date: string;
+  amount_minor: number;
+  cash_account_code: string;
+  reversed: boolean;
+  reversal_id: string | null;
+  description: string;
+}
+export interface InvoicePayments {
+  invoice_id: string;
+  total_minor: number;
+  amount_received_minor: number;
+  balance_due_minor: number;
+  payments: InvoiceReceipt[];
+}
+
+
+export interface PayrollOperationalReportLine {
+  statement_line_id: string;
+  statement_date: string;
+  description: string;
+  statement_amount_minor: number;
+  allocated_minor: number;
+  unallocated_minor: number;
+  settlement_status: "fully_settled" | "partially_settled" | "unmatched";
+  open_exception_count: number;
+}
+
+export interface PayrollOperationalReportSession {
+  id: string;
+  statement_start_date: string;
+  statement_end_date: string;
+  status: string;
+  opening_balance_minor: number;
+  closing_balance_minor: number;
+  completed_at: string | null;
+}
+
+export interface PayrollOperationalReport {
+  bank_account_id: string;
+  start_date: string;
+  end_date: string;
+  statement_line_count: number;
+  fully_settled_line_count: number;
+  partially_settled_line_count: number;
+  unmatched_line_count: number;
+  statement_amount_minor: number;
+  allocated_minor: number;
+  unallocated_minor: number;
+  open_exception_count: number;
+  open_exception_amount_minor: number;
+  open_session_count: number;
+  completed_session_count: number;
+  lines: PayrollOperationalReportLine[];
+  sessions: PayrollOperationalReportSession[];
+}
+
+export interface PayrollReconciliationException {
+  id: string;
+  org_id: string;
+  bank_account_id: string;
+  statement_line_id: string;
+  exception_type: string;
+  description: string;
+  amount_minor: number;
+  status: "open" | "resolved";
+  resolution_note: string | null;
+  resolved_by: string | null;
+  resolved_at: string | null;
+  created_at: string;
+  updated_at: string;
+}

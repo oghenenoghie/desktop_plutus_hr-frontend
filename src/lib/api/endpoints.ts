@@ -22,8 +22,20 @@ import type {
   BankAccount,
   BankAccountInput,
   BankStatementLine,
+  BankReconciliationSession,
+  BankReconciliationAdjustment,
+  BankReconciliationAdjustmentCreateBody,
+  BankReconciliationAdjustmentReverseBody,
+  BankReconciliationSessionCreateBody,
+  BankStatementImportResult,
+  PayrollOperationalReport,
+  PayrollReconciliationSummary,
+  PayrollMatchSuggestion,
+  PayrollStatementAllocation,
+  PayrollReconciliationException,
   BankStatementLineCreateBody,
   BankStatementLineMatchBody,
+  BankStatementLineAllocateBody,
   Benefit,
   BenefitApplication,
   BenefitApplicationCreateBody,
@@ -74,6 +86,7 @@ import type {
   DepartmentCreateBody,
   DepartmentUpdateBody,
   Disbursement,
+  DisbursementStatusLine,
   DisciplinaryCase,
   DisciplinaryCaseCreateBody,
   DisciplinaryCaseResolveBody,
@@ -134,6 +147,7 @@ import type {
   InventoryWarehouseBody,
   Invoice,
   InvoiceCreateBody,
+  InvoicePayments,
   VatOptions,
   VatReport,
   IssueBranch,
@@ -150,6 +164,7 @@ import type {
   LeaveRequest,
   LedgerEntry,
   LedgerReconciliationStatus,
+  LedgerAutoMatchResult,
   LedgerStatementLine,
   LedgerStatementLineImport,
   Loan,
@@ -766,6 +781,11 @@ export const invoicesApi = {
       method: "POST",
       body: { cash_account_code, ...(amount_minor === undefined ? {} : { amount_minor }) },
     }),
+  payments: (id: string) => apiFetch<InvoicePayments>(`/invoices/${id}/payments`),
+  receivePayment: (id: string, body: { amount_minor: number; cash_account_code: string }) =>
+    apiFetch<{ payment_id: string; amount_minor: number; amount_received_minor: number; balance_due_minor: number; invoice_status: string }>(`/invoices/${id}/payments`, { method: "POST", body }),
+  reversePayment: (id: string, paymentId: string, reason: string) =>
+    apiFetch<{ reversal_id: string; amount_received_minor: number; balance_due_minor: number; invoice_status: string }>(`/invoices/${id}/payments/${paymentId}/reverse`, { method: "POST", body: { reason } }),
   void: (id: string) =>
     apiFetch<Invoice>(`/invoices/${id}/void`, { method: "POST", body: {} }),
   downloadPdf: (id: string, filename: string) =>
@@ -922,6 +942,14 @@ export const companyBankAccountsApi = {
     apiFetch<BankStatementLine[]>(
       `/company-bank-accounts/${id}/statement-lines`,
     ),
+  importStatementFile: (id: string, file: File) => {
+    const formData = new FormData();
+    formData.append("file", file);
+    return uploadFile<BankStatementImportResult>(
+      `/company-bank-accounts/${id}/statement-lines/import`,
+      formData,
+    );
+  },
   addStatementLine: (id: string, body: BankStatementLineCreateBody) =>
     apiFetch<BankStatementLine>(
       `/company-bank-accounts/${id}/statement-lines`,
@@ -939,6 +967,15 @@ export const companyBankAccountsApi = {
       `/company-bank-accounts/${id}/statement-lines/${lineId}/match`,
       { method: "POST", body },
     ),
+  allocateStatementLine: (
+    id: string,
+    lineId: string,
+    body: BankStatementLineAllocateBody,
+  ) =>
+    apiFetch<BankStatementLine>(
+      `/company-bank-accounts/${id}/statement-lines/${lineId}/allocate`,
+      { method: "POST", body },
+    ),
   unmatchStatementLine: (id: string, lineId: string) =>
     apiFetch<BankStatementLine>(
       `/company-bank-accounts/${id}/statement-lines/${lineId}/unmatch`,
@@ -947,6 +984,74 @@ export const companyBankAccountsApi = {
   reconciliation: (id: string) =>
     apiFetch<ReconciliationSummary>(
       `/company-bank-accounts/${id}/reconciliation`,
+    ),
+  reconciliationSessions: (id: string) => apiFetch<BankReconciliationSession[]>(`/company-bank-accounts/${id}/reconciliation-sessions`),
+  createReconciliationSession: (id: string, body: BankReconciliationSessionCreateBody) =>
+    apiFetch<BankReconciliationSession>(`/company-bank-accounts/${id}/reconciliation-sessions`, {
+      method: "POST",
+      body,
+    }),
+  completeReconciliationSession: (id: string, sessionId: string) =>
+    apiFetch<BankReconciliationSession>(`/company-bank-accounts/${id}/reconciliation-sessions/${sessionId}/complete`, {
+      method: "POST",
+      body: {},
+    }),
+  reconciliationAdjustments: (id: string, sessionId: string) =>
+    apiFetch<BankReconciliationAdjustment[]>(`/company-bank-accounts/${id}/reconciliation-sessions/${sessionId}/adjustments`),
+  createReconciliationAdjustment: (id: string, sessionId: string, body: BankReconciliationAdjustmentCreateBody) =>
+    apiFetch<BankReconciliationAdjustment>(`/company-bank-accounts/${id}/reconciliation-sessions/${sessionId}/adjustments`, {
+      method: "POST",
+      body,
+    }),
+  reverseReconciliationAdjustment: (id: string, sessionId: string, adjustmentId: string, body: BankReconciliationAdjustmentReverseBody) =>
+    apiFetch<void>(`/company-bank-accounts/${id}/reconciliation-sessions/${sessionId}/adjustments/${adjustmentId}/reverse`, {
+      method: "POST",
+      body,
+    }),
+  classifyPayrollStatementLine: (id: string, lineId: string) =>
+    apiFetch<BankStatementLine>(`/company-bank-accounts/${id}/statement-lines/${lineId}/classify-payroll`, {
+      method: "POST",
+      body: {},
+    }),
+  payrollOperationalReport: (bankAccountId: string, startDate: string, endDate: string) =>
+    apiFetch<PayrollOperationalReport>(`/company-bank-accounts/${bankAccountId}/payroll-operational-report?start_date=${startDate}&end_date=${endDate}`),
+  exportPayrollOperationalReport: (bankAccountId: string, startDate: string, endDate: string) =>
+    downloadAuthenticatedFile(
+      `/company-bank-accounts/${bankAccountId}/payroll-operational-report/export?start_date=${startDate}&end_date=${endDate}`,
+      `payroll-operational-report-${bankAccountId}.csv`,
+    ),
+  payrollReconciliation: (id: string) =>
+    apiFetch<PayrollReconciliationSummary>(`/company-bank-accounts/${id}/payroll-reconciliation`),
+  payrollAuditHistory: (id: string) =>
+    apiFetch<AuditLogEntry[]>(`/company-bank-accounts/${id}/payroll-audit-history?limit=100`),
+  refreshPayrollExceptions: (bankAccountId: string) =>
+    apiFetch<PayrollReconciliationException[]>(`/company-bank-accounts/${bankAccountId}/payroll-exceptions/refresh`, {
+      method: "POST",
+      body: {},
+    }),
+  payrollExceptions: (bankAccountId: string) =>
+    apiFetch<PayrollReconciliationException[]>(`/company-bank-accounts/${bankAccountId}/payroll-exceptions`),
+  exportPayrollExceptions: (bankAccountId: string) =>
+    downloadAuthenticatedFile(
+      `/company-bank-accounts/${bankAccountId}/payroll-exceptions/export`,
+      `payroll-exceptions-${bankAccountId}.csv`,
+    ),
+  resolvePayrollException: (bankAccountId: string, exceptionId: string, resolutionNote: string) =>
+    apiFetch<PayrollReconciliationException>(`/company-bank-accounts/${bankAccountId}/payroll-exceptions/${exceptionId}/resolve`, {
+      method: "POST",
+      body: { resolution_note: resolutionNote },
+    }),
+  payrollMatchSuggestions: (bankAccountId: string, lineId: string) =>
+    apiFetch<PayrollMatchSuggestion[]>(`/company-bank-accounts/${bankAccountId}/statement-lines/${lineId}/payroll-match-suggestions`),
+  allocatePayrollStatementLine: (bankAccountId: string, lineId: string, payslipId: string, allocatedMinor: number) =>
+    apiFetch<PayrollStatementAllocation>(`/company-bank-accounts/${bankAccountId}/statement-lines/${lineId}/payroll-allocations`, {
+      method: "POST",
+      body: { payslip_id: payslipId, allocated_minor: allocatedMinor },
+    }),
+  exportReconciliation: (id: string) =>
+    downloadAuthenticatedFile(
+      `/company-bank-accounts/${id}/reconciliation/export`,
+      `bank-reconciliation-${id}.csv`,
     ),
 };
 
@@ -960,6 +1065,17 @@ export const payRunsApi = {
   payslips: (id: string) => apiFetch<Payslip[]>(`/pay-runs/${id}/payslips`),
   disbursement: (id: string) =>
     apiFetch<Disbursement>(`/pay-runs/${id}/disbursement`),
+  disbursementStatus: (id: string) =>
+    apiFetch<DisbursementStatusLine[]>(`/pay-runs/${id}/disbursement-status`),
+  recordDisbursementOutcome: (
+    payRunId: string,
+    payslipId: string,
+    body: { status: "settled" | "failed"; reference?: string | null; note?: string | null },
+  ) =>
+    apiFetch<void>(
+      `/pay-runs/${payRunId}/payslips/${payslipId}/disbursement-outcome`,
+      { method: "POST", body },
+    ),
   myPayslips: () => apiFetch<Payslip[]>("/pay-runs/me/payslips"),
   deliveries: (payRunId: string, payslipId: string) =>
     apiFetch<PayslipDelivery[]>(
@@ -1472,6 +1588,11 @@ export const ledgerReconciliationApi = {
   status: (accountCode: string) =>
     apiFetch<LedgerReconciliationStatus>(
       `/bank-reconciliation/status?account_code=${encodeURIComponent(accountCode)}`,
+    ),
+  autoMatch: (accountCode: string) =>
+    apiFetch<LedgerAutoMatchResult>(
+      `/bank-reconciliation/auto-match?account_code=${encodeURIComponent(accountCode)}`,
+      { method: "POST", body: {} },
     ),
 };
 

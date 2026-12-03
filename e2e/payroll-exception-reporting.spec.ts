@@ -105,17 +105,10 @@ test("payroll exceptions can be filtered by statement date, with a matching summ
   });
   await context.route("**/api/v1/company-bank-accounts/ba1/payroll-operational-report**", (route) =>
     json(route, {
-      bank_account_id: ACCOUNT.id, start_date: "2026-11-01", end_date: "2026-11-30", statement_line_count: 0,
+      bank_account_id: ACCOUNT.id, generated_at: NOW, start_date: "2026-11-01", end_date: "2026-11-30", statement_line_count: 0,
       fully_settled_line_count: 0, partially_settled_line_count: 0, unmatched_line_count: 0, statement_amount_minor: 0,
       allocated_minor: 0, unallocated_minor: 0, open_exception_count: 0, open_exception_amount_minor: 0,
-      open_session_count: 0, completed_session_count: 0, lines: [], sessions: [],
-    }),
-  );
-  await context.route("**/api/v1/company-bank-accounts/ba1/payroll-operations-report", (route) =>
-    json(route, {
-      bank_account_id: ACCOUNT.id, generated_at: NOW, sessions_total: 0, sessions_open: 0, sessions_completed: 0,
-      payroll_statement_line_count: 0, payroll_debit_minor: 0, allocated_minor: 0, outstanding_minor: 0,
-      open_exception_count: 0, open_exception_exposure_minor: 0, resolved_exception_count: 0, resolved_exception_amount_minor: 0,
+      resolved_exception_count: 0, resolved_exception_amount_minor: 0, open_session_count: 0, completed_session_count: 0, lines: [], sessions: [],
     }),
   );
 

@@ -189,6 +189,8 @@ export default function InvoicesPage() {
                           onClick={() => setPayingInvoice(invoice)}
                         >
                           Record Payment
+                        </Button>
+                      ) : null}
                       {invoice.status === "sent" || invoice.status === "paid" ? (
                         <Button size="md" variant="primary" onClick={() => setReceiptingInvoice(invoice)}>
                           Receipts & Balance

@@ -1360,13 +1360,23 @@ export const auditLogApi = {
     entityType?: string;
     entityId?: string;
     action?: string;
+    // The login that recorded the event.
+    accountId?: string;
+    // Nigeria calendar days, inclusive.
+    fromDate?: string;
+    toDate?: string;
     limit?: number;
+    offset?: number;
   }) => {
     const query = new URLSearchParams();
     if (params?.entityType) query.set("entity_type", params.entityType);
     if (params?.entityId) query.set("entity_id", params.entityId);
     if (params?.action) query.set("action", params.action);
+    if (params?.accountId) query.set("account_id", params.accountId);
+    if (params?.fromDate) query.set("from_date", params.fromDate);
+    if (params?.toDate) query.set("to_date", params.toDate);
     if (params?.limit) query.set("limit", String(params.limit));
+    if (params?.offset) query.set("offset", String(params.offset));
     const qs = query.toString();
     return apiFetch<AuditLogEntry[]>(`/audit-log${qs ? `?${qs}` : ""}`);
   },

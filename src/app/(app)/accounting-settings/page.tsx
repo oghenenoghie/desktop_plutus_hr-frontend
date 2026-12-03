@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { AccountingPeriodsCard } from "@/components/accounting-periods-card";
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -36,13 +37,14 @@ export default function AccountingSettingsPage() {
     <div>
       <PageHeader
         title="Accounting Settings"
-        subtitle="The accounting lock date and what the ledger posts automatically"
+        subtitle="The accounting lock date, accounting periods and what the ledger posts automatically"
       />
       {settings.loading && !settings.data ? <LoadingState /> : null}
       {settings.error ? <ErrorState message={settings.error} /> : null}
       {settings.data ? (
         <div className="flex flex-col gap-6">
           <LockDateCard settings={settings.data} canChange={canChange} onSaved={settings.reload} />
+          <AccountingPeriodsCard canChange={canChange} />
           <RemittanceCard settings={settings.data} canChange={canChange} onSaved={settings.reload} />
           <PostingMappingsCard canChange={canChange} />
 

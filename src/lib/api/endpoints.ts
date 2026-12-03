@@ -34,6 +34,7 @@ import type {
   PayrollMatchSuggestion,
   PayrollStatementAllocation,
   PayrollReconciliationException,
+  PayrollReconciliationExceptionSummary,
   BankStatementLineCreateBody,
   BankStatementLineMatchBody,
   BankStatementLineAllocateBody,
@@ -930,6 +931,16 @@ export const budgetsApi = {
 
 // --- bank reconciliation ---
 
+/** start_date / end_date filter for the payroll exception summary and
+ * export; both bound the date of the statement line an exception sits on. */
+function payrollExceptionDateQuery(startDate?: string, endDate?: string): string {
+  const params = new URLSearchParams();
+  if (startDate) params.set("start_date", startDate);
+  if (endDate) params.set("end_date", endDate);
+  const query = params.toString();
+  return query ? `?${query}` : "";
+}
+
 export const companyBankAccountsApi = {
   list: () => apiFetch<CompanyBankAccount[]>("/company-bank-accounts"),
   get: (id: string) =>
@@ -1039,9 +1050,13 @@ export const companyBankAccountsApi = {
     }),
   payrollExceptions: (bankAccountId: string) =>
     apiFetch<PayrollReconciliationException[]>(`/company-bank-accounts/${bankAccountId}/payroll-exceptions`),
-  exportPayrollExceptions: (bankAccountId: string) =>
+  payrollExceptionSummary: (bankAccountId: string, startDate?: string, endDate?: string) =>
+    apiFetch<PayrollReconciliationExceptionSummary>(
+      `/company-bank-accounts/${bankAccountId}/payroll-exceptions/summary${payrollExceptionDateQuery(startDate, endDate)}`,
+    ),
+  exportPayrollExceptions: (bankAccountId: string, startDate?: string, endDate?: string) =>
     downloadAuthenticatedFile(
-      `/company-bank-accounts/${bankAccountId}/payroll-exceptions/export`,
+      `/company-bank-accounts/${bankAccountId}/payroll-exceptions/export${payrollExceptionDateQuery(startDate, endDate)}`,
       `payroll-exceptions-${bankAccountId}.csv`,
     ),
   resolvePayrollException: (bankAccountId: string, exceptionId: string, resolutionNote: string) =>

@@ -1621,6 +1621,8 @@ export interface Invoice {
   vat_rate_ppm: number;
   vat_minor: number;
   total_minor: number;
+  amount_paid_minor?: number;
+  balance_due_minor?: number;
   description: string | null;
   status: InvoiceStatus;
   paid_at: string | null;

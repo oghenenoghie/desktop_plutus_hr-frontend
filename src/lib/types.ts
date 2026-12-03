@@ -1378,6 +1378,10 @@ export interface AccountLedgerEntry {
   credit_minor: number;
   running_balance_minor: number;
   created_at: string;
+  // Set when this line's journal reverses another journal.
+  reversal_of_id?: string | null;
+  // Set when this line's journal has been reversed.
+  reversed_by_id?: string | null;
 }
 
 export interface AccountLedgerResponse {
@@ -1429,9 +1433,17 @@ export interface JournalEntry {
   currency: string;
   reversal_of_id: string | null;
   reversal_reason: string | null;
+  // The journal that reversed this one, if any.
+  reversed_by_id?: string | null;
   created_by: string | null;
   created_at: string;
   lines: LedgerEntry[];
+}
+
+export interface JournalReversalBody {
+  reason: string;
+  // Today (Nigeria time) when omitted.
+  reversal_date?: string;
 }
 
 // --- accounting settings ---

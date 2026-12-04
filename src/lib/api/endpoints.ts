@@ -3,6 +3,9 @@ import type {
   AccountingCategory,
   AccountingCategoryCreateBody,
   AccountingCategoryUpdateBody,
+  AccountingPeriod,
+  AccountingPeriodGenerateBody,
+  AccountingPeriodReopenBody,
   AccountingSettings,
   AccountingSettingsUpdateBody,
   PostingAccountMapping,
@@ -30,7 +33,6 @@ import type {
   BankStatementImportResult,
   PayrollOperationalReport,
   PayrollReconciliationSummary,
-  PayrollOperationsReport,
   PayrollMatchSuggestion,
   PayrollStatementAllocation,
   PayrollReconciliationException,
@@ -236,6 +238,7 @@ import type {
   RemindersSummary,
   Role,
   RuleVersion,
+  SegregationOfDutiesReport,
   Shift,
   ShiftCreateBody,
   ShiftRosterEntry,
@@ -270,6 +273,7 @@ import type {
   TrainingEnrollmentUpdateBody,
   TransferReceiveBody,
   TrialBalanceLine,
+  TrialBalanceReport,
   UnionMembership,
   UnionMembershipCreateBody,
   UnionMembershipTerminateBody,
@@ -664,6 +668,10 @@ export const generalLedgerApi = {
   },
   trialBalance: () =>
     apiFetch<TrialBalanceLine[]>("/general-ledger/trial-balance"),
+  trialBalanceReport: (asOf?: string) =>
+    apiFetch<TrialBalanceReport>(
+      `/general-ledger/trial-balance/report${asOf ? `?as_of=${encodeURIComponent(asOf)}` : ""}`,
+    ),
   accountLedger: (accountCode: string, params?: { fromDate?: string; toDate?: string; limit?: number }) => {
     const query = new URLSearchParams();
     if (params?.fromDate) query.set("from_date", params.fromDate);
@@ -698,6 +706,15 @@ export const accountingSettingsApi = {
   get: () => apiFetch<AccountingSettings>("/accounting-settings"),
   update: (body: AccountingSettingsUpdateBody) =>
     apiFetch<AccountingSettings>("/accounting-settings", { method: "PATCH", body }),
+};
+
+export const accountingPeriodsApi = {
+  list: () => apiFetch<AccountingPeriod[]>("/accounting-periods"),
+  generate: (body: AccountingPeriodGenerateBody) =>
+    apiFetch<AccountingPeriod[]>("/accounting-periods/generate", { method: "POST", body }),
+  close: (id: string) => apiFetch<AccountingPeriod>(`/accounting-periods/${id}/close`, { method: "POST" }),
+  reopen: (id: string, body: AccountingPeriodReopenBody) =>
+    apiFetch<AccountingPeriod>(`/accounting-periods/${id}/reopen`, { method: "POST", body }),
 };
 
 export const postingAccountMappingsApi = {
@@ -803,6 +820,10 @@ export const invoicesApi = {
 
 // --- financial statements ---
 
+// The income statement's filters: a period by accounting date, and
+// optionally one department's ledger lines only.
+type IncomeStatementParams = { fromDate?: string; toDate?: string; departmentId?: string };
+
 export const financialStatementsApi = {
   // month as "YYYY-MM"; the API defaults to this month.
   vatReport: (month: string) => {
@@ -820,10 +841,11 @@ export const financialStatementsApi = {
     const qs = asOf ? `?as_of=${asOf}` : "";
     return apiFetch<BalanceSheet>(`/financial-statements/balance-sheet${qs}`);
   },
-  incomeStatement: (params?: { fromDate?: string; toDate?: string }) => {
+  incomeStatement: (params?: IncomeStatementParams) => {
     const query = new URLSearchParams();
     if (params?.fromDate) query.set("from_date", params.fromDate);
     if (params?.toDate) query.set("to_date", params.toDate);
+    if (params?.departmentId) query.set("department_id", params.departmentId);
     const qs = query.toString();
     return apiFetch<IncomeStatement>(
       `/financial-statements/income-statement${qs ? `?${qs}` : ""}`,
@@ -844,12 +866,13 @@ export const financialStatementsApi = {
     });
   },
   downloadIncomeStatementPdf: (
-    params: { fromDate?: string; toDate?: string } | undefined,
+    params: IncomeStatementParams | undefined,
     filename: string,
   ) => {
     const query = new URLSearchParams();
     if (params?.fromDate) query.set("from_date", params.fromDate);
     if (params?.toDate) query.set("to_date", params.toDate);
+    if (params?.departmentId) query.set("department_id", params.departmentId);
     const qs = query.toString();
     return downloadAuthenticatedFile(
       `/financial-statements/income-statement/pdf${qs ? `?${qs}` : ""}`,
@@ -858,11 +881,12 @@ export const financialStatementsApi = {
   },
   emailIncomeStatement: (
     to: string,
-    params?: { fromDate?: string; toDate?: string },
+    params?: IncomeStatementParams,
   ) => {
     const query = new URLSearchParams();
     if (params?.fromDate) query.set("from_date", params.fromDate);
     if (params?.toDate) query.set("to_date", params.toDate);
+    if (params?.departmentId) query.set("department_id", params.departmentId);
     const qs = query.toString();
     return apiFetch<void>(
       `/financial-statements/income-statement/email${qs ? `?${qs}` : ""}`,
@@ -1038,13 +1062,6 @@ export const companyBankAccountsApi = {
     apiFetch<PayrollReconciliationSummary>(`/company-bank-accounts/${id}/payroll-reconciliation`),
   payrollAuditHistory: (id: string) =>
     apiFetch<AuditLogEntry[]>(`/company-bank-accounts/${id}/payroll-audit-history?limit=100`),
-  payrollOperationsReport: (id: string) =>
-    apiFetch<PayrollOperationsReport>(`/company-bank-accounts/${id}/payroll-operations-report`),
-  exportPayrollOperationsReport: (id: string) =>
-    downloadAuthenticatedFile(
-      `/company-bank-accounts/${id}/payroll-operations-report/export`,
-      `payroll-operations-${id}.csv`,
-    ),
   refreshPayrollExceptions: (bankAccountId: string) =>
     apiFetch<PayrollReconciliationException[]>(`/company-bank-accounts/${bankAccountId}/payroll-exceptions/refresh`, {
       method: "POST",
@@ -1381,13 +1398,23 @@ export const auditLogApi = {
     entityType?: string;
     entityId?: string;
     action?: string;
+    // The login that recorded the event.
+    accountId?: string;
+    // Nigeria calendar days, inclusive.
+    fromDate?: string;
+    toDate?: string;
     limit?: number;
+    offset?: number;
   }) => {
     const query = new URLSearchParams();
     if (params?.entityType) query.set("entity_type", params.entityType);
     if (params?.entityId) query.set("entity_id", params.entityId);
     if (params?.action) query.set("action", params.action);
+    if (params?.accountId) query.set("account_id", params.accountId);
+    if (params?.fromDate) query.set("from_date", params.fromDate);
+    if (params?.toDate) query.set("to_date", params.toDate);
     if (params?.limit) query.set("limit", String(params.limit));
+    if (params?.offset) query.set("offset", String(params.offset));
     const qs = query.toString();
     return apiFetch<AuditLogEntry[]>(`/audit-log${qs ? `?${qs}` : ""}`);
   },
@@ -1590,6 +1617,19 @@ export const agingReportsApi = {
         method: "POST",
         body: { to: to || null },
       },
+    ),
+};
+
+// --- segregation of duties ---
+
+// Dates filter on when the second step was taken (Nigeria calendar days).
+export const segregationOfDutiesApi = {
+  report: (params?: { fromDate?: string; toDate?: string }) =>
+    apiFetch<SegregationOfDutiesReport>(`/reports/segregation-of-duties${_statementQuery(params)}`),
+  downloadCsv: (params?: { fromDate?: string; toDate?: string }) =>
+    downloadAuthenticatedFile(
+      `/reports/segregation-of-duties/export${_statementQuery(params)}`,
+      "segregation-of-duties.csv",
     ),
 };
 

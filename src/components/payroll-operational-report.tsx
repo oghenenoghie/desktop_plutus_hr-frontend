@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/data-state";
 import { companyBankAccountsApi } from "@/lib/api/endpoints";
-import { formatDate, formatMoney } from "@/lib/format";
+import { formatDate, formatDateTime, formatMoney } from "@/lib/format";
 import { useApiResource } from "@/lib/hooks";
 
 function isoDate(value: Date) {
@@ -68,6 +68,7 @@ export function PayrollOperationalReport({ bankAccountId }: { bankAccountId: str
           </div>
           <div className="mb-4 flex flex-wrap gap-4 text-sm text-ink-soft">
             <span>Open exceptions: <strong className="text-ink">{report.data.open_exception_count}</strong></span>
+            <span>Resolved exceptions: <strong className="text-ink">{report.data.resolved_exception_count}</strong> ({formatMoney(report.data.resolved_exception_amount_minor)})</span>
             <span>Open sessions: <strong className="text-ink">{report.data.open_session_count}</strong></span>
             <span>Completed sessions: <strong className="text-ink">{report.data.completed_session_count}</strong></span>
           </div>
@@ -93,6 +94,7 @@ export function PayrollOperationalReport({ bankAccountId }: { bankAccountId: str
             </table>
           </div>
           {report.data.lines.length === 0 ? <EmptyState label="No payroll statement lines fall within this date range." /> : null}
+          <p className="mt-3 text-xs text-ink-soft">Report generated {formatDateTime(report.data.generated_at)}.</p>
           <div className="mt-5 border-t border-border pt-3">
             <h4 className="mb-2 text-sm font-semibold">Reconciliation sessions</h4>
             {report.data.sessions.length === 0 ? <p className="text-sm text-ink-soft">No sessions overlap this date range.</p> : (

@@ -32,6 +32,8 @@ const ENTITY_TYPES = [
   "credit_note",
   "budget",
   "ledger_entry",
+  "journal_entry",
+  "manual_journal_draft",
   "fixed_asset",
   "ledger_statement_line",
   "inventory_settings",
@@ -51,14 +53,25 @@ const ENTITY_TYPES = [
 interface Filters {
   entityType: string;
   action: string;
+  accountId: string;
+  fromDate: string;
+  toDate: string;
   limit: number;
 }
 
-const DEFAULT_FILTERS: Filters = { entityType: "", action: "", limit: 100 };
+const DEFAULT_FILTERS: Filters = {
+  entityType: "",
+  action: "",
+  accountId: "",
+  fromDate: "",
+  toDate: "",
+  limit: 100,
+};
 
 export default function AuditLogPage() {
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
   const [draft, setDraft] = useState<Filters>(DEFAULT_FILTERS);
+  const [offset, setOffset] = useState(0);
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
   const employees = useApiResource(() => employeesApi.list());
@@ -67,10 +80,18 @@ export default function AuditLogPage() {
       auditLogApi.list({
         entityType: filters.entityType || undefined,
         action: filters.action || undefined,
+        accountId: filters.accountId || undefined,
+        fromDate: filters.fromDate || undefined,
+        toDate: filters.toDate || undefined,
         limit: filters.limit,
+        offset,
       }),
-    [filters],
+    [filters, offset],
   );
+  const rangeInvalid = Boolean(draft.fromDate && draft.toDate && draft.fromDate > draft.toDate);
+  const pageCount = entries.data?.length ?? 0;
+  // A full page may be followed by more; a short one is the last.
+  const hasNextPage = pageCount === filters.limit;
 
   const actorNameByAccountId = new Map(
     (employees.data ?? [])
@@ -78,13 +99,28 @@ export default function AuditLogPage() {
       .map((employee) => [employee.account_id as string, employee.full_name]),
   );
 
+  const actors = (employees.data ?? [])
+    .filter((employee) => employee.account_id)
+    .map((employee) => ({ accountId: employee.account_id as string, name: employee.full_name }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+
   function applyFilters() {
+    if (rangeInvalid) return;
+    setOffset(0);
     setFilters(draft);
   }
 
   function clearFilters() {
+    setOffset(0);
     setDraft(DEFAULT_FILTERS);
     setFilters(DEFAULT_FILTERS);
+  }
+
+  function filterByActor(accountId: string) {
+    const next = { ...filters, accountId };
+    setOffset(0);
+    setDraft(next);
+    setFilters(next);
   }
 
   return (
@@ -96,7 +132,7 @@ export default function AuditLogPage() {
 
       <Card className="mb-6">
         <CardHeader title="Filters" />
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           <div>
             <Label htmlFor="entityType">Entity Type</Label>
             <Select
@@ -122,7 +158,44 @@ export default function AuditLogPage() {
             />
           </div>
           <div>
-            <Label htmlFor="limit">Show</Label>
+            <Label htmlFor="actor">Actor</Label>
+            <Select
+              id="actor"
+              value={draft.accountId}
+              onChange={(event) => setDraft((current) => ({ ...current, accountId: event.target.value }))}
+            >
+              <option value="">Everyone</option>
+              {draft.accountId && !actors.some((actor) => actor.accountId === draft.accountId) ? (
+                <option value={draft.accountId}>Unlinked account {draft.accountId.slice(0, 8)}…</option>
+              ) : null}
+              {actors.map((actor) => (
+                <option key={actor.accountId} value={actor.accountId}>
+                  {actor.name}
+                </option>
+              ))}
+            </Select>
+          </div>
+          <div>
+            <Label htmlFor="fromDate">From</Label>
+            <Input
+              id="fromDate"
+              type="date"
+              value={draft.fromDate}
+              onChange={(event) => setDraft((current) => ({ ...current, fromDate: event.target.value }))}
+            />
+          </div>
+          <div>
+            <Label htmlFor="toDate">To</Label>
+            <Input
+              id="toDate"
+              type="date"
+              min={draft.fromDate || undefined}
+              value={draft.toDate}
+              onChange={(event) => setDraft((current) => ({ ...current, toDate: event.target.value }))}
+            />
+          </div>
+          <div>
+            <Label htmlFor="limit">Per page</Label>
             <Select
               id="limit"
               value={String(draft.limit)}
@@ -130,19 +203,26 @@ export default function AuditLogPage() {
                 setDraft((current) => ({ ...current, limit: Number(event.target.value) }))
               }
             >
-              <option value="50">Last 50</option>
-              <option value="100">Last 100</option>
-              <option value="250">Last 250</option>
-              <option value="500">Last 500</option>
+              <option value="50">50</option>
+              <option value="100">100</option>
+              <option value="250">250</option>
+              <option value="500">500</option>
             </Select>
           </div>
           <div className="flex items-end gap-2">
-            <Button onClick={applyFilters}>Apply</Button>
+            <Button onClick={applyFilters} disabled={rangeInvalid}>
+              Apply
+            </Button>
             <Button variant="secondary" onClick={clearFilters}>
               Clear
             </Button>
           </div>
         </div>
+        {rangeInvalid ? (
+          <p className="mt-2 text-[12px] text-bad-ink" role="alert">
+            The end date is before the start date.
+          </p>
+        ) : null}
       </Card>
 
       <Card>
@@ -171,7 +251,18 @@ export default function AuditLogPage() {
                     <tr>
                       <Td>{formatDateTime(entry.created_at)}</Td>
                       <Td>
-                        <div>{actorName ?? (entry.account_id ? "Unlinked account" : "System")}</div>
+                        {entry.account_id && filters.accountId !== entry.account_id ? (
+                          <button
+                            type="button"
+                            className="text-left hover:text-primary hover:underline"
+                            title="Show only this actor's events"
+                            onClick={() => filterByActor(entry.account_id as string)}
+                          >
+                            {actorName ?? "Unlinked account"}
+                          </button>
+                        ) : (
+                          <div>{actorName ?? (entry.account_id ? "Unlinked account" : "System")}</div>
+                        )}
                         {entry.role ? (
                           <div className="text-[11px] text-ink-soft">{entry.role.replace(/_/g, " ")}</div>
                         ) : null}
@@ -213,6 +304,33 @@ export default function AuditLogPage() {
               })}
             </tbody>
           </Table>
+        ) : null}
+        {entries.data && (offset > 0 || hasNextPage) ? (
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+            <span className="text-[12px] text-ink-soft">
+              {pageCount > 0
+                ? `Showing events ${offset + 1}–${offset + pageCount}`
+                : "No more events"}
+            </span>
+            <div className="flex gap-2">
+              <Button
+                size="sm"
+                variant="secondary"
+                disabled={offset === 0 || entries.loading}
+                onClick={() => setOffset((current) => Math.max(0, current - filters.limit))}
+              >
+                Newer
+              </Button>
+              <Button
+                size="sm"
+                variant="secondary"
+                disabled={!hasNextPage || entries.loading}
+                onClick={() => setOffset((current) => current + filters.limit)}
+              >
+                Older
+              </Button>
+            </div>
+          </div>
         ) : null}
       </Card>
     </div>

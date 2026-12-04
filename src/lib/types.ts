@@ -1390,6 +1390,27 @@ export interface TrialBalanceLine {
   balance_minor: number;
 }
 
+// One account type's lines; account_type is null for accounts posted to that
+// aren't in the chart of accounts.
+export interface TrialBalanceGroup {
+  account_type: AccountType | null;
+  lines: TrialBalanceLine[];
+  total_debit_minor: number;
+  total_credit_minor: number;
+}
+
+// GET /general-ledger/trial-balance/report: the trial balance as at as_of
+// (everything posted when null), grouped by account type, with the check
+// that debits equal credits.
+export interface TrialBalanceReport {
+  as_of: string | null;
+  groups: TrialBalanceGroup[];
+  total_debit_minor: number;
+  total_credit_minor: number;
+  difference_minor: number;
+  balanced: boolean;
+}
+
 export interface AccountLedgerEntry {
   id: string;
   journal_entry_id: string;
@@ -1471,6 +1492,38 @@ export interface AccountingSettings {
 export interface AccountingSettingsUpdateBody {
   post_statutory_remittances?: boolean;
   lock_date?: string | null;
+}
+
+// --- accounting periods ---
+
+// One month of a fiscal year. Nothing can be posted into a closed period;
+// reopening one needs a reason, which is kept.
+export interface AccountingPeriod {
+  id: string;
+  org_id: string;
+  fiscal_year: number;
+  period_number: number;
+  name: string;
+  start_date: string;
+  end_date: string;
+  status: "open" | "closed";
+  closed_at: string | null;
+  closed_by: string | null;
+  reopened_at: string | null;
+  reopened_by: string | null;
+  reopen_reason: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AccountingPeriodGenerateBody {
+  fiscal_year: number;
+  // 1 = January: the fiscal year's twelve periods start in this month.
+  start_month: number;
+}
+
+export interface AccountingPeriodReopenBody {
+  reason: string;
 }
 
 
@@ -1776,6 +1829,9 @@ export interface BalanceSheet {
 export interface IncomeStatement {
   from_date: string | null;
   to_date: string | null;
+  // Set when the statement covers one department's ledger lines only.
+  department_id: string | null;
+  department_name: string | null;
   sales: StatementSection;
   cost_of_sales: StatementSection;
   gross_profit_minor: number;
@@ -2076,22 +2132,6 @@ export interface PayrollMatchSuggestion {
   exact_amount_match: boolean;
   confidence_score: number;
   evidence: string[];
-}
-
-export interface PayrollOperationsReport {
-  bank_account_id: string;
-  generated_at: string;
-  sessions_total: number;
-  sessions_open: number;
-  sessions_completed: number;
-  payroll_statement_line_count: number;
-  payroll_debit_minor: number;
-  allocated_minor: number;
-  outstanding_minor: number;
-  open_exception_count: number;
-  open_exception_exposure_minor: number;
-  resolved_exception_count: number;
-  resolved_exception_amount_minor: number;
 }
 
 export interface PayrollReconciliationSummary {
@@ -2594,6 +2634,42 @@ export interface RecurringInvoice {
   next_run_date: string;
   is_active: boolean;
   created_at: string;
+}
+
+// --- segregation of duties report ---
+
+// One transaction where a single login took two steps that should be split
+// between two people (entered and approved a bill, for example).
+export interface SegregationOfDutiesFinding {
+  rule: string;
+  rule_label: string;
+  entity_type: string;
+  entity_id: string;
+  reference: string | null;
+  account_id: string;
+  // Null when the login is no longer a member of the organisation.
+  account_email: string | null;
+  first_step: string;
+  first_step_at: string;
+  second_step: string;
+  second_step_at: string;
+}
+
+export interface SegregationOfDutiesCheck {
+  rule: string;
+  label: string;
+  // "records", "audit log", or "records and audit log".
+  source: string;
+  finding_count: number;
+}
+
+export interface SegregationOfDutiesReport {
+  from_date: string | null;
+  to_date: string | null;
+  findings: SegregationOfDutiesFinding[];
+  checks: SegregationOfDutiesCheck[];
+  // What the report can't see, so an empty report isn't over-read.
+  not_detectable: string[];
 }
 
 // --- payroll reports ---
@@ -4038,6 +4114,7 @@ export interface PayrollOperationalReportSession {
 
 export interface PayrollOperationalReport {
   bank_account_id: string;
+  generated_at: string;
   start_date: string;
   end_date: string;
   statement_line_count: number;
@@ -4049,6 +4126,8 @@ export interface PayrollOperationalReport {
   unallocated_minor: number;
   open_exception_count: number;
   open_exception_amount_minor: number;
+  resolved_exception_count: number;
+  resolved_exception_amount_minor: number;
   open_session_count: number;
   completed_session_count: number;
   lines: PayrollOperationalReportLine[];

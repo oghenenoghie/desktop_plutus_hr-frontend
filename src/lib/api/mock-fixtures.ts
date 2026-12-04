@@ -1267,6 +1267,34 @@ export const MOCK_FIXTURES = {
     { account: "accounts_receivable", account_name: "Accounts Receivable", account_type: "asset", total_debit_minor: 1_300_000_00, total_credit_minor: 400_000_00, balance_minor: 900_000_00 },
     { account: "revenue", account_name: "Revenue", account_type: "revenue", total_debit_minor: 0, total_credit_minor: 1_300_000_00, balance_minor: -1_300_000_00 },
   ],
+  "/general-ledger/trial-balance/report": {
+    as_of: null,
+    groups: [
+      { account_type: "asset", total_debit_minor: 1_700_000_00, total_credit_minor: 1_665_675_00, lines: [
+        { account: "accounts_receivable", account_name: "Accounts Receivable", account_type: "asset", total_debit_minor: 1_300_000_00, total_credit_minor: 400_000_00, balance_minor: 900_000_00 },
+        { account: "cash", account_name: "Cash", account_type: "asset", total_debit_minor: 400_000_00, total_credit_minor: 1_265_675_00, balance_minor: -865_675_00 },
+      ] },
+      { account_type: "liability", total_debit_minor: 1_265_675_00, total_credit_minor: 2_065_200_00, lines: [
+        { account: "accounts_payable", account_name: "Accounts Payable", account_type: "liability", total_debit_minor: 75_000_00, total_credit_minor: 375_000_00, balance_minor: -300_000_00 },
+        { account: "net_pay_payable", account_name: "Net Pay Payable", account_type: "liability", total_debit_minor: 1_190_675_00, total_credit_minor: 1_190_675_00, balance_minor: 0 },
+        { account: "nhf_payable", account_name: "NHF Payable", account_type: "liability", total_debit_minor: 0, total_credit_minor: 39_125_00, balance_minor: -39_125_00 },
+        { account: "paye_payable", account_name: "PAYE Payable", account_type: "liability", total_debit_minor: 0, total_credit_minor: 210_000_00, balance_minor: -210_000_00 },
+        { account: "pension_payable", account_name: "Pension Payable", account_type: "liability", total_debit_minor: 0, total_credit_minor: 250_400_00, balance_minor: -250_400_00 },
+      ] },
+      { account_type: "revenue", total_debit_minor: 0, total_credit_minor: 1_300_000_00, lines: [
+        { account: "revenue", account_name: "Revenue", account_type: "revenue", total_debit_minor: 0, total_credit_minor: 1_300_000_00, balance_minor: -1_300_000_00 },
+      ] },
+      { account_type: "expense", total_debit_minor: 2_065_200_00, total_credit_minor: 0, lines: [
+        { account: "contractor_expense", account_name: "Contractor Expense", account_type: "expense", total_debit_minor: 375_000_00, total_credit_minor: 0, balance_minor: 375_000_00 },
+        { account: "payroll_expense_employer_pension", account_name: "Payroll Expense — Employer Pension", account_type: "expense", total_debit_minor: 125_200_00, total_credit_minor: 0, balance_minor: 125_200_00 },
+        { account: "payroll_expense_gross", account_name: "Payroll Expense — Gross Pay", account_type: "expense", total_debit_minor: 1_565_000_00, total_credit_minor: 0, balance_minor: 1_565_000_00 },
+      ] },
+    ],
+    total_debit_minor: 5_030_875_00,
+    total_credit_minor: 5_030_875_00,
+    difference_minor: 0,
+    balanced: true,
+  },
   "/vendors": [
     { id: "ven-01", org_id: "org-1", contractor_id: null, name: "Acme Office Supplies", contact_email: "billing@acme.example", contact_phone: "+2348011112222", tin: "12345678-0001", created_at: "2026-06-01T09:00:00Z" },
     { id: "ven-02", org_id: "org-1", contractor_id: "ctr-demo-01", name: "Bright Consulting Ltd", contact_email: "accounts@brightconsulting.example", contact_phone: "+2348033334444", tin: "98765432-0001", created_at: "2026-07-15T09:00:00Z" },
@@ -1503,6 +1531,8 @@ export const MOCK_FIXTURES = {
   "/financial-statements/income-statement": {
     from_date: null,
     to_date: null,
+    department_id: null,
+    department_name: null,
     revenue: [{ account: "revenue", account_name: "Revenue", balance_minor: 1_300_000_00 }],
     total_revenue_minor: 1_300_000_00,
     expenses: [
@@ -1816,6 +1846,7 @@ export const MOCK_FIXTURES = {
     updated_at: "2026-10-01T08:00:00Z",
     updated_by: null,
   },
+  "/accounting-periods": [],
   "/inventory/summary": {
     enabled: true,
     tracked_items: 3,

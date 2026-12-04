@@ -268,6 +268,7 @@ import type {
   TrainingEnrollmentUpdateBody,
   TransferReceiveBody,
   TrialBalanceLine,
+  TrialBalanceReport,
   UnionMembership,
   UnionMembershipCreateBody,
   UnionMembershipTerminateBody,
@@ -662,6 +663,10 @@ export const generalLedgerApi = {
   },
   trialBalance: () =>
     apiFetch<TrialBalanceLine[]>("/general-ledger/trial-balance"),
+  trialBalanceReport: (asOf?: string) =>
+    apiFetch<TrialBalanceReport>(
+      `/general-ledger/trial-balance/report${asOf ? `?as_of=${encodeURIComponent(asOf)}` : ""}`,
+    ),
   accountLedger: (accountCode: string, params?: { fromDate?: string; toDate?: string; limit?: number }) => {
     const query = new URLSearchParams();
     if (params?.fromDate) query.set("from_date", params.fromDate);

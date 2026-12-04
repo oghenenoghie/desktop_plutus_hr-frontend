@@ -20,9 +20,9 @@ function errorText(err: unknown): string {
   return err instanceof ApiError ? String(err.detail ?? err.message) : "Action failed.";
 }
 
-// Year-end close (audit Phase 15): one closing journal moves the year's
-// revenue and expenses to retained earnings and closes its last period.
-// Reopening reverses that journal.
+// Year-end close (audit Phase 15): once every period of a fiscal year is
+// closed, one closing journal moves the year's revenue and expenses to
+// retained earnings. Reopening reverses that journal; the periods stay closed.
 export function FiscalYearCloseCard({ canChange }: { canChange: boolean }) {
   // Usually last year's books are the ones being closed.
   const [yearInput, setYearInput] = useState(String(Number(todayInLagos().slice(0, 4)) - 1));
@@ -46,15 +46,18 @@ export function FiscalYearCloseCard({ canChange }: { canChange: boolean }) {
       status.reload();
     } catch (err) {
       showToast(errorText(err), "bad");
+      // A period may have been closed or reopened meanwhile.
+      status.reload();
     }
   }
 
   const data = status.data;
+  const openPeriods = data ? data.period_count - data.closed_period_count : 0;
   return (
     <Card>
       <CardHeader
         title="Year-end close"
-        subtitle="Closing a fiscal year posts one closing journal, dated its last day, that moves the year's revenue and expenses to retained earnings, then closes its last period. Close every earlier period first. The year's profit and loss report is unchanged."
+        subtitle="Closing a fiscal year posts one closing journal, dated its last day, that moves the year's revenue and expenses to retained earnings. Every period of the year must be closed first. The year's profit and loss report is unchanged."
         action={
           data ? (
             <Badge tone={data.closed ? "good" : "neutral"}>{data.closed ? "Closed" : "Open"}</Badge>
@@ -83,20 +86,27 @@ export function FiscalYearCloseCard({ canChange }: { canChange: boolean }) {
               {data.closing_journal_id ? " · closing journal posted" : ""}
             </p>
             {canChange ? (
-              <div className="flex gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 {data.closed ? (
                   <Button size="sm" variant="secondary" onClick={() => setReopening(true)}>
                     Reopen fiscal year
                   </Button>
                 ) : (
-                  <ConfirmActionButton
-                    label="Close fiscal year"
-                    tone="primary"
-                    confirmTitle={`Close fiscal year ${year}?`}
-                    confirmMessage="The closing journal moves every revenue and expense balance for the year to retained earnings, and the year's last period is closed. Nothing more can be posted into the year until it is reopened."
-                    confirmLabel="Close year"
-                    action={close}
-                  />
+                  <>
+                    <ConfirmActionButton
+                      label="Close fiscal year"
+                      tone="primary"
+                      confirmTitle={`Close fiscal year ${year}?`}
+                      confirmMessage="The closing journal moves every revenue and expense balance for the year to retained earnings. None of the year's periods can be reopened until the year itself is reopened."
+                      confirmLabel="Close year"
+                      action={close}
+                    />
+                    {openPeriods > 0 ? (
+                      <p className="text-[13px] text-ink-soft">
+                        Every period of the year must be closed first: {openPeriods} still open.
+                      </p>
+                    ) : null}
+                  </>
                 )}
               </div>
             ) : (
@@ -154,8 +164,9 @@ function ReopenYearModal({
     <Modal title={`Reopen fiscal year ${year}`} onClose={onClose} size="sm">
       <form onSubmit={onSubmit} className="flex flex-col gap-4">
         <p className="text-[13px] text-ink-soft">
-          The closing journal is reversed and the year&apos;s last period reopens, so adjustments can be posted. Close
-          the year again afterwards.
+          The closing journal is reversed and the year&apos;s profit returns to the profit and loss reserve. Its
+          periods stay closed: to post an adjustment, reopen the period it belongs to, then close that period and the
+          year again.
         </p>
         <div>
           <Label htmlFor="reopen-year-reason">Reason</Label>

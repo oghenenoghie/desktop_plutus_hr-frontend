@@ -1464,9 +1464,9 @@ export interface PostingAccountMappingUpdateBody {
   chart_account_id: string;
 }
 
-// A fiscal year's year-end close state. closed: every period in it is
-// closed. closing_journal_id: the closing journal that stands, if one was
-// posted (a year with no revenue or expenses has none).
+// A fiscal year's year-end close state. closed: its closing journal
+// (closing_journal_id) stands. A year can be closed only once every one of
+// its periods is (closed_period_count === period_count).
 export interface FiscalYearStatus {
   fiscal_year: number;
   start_date: string;

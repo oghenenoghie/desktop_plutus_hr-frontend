@@ -3,6 +3,9 @@ import type {
   AccountingCategory,
   AccountingCategoryCreateBody,
   AccountingCategoryUpdateBody,
+  AccountingPeriod,
+  AccountingPeriodGenerateBody,
+  AccountingPeriodReopenBody,
   AccountingSettings,
   AccountingSettingsUpdateBody,
   PostingAccountMapping,
@@ -696,6 +699,15 @@ export const accountingSettingsApi = {
   get: () => apiFetch<AccountingSettings>("/accounting-settings"),
   update: (body: AccountingSettingsUpdateBody) =>
     apiFetch<AccountingSettings>("/accounting-settings", { method: "PATCH", body }),
+};
+
+export const accountingPeriodsApi = {
+  list: () => apiFetch<AccountingPeriod[]>("/accounting-periods"),
+  generate: (body: AccountingPeriodGenerateBody) =>
+    apiFetch<AccountingPeriod[]>("/accounting-periods/generate", { method: "POST", body }),
+  close: (id: string) => apiFetch<AccountingPeriod>(`/accounting-periods/${id}/close`, { method: "POST" }),
+  reopen: (id: string, body: AccountingPeriodReopenBody) =>
+    apiFetch<AccountingPeriod>(`/accounting-periods/${id}/reopen`, { method: "POST", body }),
 };
 
 export const postingAccountMappingsApi = {

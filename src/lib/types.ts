@@ -1449,6 +1449,38 @@ export interface AccountingSettingsUpdateBody {
   lock_date?: string | null;
 }
 
+// --- accounting periods ---
+
+// One month of a fiscal year. Nothing can be posted into a closed period;
+// reopening one needs a reason, which is kept.
+export interface AccountingPeriod {
+  id: string;
+  org_id: string;
+  fiscal_year: number;
+  period_number: number;
+  name: string;
+  start_date: string;
+  end_date: string;
+  status: "open" | "closed";
+  closed_at: string | null;
+  closed_by: string | null;
+  reopened_at: string | null;
+  reopened_by: string | null;
+  reopen_reason: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AccountingPeriodGenerateBody {
+  fiscal_year: number;
+  // 1 = January: the fiscal year's twelve periods start in this month.
+  start_month: number;
+}
+
+export interface AccountingPeriodReopenBody {
+  reason: string;
+}
+
 
 export interface PostingAccountMapping {
   role: string;

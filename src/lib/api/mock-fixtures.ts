@@ -1802,6 +1802,7 @@ export const MOCK_FIXTURES = {
     updated_at: "2026-10-01T08:00:00Z",
     updated_by: null,
   },
+  "/accounting-periods": [],
   "/inventory/summary": {
     enabled: true,
     tracked_items: 3,

@@ -602,6 +602,7 @@ export const MOCK_FIXTURES = {
       id: "ex111111-0000-0000-0000-000000000001",
       employee_id: employees[1]!.id,
       category: "Travel",
+      accounting_category_id: "ac111111-0000-0000-0000-000000000001",
       description: "Client visit — Abuja round trip",
       amount_minor: 85_000_00,
       expense_date: "2026-09-02",
@@ -609,6 +610,19 @@ export const MOCK_FIXTURES = {
       created_at: "2026-09-03T11:00:00Z",
       decided_at: null,
       reimbursed_at: null,
+    },
+  ],
+  "/expenses/categories": [
+    { id: "ac111111-0000-0000-0000-000000000001", code: "TRAVEL", name: "Travel" },
+    { id: "ac111111-0000-0000-0000-000000000002", code: "MEALS", name: "Meals" },
+  ],
+  "/expenses/policy-limits": [
+    {
+      id: "pl111111-0000-0000-0000-000000000001",
+      category: "Travel",
+      accounting_category_id: "ac111111-0000-0000-0000-000000000001",
+      max_amount_minor: 150_000_00,
+      created_at: "2026-09-01T09:00:00Z",
     },
   ],
   "/loans": [

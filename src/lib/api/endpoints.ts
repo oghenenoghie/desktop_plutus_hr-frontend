@@ -107,7 +107,9 @@ import type {
   EmployeeHistoryEvent,
   EmployeeUpdateBody,
   Expense,
+  ExpenseCategoryOption,
   ExpenseCreateBody,
+  ExpensePolicyLimit,
   DirectExpenditure,
   DirectExpenditureCreateBody,
   FinalSettlement,
@@ -1169,6 +1171,25 @@ export const expensesApi = {
   mine: () => apiFetch<Expense[]>("/expenses/me"),
   submit: (body: ExpenseCreateBody) =>
     apiFetch<Expense>("/expenses/me", { method: "POST", body }),
+  // The categories a claim can be filed under; open to every member.
+  categories: () => apiFetch<ExpenseCategoryOption[]>("/expenses/categories"),
+  policyLimits: () => apiFetch<ExpensePolicyLimit[]>("/expenses/policy-limits"),
+  setCategoryLimit: (categoryId: string, max_amount_minor: number) =>
+    apiFetch<ExpensePolicyLimit>(`/expenses/policy-limits/categories/${categoryId}`, {
+      method: "PUT",
+      body: { max_amount_minor },
+    }),
+  removeCategoryLimit: (categoryId: string) =>
+    apiFetch<void>(`/expenses/policy-limits/categories/${categoryId}`, { method: "DELETE" }),
+  // Text-keyed limits: for an organisation with no expense categories, and
+  // for removing a limit that was never linked to one.
+  setTextLimit: (category: string, max_amount_minor: number) =>
+    apiFetch<ExpensePolicyLimit>(`/expenses/policy-limits/${encodeURIComponent(category)}`, {
+      method: "PUT",
+      body: { max_amount_minor },
+    }),
+  removeTextLimit: (category: string) =>
+    apiFetch<void>(`/expenses/policy-limits/${encodeURIComponent(category)}`, { method: "DELETE" }),
   approve: (id: string) =>
     apiFetch<Expense>(`/expenses/${id}/approve`, { method: "POST" }),
   reject: (id: string) =>

@@ -924,7 +924,11 @@ export interface LeaveBalance {
 // --- expenses ---
 
 export interface ExpenseCreateBody {
-  category: string;
+  // One of the organisation's expense categories (GET /expenses/categories).
+  accounting_category_id?: string | null;
+  // Free text: only for an organisation with no expense categories (the
+  // server refuses text that names none once it has some).
+  category?: string;
   description: string;
   amount_minor: number;
   expense_date: string;
@@ -935,7 +939,10 @@ export interface ExpenseCreateBody {
 export interface Expense {
   id: string;
   employee_id: string;
+  // The category's name when the claim was filed.
   category: string;
+  // null for a claim filed without a category (absent from an older server).
+  accounting_category_id?: string | null;
   description: string;
   amount_minor: number;
   expense_date: string;
@@ -943,6 +950,23 @@ export interface Expense {
   created_at: string;
   decided_at: string | null;
   reimbursed_at: string | null;
+}
+
+// An active expenditure category a claim can be filed under.
+export interface ExpenseCategoryOption {
+  id: string;
+  code: string;
+  name: string;
+}
+
+// A cap on a single claim's amount. Linked to a category, or (from before
+// categories, or in an organisation with none) keyed on its text alone.
+export interface ExpensePolicyLimit {
+  id: string;
+  category: string;
+  accounting_category_id?: string | null;
+  max_amount_minor: number;
+  created_at: string;
 }
 
 export interface DirectExpenditureCreateBody {

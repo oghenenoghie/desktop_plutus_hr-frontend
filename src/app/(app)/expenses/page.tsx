@@ -3,6 +3,8 @@
 import { Fragment, useState } from "react";
 
 import { ApprovalHistoryPanel } from "@/components/approval-history-panel";
+import { ExpenseCategoryField, useExpenseCategoryChoice } from "@/components/expense-category-field";
+import { ExpensePolicyLimitsCard } from "@/components/expense-policy-limits";
 import { PageHeader } from "@/components/layout/page-header";
 import { StatusBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -34,7 +36,7 @@ export default function ExpensesPage() {
   const companyBankAccounts = useApiResource(() => canManageExpenses ? companyBankAccountsApi.list() : Promise.resolve([]), [canManageExpenses]);
   const { showToast } = useToast();
   const [expandedId, setExpandedId] = useState<string | null>(null);
-  const [category, setCategory] = useState("");
+  const category = useExpenseCategoryChoice();
   const [description, setDescription] = useState("");
   const [amount, setAmount] = useState("");
   const [expenseDate, setExpenseDate] = useState(new Date().toISOString().slice(0, 10));
@@ -72,7 +74,7 @@ export default function ExpensesPage() {
       return;
     }
     const body: ExpenseCreateBody = {
-      category: category.trim(),
+      ...category.body(),
       description: description.trim(),
       amount_minor: amountMinor,
       expense_date: expenseDate,
@@ -82,7 +84,7 @@ export default function ExpensesPage() {
     try {
       await expensesApi.submit(body);
       showToast("Expense claim submitted for approval.", "good");
-      setCategory("");
+      category.reset();
       setDescription("");
       setAmount("");
       setReceiptUrl("");
@@ -177,14 +179,16 @@ export default function ExpensesPage() {
 
       <Card className="mb-5">
         <form onSubmit={submitExpense} className="grid gap-4 md:grid-cols-2">
-          <div><Label htmlFor="expense-category">Category</Label><Input id="expense-category" value={category} onChange={(event) => setCategory(event.target.value)} placeholder="e.g. Transport" required maxLength={64} /></div>
+          <ExpenseCategoryField choice={category} placeholder="e.g. Transport" />
           <div><Label htmlFor="expense-date">Expense date</Label><Input id="expense-date" type="date" value={expenseDate} onChange={(event) => setExpenseDate(event.target.value)} required /></div>
           <div><Label htmlFor="expense-amount">Amount ({currencyLabel()})</Label><Input id="expense-amount" type="number" min={fromMinorUnits(1)} step={fromMinorUnits(1)} value={amount} onChange={(event) => setAmount(event.target.value)} placeholder={`Amount in ${currencyLabel()}`} required /></div>
           <div><Label htmlFor="expense-receipt">Receipt URL (optional)</Label><Input id="expense-receipt" type="url" value={receiptUrl} onChange={(event) => setReceiptUrl(event.target.value)} placeholder="https://" /></div>
           <div className="md:col-span-2"><Label htmlFor="expense-description">Description</Label><Textarea id="expense-description" rows={3} value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Explain what the expense was for" required maxLength={500} /></div>
-          <div className="md:col-span-2"><Button type="submit" disabled={submitting || !category.trim() || !description.trim() || !expenseDate || !amount}>{submitting ? "Submitting…" : "Submit expense claim"}</Button></div>
+          <div className="md:col-span-2"><Button type="submit" disabled={submitting || !category.ready || !description.trim() || !expenseDate || !amount}>{submitting ? "Submitting…" : "Submit expense claim"}</Button></div>
         </form>
       </Card>
+
+      {canViewAll ? <ExpensePolicyLimitsCard canManage={canManageExpenses} /> : null}
 
       <Card>
         {expenses.loading ? <LoadingState /> : null}

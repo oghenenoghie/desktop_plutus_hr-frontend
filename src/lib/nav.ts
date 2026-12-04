@@ -47,6 +47,7 @@ export interface NavItem {
     | "simulation"
     | "approvalWorkflows"
     | "auditLog"
+    | "segregationOfDuties"
     | "payrollReports"
     | "documentGeneration"
     | "permissions"
@@ -516,6 +517,14 @@ export const NAV_GROUPS: NavGroup[] = [
             href: "/audit-log",
             label: "Audit Trail",
             icon: "auditLog",
+            roles: ["admin", "payroll_manager", "accountant", "auditor"],
+          },
+          {
+            // Read-only control report: transactions where one login did
+            // two steps that should be split between two people.
+            href: "/reports/segregation-of-duties",
+            label: "Segregation of Duties",
+            icon: "segregationOfDuties",
             roles: ["admin", "payroll_manager", "accountant", "auditor"],
           },
           {

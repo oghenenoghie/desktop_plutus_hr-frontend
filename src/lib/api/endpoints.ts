@@ -112,6 +112,8 @@ import type {
   ExpenseCreateBody,
   DirectExpenditure,
   DirectExpenditureCreateBody,
+  DirectReceipt,
+  DirectReceiptCreateBody,
   FinalSettlement,
   FinalSettlementCreateBody,
   FixedAsset,
@@ -1177,6 +1179,17 @@ export const directExpendituresApi = {
   list: () => apiFetch<DirectExpenditure[]>("/direct-expenditures"),
   create: (body: DirectExpenditureCreateBody) =>
     apiFetch<DirectExpenditure>("/direct-expenditures", { method: "POST", body }),
+};
+
+// --- direct receipts ---
+
+export const directReceiptsApi = {
+  list: () => apiFetch<DirectReceipt[]>("/direct-receipts"),
+  create: (body: DirectReceiptCreateBody) =>
+    apiFetch<DirectReceipt>("/direct-receipts", { method: "POST", body }),
+  // Reverses the receipt's journal; the receipt stays, marked cancelled.
+  cancel: (id: string, reason: string) =>
+    apiFetch<DirectReceipt>(`/direct-receipts/${id}/cancel`, { method: "POST", body: { reason } }),
 };
 
 // --- expenses ---

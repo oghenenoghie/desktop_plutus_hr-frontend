@@ -32,6 +32,7 @@ export interface NavItem {
     | "generalLedger"
     | "bills"
     | "invoices"
+    | "directReceipts"
     | "financialStatements"
     | "fixedAssets"
     | "budgets"
@@ -471,6 +472,14 @@ export const NAV_GROUPS: NavGroup[] = [
             label: "Customers",
             icon: "invoices",
             roles: ["admin", "payroll_manager", "accountant", "auditor"],
+          },
+          {
+            // Income received without an invoice. The same roles as direct
+            // expenditure, which the API admits (auditors are refused).
+            href: "/direct-receipts",
+            label: "Direct Receipts",
+            icon: "directReceipts",
+            roles: ["admin", "payroll_manager", "accountant"],
           },
         ],
       },

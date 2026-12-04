@@ -2,7 +2,12 @@ import { printTd, printTdRight, printTh, printThRight } from "@/components/print
 import { formatDate, formatMoneyExact } from "@/lib/format";
 import type { VatReport, VatReportGroup } from "@/lib/types";
 
-const KINDS = { invoice: "Invoice", credit_note: "Credit note", bill: "Bill" } as const;
+const KINDS = {
+  invoice: "Invoice",
+  credit_note: "Credit note",
+  bill: "Bill",
+  direct_receipt: "Direct receipt",
+} as const;
 
 // To the kobo, as a VAT return asks; a figure taken off (a credit note) in
 // brackets, as accounts show it.

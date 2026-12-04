@@ -45,6 +45,7 @@ import type {
   BenefitApplicationCreateBody,
   BenefitPlan,
   BenefitCreateBody,
+  LoanCreateBody,
   Bill,
   BillAttachment,
   BillCreateBody,
@@ -169,12 +170,9 @@ import type {
   LeaveBalance,
   LeaveRequest,
   LedgerEntry,
-  LedgerReconciliationStatus,
-  LedgerAutoMatchResult,
+  LedgerReconciliationHistory,
   LedgerStatementLine,
-  LedgerStatementLineImport,
   Loan,
-  LoanCreateBody,
   MembershipCreateBody,
   MembershipCreateOut,
   MembershipOut,
@@ -1197,8 +1195,7 @@ export const directReceiptsApi = {
 export const expensesApi = {
   list: () => apiFetch<Expense[]>("/expenses"),
   mine: () => apiFetch<Expense[]>("/expenses/me"),
-  submit: (body: ExpenseCreateBody) =>
-    apiFetch<Expense>("/expenses/me", { method: "POST", body }),
+  submit: (body: ExpenseCreateBody) => apiFetch<Expense>("/expenses/me", { method: "POST", body }),
   approve: (id: string) =>
     apiFetch<Expense>(`/expenses/${id}/approve`, { method: "POST" }),
   reject: (id: string) =>
@@ -1226,12 +1223,9 @@ export const loansApi = {
   list: () => apiFetch<Loan[]>("/loans"),
   mine: () => apiFetch<Loan[]>("/loans/me"),
   get: (id: string) => apiFetch<Loan>(`/loans/${id}`),
-  request: (body: LoanCreateBody) =>
-    apiFetch<Loan>("/loans/me", { method: "POST", body }),
-  approve: (id: string) =>
-    apiFetch<Loan>(`/loans/${id}/approve`, { method: "POST" }),
-  reject: (id: string) =>
-    apiFetch<Loan>(`/loans/${id}/reject`, { method: "POST" }),
+  request: (body: LoanCreateBody) => apiFetch<Loan>("/loans/me", { method: "POST", body }),
+  approve: (id: string) => apiFetch<Loan>(`/loans/${id}/approve`, { method: "POST" }),
+  reject: (id: string) => apiFetch<Loan>(`/loans/${id}/reject`, { method: "POST" }),
   cancel: (id: string) =>
     apiFetch<Loan>(`/loans/${id}/cancel`, { method: "POST" }),
 };
@@ -1241,23 +1235,14 @@ export const loansApi = {
 export const benefitsApi = {
   plans: () => apiFetch<BenefitPlan[]>("/benefits/plans"),
   availablePlans: () => apiFetch<BenefitPlan[]>("/benefits/plans/available"),
+  myApplications: () => apiFetch<BenefitApplication[]>("/benefits/applications/me"),
+  applications: () => apiFetch<BenefitApplication[]>("/benefits/applications"),
+  apply: (body: BenefitApplicationCreateBody) => apiFetch<BenefitApplication>("/benefits/applications/me", { method: "POST", body }),
+  approveApplication: (id: string, comment?: string) => apiFetch<BenefitApplication>(`/benefits/applications/${id}/approve`, { method: "POST", body: comment ? { comment } : {} }),
+  rejectApplication: (id: string, comment?: string) => apiFetch<BenefitApplication>(`/benefits/applications/${id}/reject`, { method: "POST", body: comment ? { comment } : {} }),
   forEmployee: (employeeId: string) =>
     apiFetch<Benefit[]>(`/benefits/employees/${employeeId}`),
   mine: () => apiFetch<Benefit[]>("/benefits/me"),
-  myApplications: () => apiFetch<BenefitApplication[]>("/benefits/applications/me"),
-  applications: () => apiFetch<BenefitApplication[]>("/benefits/applications"),
-  apply: (body: BenefitApplicationCreateBody) =>
-    apiFetch<BenefitApplication>("/benefits/applications/me", { method: "POST", body }),
-  approveApplication: (id: string, comment?: string) =>
-    apiFetch<BenefitApplication>(`/benefits/applications/${id}/approve`, {
-      method: "POST",
-      body: comment ? { comment } : {},
-    }),
-  rejectApplication: (id: string, comment?: string) =>
-    apiFetch<BenefitApplication>(`/benefits/applications/${id}/reject`, {
-      method: "POST",
-      body: comment ? { comment } : {},
-    }),
   assign: (employeeId: string, body: BenefitCreateBody) =>
     apiFetch<Benefit>(`/benefits/employees/${employeeId}`, {
       method: "POST",
@@ -1638,38 +1623,21 @@ export const creditNotesApi = {
 };
 
 // --- ledger bank reconciliation (org-wide, by chart-of-accounts code) ---
+// Frozen (audit A16): read-only history. Reconcile through
+// companyBankAccountsApi instead; the backend refuses writes here.
 
 export const ledgerReconciliationApi = {
-  importLines: (accountCode: string, lines: LedgerStatementLineImport[]) =>
-    apiFetch<LedgerStatementLine[]>("/bank-reconciliation/statement-lines", {
-      method: "POST",
-      body: { account_code: accountCode, lines },
-    }),
-  match: (lineId: string, ledgerEntryId: string) =>
-    apiFetch<LedgerStatementLine>(
-      `/bank-reconciliation/statement-lines/${lineId}/match`,
-      {
-        method: "POST",
-        body: { ledger_entry_id: ledgerEntryId },
-      },
-    ),
-  unmatch: (lineId: string) =>
-    apiFetch<LedgerStatementLine>(
-      `/bank-reconciliation/statement-lines/${lineId}/unmatch`,
-      {
-        method: "POST",
-        body: {},
-      },
-    ),
-  status: (accountCode: string) =>
-    apiFetch<LedgerReconciliationStatus>(
-      `/bank-reconciliation/status?account_code=${encodeURIComponent(accountCode)}`,
-    ),
-  autoMatch: (accountCode: string) =>
-    apiFetch<LedgerAutoMatchResult>(
-      `/bank-reconciliation/auto-match?account_code=${encodeURIComponent(accountCode)}`,
-      { method: "POST", body: {} },
-    ),
+  history: () =>
+    apiFetch<LedgerReconciliationHistory>("/bank-reconciliation/history"),
+  statementLines: (params?: { accountCode?: string; unmatchedOnly?: boolean }) => {
+    const query = new URLSearchParams();
+    if (params?.accountCode) query.set("account_code", params.accountCode);
+    if (params?.unmatchedOnly) query.set("unmatched_only", "true");
+    const qs = query.toString();
+    return apiFetch<LedgerStatementLine[]>(
+      `/bank-reconciliation/statement-lines${qs ? `?${qs}` : ""}`,
+    );
+  },
 };
 
 // --- fixed asset transfers / revaluations / batch depreciation ---

@@ -104,6 +104,7 @@ export default function BenefitsPage() {
                 <Th>Employee</Th>
                 <Th>Plan reference</Th>
                 <Th>Requested effective date</Th>
+                <Th>Note</Th>
                 <Th>Status</Th>
                 <Th align="right">Actions</Th>
               </tr>
@@ -114,6 +115,7 @@ export default function BenefitsPage() {
                   <Td>{employeeNames.get(application.employee_id) ?? ("Employee " + application.employee_id.slice(0, 8))}</Td>
                   <Td>{planNames.get(application.plan_id) ?? ("Plan " + application.plan_id.slice(0, 8))}</Td>
                   <Td>{formatDate(application.requested_effective_date)}</Td>
+                  <Td>{application.note || "—"}</Td>
                   <Td><StatusBadge status={application.status} /></Td>
                   <Td align="right">
                     {application.status === "pending" ? (

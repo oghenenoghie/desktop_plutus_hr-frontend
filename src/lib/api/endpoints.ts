@@ -165,10 +165,8 @@ import type {
   LeaveBalance,
   LeaveRequest,
   LedgerEntry,
-  LedgerReconciliationStatus,
-  LedgerAutoMatchResult,
+  LedgerReconciliationHistory,
   LedgerStatementLine,
-  LedgerStatementLineImport,
   Loan,
   LoanCreateBody,
   MembershipCreateBody,
@@ -1585,38 +1583,21 @@ export const creditNotesApi = {
 };
 
 // --- ledger bank reconciliation (org-wide, by chart-of-accounts code) ---
+// Frozen (audit A16): read-only history. Reconcile through
+// companyBankAccountsApi instead; the backend refuses writes here.
 
 export const ledgerReconciliationApi = {
-  importLines: (accountCode: string, lines: LedgerStatementLineImport[]) =>
-    apiFetch<LedgerStatementLine[]>("/bank-reconciliation/statement-lines", {
-      method: "POST",
-      body: { account_code: accountCode, lines },
-    }),
-  match: (lineId: string, ledgerEntryId: string) =>
-    apiFetch<LedgerStatementLine>(
-      `/bank-reconciliation/statement-lines/${lineId}/match`,
-      {
-        method: "POST",
-        body: { ledger_entry_id: ledgerEntryId },
-      },
-    ),
-  unmatch: (lineId: string) =>
-    apiFetch<LedgerStatementLine>(
-      `/bank-reconciliation/statement-lines/${lineId}/unmatch`,
-      {
-        method: "POST",
-        body: {},
-      },
-    ),
-  status: (accountCode: string) =>
-    apiFetch<LedgerReconciliationStatus>(
-      `/bank-reconciliation/status?account_code=${encodeURIComponent(accountCode)}`,
-    ),
-  autoMatch: (accountCode: string) =>
-    apiFetch<LedgerAutoMatchResult>(
-      `/bank-reconciliation/auto-match?account_code=${encodeURIComponent(accountCode)}`,
-      { method: "POST", body: {} },
-    ),
+  history: () =>
+    apiFetch<LedgerReconciliationHistory>("/bank-reconciliation/history"),
+  statementLines: (params?: { accountCode?: string; unmatchedOnly?: boolean }) => {
+    const query = new URLSearchParams();
+    if (params?.accountCode) query.set("account_code", params.accountCode);
+    if (params?.unmatchedOnly) query.set("unmatched_only", "true");
+    const qs = query.toString();
+    return apiFetch<LedgerStatementLine[]>(
+      `/bank-reconciliation/statement-lines${qs ? `?${qs}` : ""}`,
+    );
+  },
 };
 
 // --- fixed asset transfers / revaluations / batch depreciation ---

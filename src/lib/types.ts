@@ -2436,13 +2436,7 @@ export interface CreditNote {
 }
 
 // --- ledger bank reconciliation (by chart-of-accounts code, org-wide) ---
-
-export interface LedgerStatementLineImport {
-  transaction_date: string;
-  description: string;
-  amount_minor: number;
-  external_reference?: string | null;
-}
+// Frozen (audit A16): these lines are read-only history.
 
 export interface LedgerStatementLine {
   id: string;
@@ -2458,24 +2452,21 @@ export interface LedgerStatementLine {
   created_at: string;
 }
 
-export interface LedgerReconciliationLedgerEntry {
-  id: string;
-  account: string;
-  debit_minor: number;
-  credit_minor: number;
-  description: string | null;
-  created_at: string;
+export interface LedgerReconciliationAccountHistory {
+  account_code: string;
+  line_count: number;
+  matched_count: number;
+  unmatched_count: number;
+  // Signed total of the unmatched lines: deposits positive.
+  unmatched_amount_minor: number;
+  first_transaction_date: string;
+  last_transaction_date: string;
 }
 
-export interface LedgerReconciliationStatus {
-  unmatched_statement_lines: LedgerStatementLine[];
-  unmatched_ledger_entries: LedgerReconciliationLedgerEntry[];
-}
-
-export interface LedgerAutoMatchResult {
-  matched: number;
-  ambiguous: number;
-  unmatched: number;
+export interface LedgerReconciliationHistory {
+  frozen: boolean;
+  notice: string;
+  accounts: LedgerReconciliationAccountHistory[];
 }
 
 // --- fixed asset transfers / revaluations ---

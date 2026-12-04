@@ -45,6 +45,7 @@ import type {
   BenefitApplicationCreateBody,
   BenefitPlan,
   BenefitCreateBody,
+  LoanCreateBody,
   Bill,
   BillAttachment,
   BillCreateBody,
@@ -170,7 +171,6 @@ import type {
   LedgerReconciliationHistory,
   LedgerStatementLine,
   Loan,
-  LoanCreateBody,
   MembershipCreateBody,
   MembershipCreateOut,
   MembershipOut,
@@ -1182,8 +1182,7 @@ export const directExpendituresApi = {
 export const expensesApi = {
   list: () => apiFetch<Expense[]>("/expenses"),
   mine: () => apiFetch<Expense[]>("/expenses/me"),
-  submit: (body: ExpenseCreateBody) =>
-    apiFetch<Expense>("/expenses/me", { method: "POST", body }),
+  submit: (body: ExpenseCreateBody) => apiFetch<Expense>("/expenses/me", { method: "POST", body }),
   approve: (id: string) =>
     apiFetch<Expense>(`/expenses/${id}/approve`, { method: "POST" }),
   reject: (id: string) =>
@@ -1211,12 +1210,9 @@ export const loansApi = {
   list: () => apiFetch<Loan[]>("/loans"),
   mine: () => apiFetch<Loan[]>("/loans/me"),
   get: (id: string) => apiFetch<Loan>(`/loans/${id}`),
-  request: (body: LoanCreateBody) =>
-    apiFetch<Loan>("/loans/me", { method: "POST", body }),
-  approve: (id: string) =>
-    apiFetch<Loan>(`/loans/${id}/approve`, { method: "POST" }),
-  reject: (id: string) =>
-    apiFetch<Loan>(`/loans/${id}/reject`, { method: "POST" }),
+  request: (body: LoanCreateBody) => apiFetch<Loan>("/loans/me", { method: "POST", body }),
+  approve: (id: string) => apiFetch<Loan>(`/loans/${id}/approve`, { method: "POST" }),
+  reject: (id: string) => apiFetch<Loan>(`/loans/${id}/reject`, { method: "POST" }),
   cancel: (id: string) =>
     apiFetch<Loan>(`/loans/${id}/cancel`, { method: "POST" }),
 };
@@ -1226,23 +1222,14 @@ export const loansApi = {
 export const benefitsApi = {
   plans: () => apiFetch<BenefitPlan[]>("/benefits/plans"),
   availablePlans: () => apiFetch<BenefitPlan[]>("/benefits/plans/available"),
+  myApplications: () => apiFetch<BenefitApplication[]>("/benefits/applications/me"),
+  applications: () => apiFetch<BenefitApplication[]>("/benefits/applications"),
+  apply: (body: BenefitApplicationCreateBody) => apiFetch<BenefitApplication>("/benefits/applications/me", { method: "POST", body }),
+  approveApplication: (id: string, comment?: string) => apiFetch<BenefitApplication>(`/benefits/applications/${id}/approve`, { method: "POST", body: comment ? { comment } : {} }),
+  rejectApplication: (id: string, comment?: string) => apiFetch<BenefitApplication>(`/benefits/applications/${id}/reject`, { method: "POST", body: comment ? { comment } : {} }),
   forEmployee: (employeeId: string) =>
     apiFetch<Benefit[]>(`/benefits/employees/${employeeId}`),
   mine: () => apiFetch<Benefit[]>("/benefits/me"),
-  myApplications: () => apiFetch<BenefitApplication[]>("/benefits/applications/me"),
-  applications: () => apiFetch<BenefitApplication[]>("/benefits/applications"),
-  apply: (body: BenefitApplicationCreateBody) =>
-    apiFetch<BenefitApplication>("/benefits/applications/me", { method: "POST", body }),
-  approveApplication: (id: string, comment?: string) =>
-    apiFetch<BenefitApplication>(`/benefits/applications/${id}/approve`, {
-      method: "POST",
-      body: comment ? { comment } : {},
-    }),
-  rejectApplication: (id: string, comment?: string) =>
-    apiFetch<BenefitApplication>(`/benefits/applications/${id}/reject`, {
-      method: "POST",
-      body: comment ? { comment } : {},
-    }),
   assign: (employeeId: string, body: BenefitCreateBody) =>
     apiFetch<Benefit>(`/benefits/employees/${employeeId}`, {
       method: "POST",

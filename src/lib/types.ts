@@ -1464,6 +1464,28 @@ export interface PostingAccountMappingUpdateBody {
   chart_account_id: string;
 }
 
+// A fiscal year's year-end close state. closed: its closing journal
+// (closing_journal_id) stands. A year can be closed only once every one of
+// its periods is (closed_period_count === period_count).
+export interface FiscalYearStatus {
+  fiscal_year: number;
+  start_date: string;
+  end_date: string;
+  period_count: number;
+  closed_period_count: number;
+  closed: boolean;
+  closing_journal_id: string | null;
+}
+
+export interface FiscalYearClose extends FiscalYearStatus {
+  // What the close moved to retained earnings; negative for a loss.
+  profit_minor: number;
+}
+
+export interface FiscalYearReopenBody {
+  reason: string;
+}
+
 // --- vendors / bills ---
 
 export interface Vendor {

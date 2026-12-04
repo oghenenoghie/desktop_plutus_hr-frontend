@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { PageHeader } from "@/components/layout/page-header";
+import { FiscalYearCloseCard } from "@/components/fiscal-year-close-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
@@ -44,6 +45,7 @@ export default function AccountingSettingsPage() {
         <div className="flex flex-col gap-6">
           <LockDateCard settings={settings.data} canChange={canChange} onSaved={settings.reload} />
           <RemittanceCard settings={settings.data} canChange={canChange} onSaved={settings.reload} />
+          <FiscalYearCloseCard canChange={canChange} />
           <PostingMappingsCard canChange={canChange} />
 
           {settings.data.updated_at ? (

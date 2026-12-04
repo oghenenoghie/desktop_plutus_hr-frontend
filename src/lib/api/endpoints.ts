@@ -7,6 +7,9 @@ import type {
   AccountingSettingsUpdateBody,
   PostingAccountMapping,
   PostingAccountMappingUpdateBody,
+  FiscalYearClose,
+  FiscalYearReopenBody,
+  FiscalYearStatus,
   AgingLine,
   AnnualTaxReconciliationLine,
   ApiKey,
@@ -702,6 +705,14 @@ export const postingAccountMappingsApi = {
   list: () => apiFetch<PostingAccountMapping[]>("/posting-account-mappings"),
   update: (role: string, body: PostingAccountMappingUpdateBody) =>
     apiFetch<PostingAccountMapping>(`/posting-account-mappings/${role}`, { method: "PUT", body }),
+};
+
+export const fiscalYearsApi = {
+  status: (fiscalYear: number) => apiFetch<FiscalYearStatus>(`/accounting-periods/fiscal-years/${fiscalYear}`),
+  close: (fiscalYear: number) =>
+    apiFetch<FiscalYearClose>(`/accounting-periods/fiscal-years/${fiscalYear}/close`, { method: "POST" }),
+  reopen: (fiscalYear: number, body: FiscalYearReopenBody) =>
+    apiFetch<FiscalYearStatus>(`/accounting-periods/fiscal-years/${fiscalYear}/reopen`, { method: "POST", body }),
 };
 
 // --- vendors ---

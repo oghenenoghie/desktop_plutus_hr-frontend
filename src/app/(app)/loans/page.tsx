@@ -9,13 +9,15 @@ import { EmptyState, ErrorState, LoadingState } from "@/components/ui/data-state
 import { Table, Td, Th, Thead } from "@/components/ui/table";
 import { useToast } from "@/components/ui/toast";
 import { ApiError } from "@/lib/api/client";
-import { loansApi } from "@/lib/api/endpoints";
+import { employeesApi, loansApi } from "@/lib/api/endpoints";
 import { formatDate, formatMoney } from "@/lib/format";
 import { useApiResource } from "@/lib/hooks";
 
 export default function LoansPage() {
   const { showToast } = useToast();
   const loans = useApiResource(() => loansApi.list());
+  const employees = useApiResource(() => employeesApi.list());
+  const employeeNames = new Map((employees.data ?? []).map((employee) => [employee.id, employee.full_name]));
 
   async function cancel(loanId: string) {
     try {
@@ -54,6 +56,7 @@ export default function LoansPage() {
           <Table>
             <Thead>
               <tr>
+                <Th>Employee</Th>
                 <Th>Start</Th>
                 <Th align="right">Principal</Th>
                 <Th align="right">Installment</Th>
@@ -66,6 +69,7 @@ export default function LoansPage() {
             <tbody>
               {loans.data.map((loan) => (
                 <tr key={loan.id}>
+                  <Td>{employeeNames.get(loan.employee_id) ?? "Employee " + loan.employee_id.slice(0, 8)}</Td>
                   <Td>{formatDate(loan.start_date)}</Td>
                   <Td align="right">{formatMoney(loan.principal_minor)}</Td>
                   <Td align="right">{formatMoney(loan.installment_minor)}</Td>

@@ -1489,6 +1489,8 @@ export const MOCK_FIXTURES = {
   "/financial-statements/income-statement": {
     from_date: null,
     to_date: null,
+    department_id: null,
+    department_name: null,
     revenue: [{ account: "revenue", account_name: "Revenue", balance_minor: 1_300_000_00 }],
     total_revenue_minor: 1_300_000_00,
     expenses: [

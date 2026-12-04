@@ -817,6 +817,10 @@ export const invoicesApi = {
 
 // --- financial statements ---
 
+// The income statement's filters: a period by accounting date, and
+// optionally one department's ledger lines only.
+type IncomeStatementParams = { fromDate?: string; toDate?: string; departmentId?: string };
+
 export const financialStatementsApi = {
   // month as "YYYY-MM"; the API defaults to this month.
   vatReport: (month: string) => {
@@ -834,10 +838,11 @@ export const financialStatementsApi = {
     const qs = asOf ? `?as_of=${asOf}` : "";
     return apiFetch<BalanceSheet>(`/financial-statements/balance-sheet${qs}`);
   },
-  incomeStatement: (params?: { fromDate?: string; toDate?: string }) => {
+  incomeStatement: (params?: IncomeStatementParams) => {
     const query = new URLSearchParams();
     if (params?.fromDate) query.set("from_date", params.fromDate);
     if (params?.toDate) query.set("to_date", params.toDate);
+    if (params?.departmentId) query.set("department_id", params.departmentId);
     const qs = query.toString();
     return apiFetch<IncomeStatement>(
       `/financial-statements/income-statement${qs ? `?${qs}` : ""}`,
@@ -858,12 +863,13 @@ export const financialStatementsApi = {
     });
   },
   downloadIncomeStatementPdf: (
-    params: { fromDate?: string; toDate?: string } | undefined,
+    params: IncomeStatementParams | undefined,
     filename: string,
   ) => {
     const query = new URLSearchParams();
     if (params?.fromDate) query.set("from_date", params.fromDate);
     if (params?.toDate) query.set("to_date", params.toDate);
+    if (params?.departmentId) query.set("department_id", params.departmentId);
     const qs = query.toString();
     return downloadAuthenticatedFile(
       `/financial-statements/income-statement/pdf${qs ? `?${qs}` : ""}`,
@@ -872,11 +878,12 @@ export const financialStatementsApi = {
   },
   emailIncomeStatement: (
     to: string,
-    params?: { fromDate?: string; toDate?: string },
+    params?: IncomeStatementParams,
   ) => {
     const query = new URLSearchParams();
     if (params?.fromDate) query.set("from_date", params.fromDate);
     if (params?.toDate) query.set("to_date", params.toDate);
+    if (params?.departmentId) query.set("department_id", params.departmentId);
     const qs = query.toString();
     return apiFetch<void>(
       `/financial-statements/income-statement/email${qs ? `?${qs}` : ""}`,

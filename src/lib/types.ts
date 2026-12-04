@@ -1805,6 +1805,9 @@ export interface BalanceSheet {
 export interface IncomeStatement {
   from_date: string | null;
   to_date: string | null;
+  // Set when the statement covers one department's ledger lines only.
+  department_id: string | null;
+  department_name: string | null;
   sales: StatementSection;
   cost_of_sales: StatementSection;
   gross_profit_minor: number;

@@ -33,7 +33,6 @@ import type {
   BankStatementImportResult,
   PayrollOperationalReport,
   PayrollReconciliationSummary,
-  PayrollOperationsReport,
   PayrollMatchSuggestion,
   PayrollStatementAllocation,
   PayrollReconciliationException,
@@ -1048,13 +1047,6 @@ export const companyBankAccountsApi = {
     apiFetch<PayrollReconciliationSummary>(`/company-bank-accounts/${id}/payroll-reconciliation`),
   payrollAuditHistory: (id: string) =>
     apiFetch<AuditLogEntry[]>(`/company-bank-accounts/${id}/payroll-audit-history?limit=100`),
-  payrollOperationsReport: (id: string) =>
-    apiFetch<PayrollOperationsReport>(`/company-bank-accounts/${id}/payroll-operations-report`),
-  exportPayrollOperationsReport: (id: string) =>
-    downloadAuthenticatedFile(
-      `/company-bank-accounts/${id}/payroll-operations-report/export`,
-      `payroll-operations-${id}.csv`,
-    ),
   refreshPayrollExceptions: (bankAccountId: string) =>
     apiFetch<PayrollReconciliationException[]>(`/company-bank-accounts/${bankAccountId}/payroll-exceptions/refresh`, {
       method: "POST",

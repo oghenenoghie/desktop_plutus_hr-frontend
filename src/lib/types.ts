@@ -1366,6 +1366,27 @@ export interface TrialBalanceLine {
   balance_minor: number;
 }
 
+// One account type's lines; account_type is null for accounts posted to that
+// aren't in the chart of accounts.
+export interface TrialBalanceGroup {
+  account_type: AccountType | null;
+  lines: TrialBalanceLine[];
+  total_debit_minor: number;
+  total_credit_minor: number;
+}
+
+// GET /general-ledger/trial-balance/report: the trial balance as at as_of
+// (everything posted when null), grouped by account type, with the check
+// that debits equal credits.
+export interface TrialBalanceReport {
+  as_of: string | null;
+  groups: TrialBalanceGroup[];
+  total_debit_minor: number;
+  total_credit_minor: number;
+  difference_minor: number;
+  balanced: boolean;
+}
+
 export interface AccountLedgerEntry {
   id: string;
   journal_entry_id: string;

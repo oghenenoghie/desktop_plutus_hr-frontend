@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
@@ -16,12 +16,30 @@ import { useToast } from "@/components/ui/toast";
 import { accountLabel } from "@/lib/accounting";
 import { ApiError } from "@/lib/api/client";
 import { chartAccountsApi, departmentsApi, generalLedgerApi } from "@/lib/api/endpoints";
-import { currencyLabel, formatDateTime, formatLedgerBalance, formatMoney, toMinorUnits } from "@/lib/format";
+import { currencyLabel, formatDate, formatDateTime, formatLedgerBalance, formatMoney, toMinorUnits } from "@/lib/format";
 import { useApiResource } from "@/lib/hooks";
-import type { ChartAccount } from "@/lib/types";
+import type { AccountType, ChartAccount } from "@/lib/types";
+
+const ACCOUNT_TYPE_HEADINGS: Record<AccountType, string> = {
+  asset: "Assets",
+  liability: "Liabilities",
+  equity: "Equity",
+  revenue: "Revenue",
+  expense: "Expenses",
+};
+
+function accountTypeHeading(type: AccountType | null): string {
+  return type ? ACCOUNT_TYPE_HEADINGS[type] : "Not in the chart of accounts";
+}
 
 export default function GeneralLedgerPage() {
-  const trialBalance = useApiResource(() => generalLedgerApi.trialBalance());
+  // Empty means everything posted so far; otherwise the trial balance as at
+  // the end of that day, by accounting date.
+  const [asOf, setAsOf] = useState("");
+  const trialBalance = useApiResource(
+    () => generalLedgerApi.trialBalanceReport(asOf || undefined),
+    [asOf],
+  );
   const departments = useApiResource(() => departmentsApi.list());
   const [departmentFilter, setDepartmentFilter] = useState("");
   const [entrySearch, setEntrySearch] = useState("");
@@ -39,11 +57,15 @@ export default function GeneralLedgerPage() {
     return !query || [entry.description ?? "", entry.account_name ?? "", entry.account, departmentName]
       .some((value) => value.toLocaleLowerCase().includes(query));
   });
-  const debitTotal = (trialBalance.data ?? []).reduce((sum, line) => sum + line.total_debit_minor, 0);
-  const creditTotal = (trialBalance.data ?? []).reduce((sum, line) => sum + line.total_credit_minor, 0);
-  const balanceDifference = Math.abs(debitTotal - creditTotal);
-  const hasTrialBalance = Boolean(trialBalance.data?.length);
-  const isBalanced = hasTrialBalance && balanceDifference === 0;
+  // Never show figures from an earlier request (another date, or before an
+  // error) under the date now selected.
+  const report = trialBalance.loading || trialBalance.error ? null : trialBalance.data;
+  const debitTotal = report?.total_debit_minor ?? 0;
+  const creditTotal = report?.total_credit_minor ?? 0;
+  const balanceDifference = Math.abs(report?.difference_minor ?? 0);
+  const hasTrialBalance = Boolean(report?.groups.length);
+  const isBalanced = hasTrialBalance && Boolean(report?.balanced);
+  const positionScope = asOf ? `As at ${formatDate(asOf)}` : "Across the current trial balance";
 
   return (
     <div className="space-y-6">
@@ -65,7 +87,9 @@ export default function GeneralLedgerPage() {
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
             <h2 id="ledger-position-heading" className="text-sm font-bold text-ink">Ledger position</h2>
-            <p className="mt-0.5 text-xs text-ink-soft">Control totals from the current trial balance.</p>
+            <p className="mt-0.5 text-xs text-ink-soft">
+              {asOf ? `Control totals from the trial balance as at ${formatDate(asOf)}.` : "Control totals from the current trial balance."}
+            </p>
           </div>
           <Badge tone={trialBalance.loading || trialBalance.error || !hasTrialBalance ? "neutral" : isBalanced ? "good" : "bad"}>
             {trialBalance.loading ? "Checking balance" : trialBalance.error ? "Balance unavailable" : !hasTrialBalance ? "No ledger activity" : isBalanced ? "Debits equal credits" : "Review imbalance"}
@@ -79,21 +103,45 @@ export default function GeneralLedgerPage() {
         ].map((item) => (
           <div key={item.label} className="rounded-panel border border-border bg-surface px-4 py-3">
             <div className="text-[11px] font-bold uppercase tracking-[0.03em] text-ink-soft">{item.label}</div>
-            <div className="mt-1 text-xl font-extrabold tabular-nums">{trialBalance.loading ? "—" : formatMoney(item.value)}</div>
-            <div className="mt-1 text-xs text-ink-soft">{item.label === "Difference" ? (isBalanced ? "Debits and credits agree" : hasTrialBalance ? "Review the trial balance" : "No balances to compare") : "Across the current trial balance"}</div>
+            <div className="mt-1 text-xl font-extrabold tabular-nums">{trialBalance.loading || trialBalance.error ? "—" : formatMoney(item.value)}</div>
+            <div className="mt-1 text-xs text-ink-soft">{item.label === "Difference" ? (isBalanced ? "Debits and credits agree" : hasTrialBalance ? "Review the trial balance" : "No balances to compare") : positionScope}</div>
           </div>
         ))}
         </div>
       </section>
 
       <Card>
-        <CardHeader title="Trial Balance" subtitle="Account-level debit and credit totals from the ledger" />
+        <CardHeader
+          title="Trial Balance"
+          subtitle="Debit and credit totals per account by accounting date, grouped by account type"
+          action={
+            <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-end">
+              <div className="w-full sm:w-48">
+                <Label htmlFor="trial-balance-as-of">As at</Label>
+                <Input
+                  id="trial-balance-as-of"
+                  type="date"
+                  value={asOf}
+                  onChange={(event) => setAsOf(event.target.value)}
+                />
+              </div>
+              {asOf ? (
+                <Button size="sm" variant="ghost" onClick={() => setAsOf("")}>Show everything</Button>
+              ) : null}
+            </div>
+          }
+        />
         {trialBalance.loading ? <LoadingState /> : null}
         {trialBalance.error ? <ErrorState message={trialBalance.error} /> : null}
-        {trialBalance.data && trialBalance.data.length === 0 ? (
-          <EmptyState label="No ledger activity yet." />
+        {report && !hasTrialBalance ? (
+          <EmptyState label={asOf ? `No ledger activity dated on or before ${formatDate(asOf)}.` : "No ledger activity yet."} />
         ) : null}
-        {trialBalance.data && trialBalance.data.length > 0 ? (
+        {report && hasTrialBalance && !isBalanced ? (
+          <div role="alert" className="mb-3 rounded-panel bg-bad-tint px-4 py-3 text-[13px] text-bad-ink">
+            <span className="font-bold">Out of balance.</span> Total debits and total credits differ by {formatMoney(balanceDifference)}. Every journal should balance, so review recent postings before relying on these figures.
+          </div>
+        ) : null}
+        {report && hasTrialBalance ? (
           <Table>
             <Thead>
               <tr>
@@ -104,16 +152,40 @@ export default function GeneralLedgerPage() {
               </tr>
             </Thead>
             <tbody>
-              {trialBalance.data.map((line) => (
-                <tr key={line.account}>
-                  <Td className="font-bold"><Link className="text-accent hover:underline" href={`/general-ledger/accounts/${encodeURIComponent(line.account)}`}>{line.account_name ?? line.account}</Link></Td>
-                  <Td align="right">{formatMoney(line.total_debit_minor)}</Td>
-                  <Td align="right">{formatMoney(line.total_credit_minor)}</Td>
-                  <Td align="right" className="font-bold">
-                    {formatLedgerBalance(line.balance_minor)}
-                  </Td>
-                </tr>
-              ))}
+              {report.groups.map((group) => {
+                const heading = accountTypeHeading(group.account_type);
+                return (
+                  <Fragment key={group.account_type ?? "unmapped"}>
+                    <tr>
+                      <Td colSpan={4} className="bg-bg text-[11px] font-bold uppercase tracking-[0.03em] text-ink-soft">{heading}</Td>
+                    </tr>
+                    {group.lines.map((line) => (
+                      <tr key={line.account}>
+                        <Td className="font-bold"><Link className="text-accent hover:underline" href={`/general-ledger/accounts/${encodeURIComponent(line.account)}`}>{line.account_name ?? line.account}</Link></Td>
+                        <Td align="right">{formatMoney(line.total_debit_minor)}</Td>
+                        <Td align="right">{formatMoney(line.total_credit_minor)}</Td>
+                        <Td align="right" className="font-bold">
+                          {formatLedgerBalance(line.balance_minor)}
+                        </Td>
+                      </tr>
+                    ))}
+                    <tr>
+                      <Td className="text-ink-soft">Total {heading.toLocaleLowerCase()}</Td>
+                      <Td align="right" className="text-ink-soft tabular-nums">{formatMoney(group.total_debit_minor)}</Td>
+                      <Td align="right" className="text-ink-soft tabular-nums">{formatMoney(group.total_credit_minor)}</Td>
+                      <Td align="right" className="text-ink-soft tabular-nums">{formatLedgerBalance(group.total_debit_minor - group.total_credit_minor)}</Td>
+                    </tr>
+                  </Fragment>
+                );
+              })}
+              <tr>
+                <Td className="font-extrabold">Total</Td>
+                <Td align="right" className="font-extrabold tabular-nums">{formatMoney(report.total_debit_minor)}</Td>
+                <Td align="right" className="font-extrabold tabular-nums">{formatMoney(report.total_credit_minor)}</Td>
+                <Td align="right" className={`font-extrabold tabular-nums ${isBalanced ? "" : "text-bad"}`}>
+                  {isBalanced ? "Balanced" : formatLedgerBalance(report.difference_minor)}
+                </Td>
+              </tr>
             </tbody>
           </Table>
         ) : null}

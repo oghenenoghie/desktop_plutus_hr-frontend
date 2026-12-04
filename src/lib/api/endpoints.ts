@@ -162,6 +162,7 @@ import type {
   JobPostingUpdateBody,
   JournalEntry,
   JournalEntryCreateBody,
+  JournalReversalBody,
   LeaveBalance,
   LeaveRequest,
   LedgerEntry,
@@ -677,6 +678,11 @@ export const generalLedgerApi = {
   journalDrafts: () => apiFetch<ManualJournalDraft[]>("/general-ledger/journal-drafts"),
   approveJournalDraft: (id: string) => apiFetch<ManualJournalDraft>(`/general-ledger/journal-drafts/${id}/approve`, { method: "POST", body: {} }),
   rejectJournalDraft: (id: string) => apiFetch<ManualJournalDraft>(`/general-ledger/journal-drafts/${id}/reject`, { method: "POST", body: {} }),
+  journal: (id: string) => apiFetch<JournalEntry>(`/general-ledger/journals/${id}`),
+  // Manual journals only; a journal posted by a document is refused with
+  // where to correct it instead.
+  reverseJournal: (id: string, body: JournalReversalBody) =>
+    apiFetch<JournalEntry>(`/general-ledger/journal-entries/${id}/reverse`, { method: "POST", body }),
 };
 
 export const accountingCategoriesApi = {

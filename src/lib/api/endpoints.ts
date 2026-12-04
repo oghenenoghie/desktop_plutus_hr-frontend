@@ -234,6 +234,7 @@ import type {
   RemindersSummary,
   Role,
   RuleVersion,
+  SegregationOfDutiesReport,
   Shift,
   ShiftCreateBody,
   ShiftRosterEntry,
@@ -1569,6 +1570,19 @@ export const agingReportsApi = {
         method: "POST",
         body: { to: to || null },
       },
+    ),
+};
+
+// --- segregation of duties ---
+
+// Dates filter on when the second step was taken (Nigeria calendar days).
+export const segregationOfDutiesApi = {
+  report: (params?: { fromDate?: string; toDate?: string }) =>
+    apiFetch<SegregationOfDutiesReport>(`/reports/segregation-of-duties${_statementQuery(params)}`),
+  downloadCsv: (params?: { fromDate?: string; toDate?: string }) =>
+    downloadAuthenticatedFile(
+      `/reports/segregation-of-duties/export${_statementQuery(params)}`,
+      "segregation-of-duties.csv",
     ),
 };
 

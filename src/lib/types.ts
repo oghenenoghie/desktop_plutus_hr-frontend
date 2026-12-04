@@ -2572,6 +2572,42 @@ export interface RecurringInvoice {
   created_at: string;
 }
 
+// --- segregation of duties report ---
+
+// One transaction where a single login took two steps that should be split
+// between two people (entered and approved a bill, for example).
+export interface SegregationOfDutiesFinding {
+  rule: string;
+  rule_label: string;
+  entity_type: string;
+  entity_id: string;
+  reference: string | null;
+  account_id: string;
+  // Null when the login is no longer a member of the organisation.
+  account_email: string | null;
+  first_step: string;
+  first_step_at: string;
+  second_step: string;
+  second_step_at: string;
+}
+
+export interface SegregationOfDutiesCheck {
+  rule: string;
+  label: string;
+  // "records", "audit log", or "records and audit log".
+  source: string;
+  finding_count: number;
+}
+
+export interface SegregationOfDutiesReport {
+  from_date: string | null;
+  to_date: string | null;
+  findings: SegregationOfDutiesFinding[];
+  checks: SegregationOfDutiesCheck[];
+  // What the report can't see, so an empty report isn't over-read.
+  not_detectable: string[];
+}
+
 // --- payroll reports ---
 
 export interface PayrollRegisterLine {

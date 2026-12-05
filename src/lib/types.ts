@@ -957,6 +957,49 @@ export interface DirectExpenditureCreateBody {
   expenditure_date: string;
 }
 
+// Income received without an invoice (interest, a refund, a scrap sale),
+// posted at once: Dr the cash or bank account with total_minor, Cr the
+// income category's revenue account with amount_minor and output VAT with
+// vat_minor (as entered; no rate is applied).
+export interface DirectReceiptCreateBody {
+  income_category_id: string;
+  payment_method: "cash" | "bank";
+  bank_account_id?: string | null;
+  description: string;
+  payer?: string | null;
+  reference?: string | null;
+  amount_minor: number;
+  vat_minor?: number;
+  receipt_date: string;
+}
+
+export interface DirectReceipt {
+  id: string;
+  income_category_id: string;
+  // The category's name when the receipt was recorded.
+  category: string;
+  revenue_account_id: string;
+  revenue_account_code: string;
+  bank_account_id: string | null;
+  payment_account_code: string;
+  payment_method: "cash" | "bank";
+  description: string;
+  payer: string | null;
+  reference: string | null;
+  amount_minor: number;
+  vat_minor: number;
+  total_minor: number;
+  receipt_date: string;
+  journal_entry_id: string;
+  status: "posted" | "cancelled";
+  cancelled_at: string | null;
+  cancelled_by: string | null;
+  cancellation_reason: string | null;
+  reversal_journal_entry_id: string | null;
+  created_by: string | null;
+  created_at: string;
+}
+
 export interface DirectExpenditure {
   id: string;
   expense_account_id: string;
@@ -1709,7 +1752,8 @@ export interface VatReportGroup {
 }
 
 export interface VatReportDocument {
-  kind: "invoice" | "credit_note" | "bill";
+  // direct_receipt: income received without an invoice that charged VAT.
+  kind: "invoice" | "credit_note" | "bill" | "direct_receipt";
   id: string;
   number: string;
   date: string;

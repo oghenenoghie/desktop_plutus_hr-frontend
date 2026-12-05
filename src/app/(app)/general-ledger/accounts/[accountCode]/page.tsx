@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 
+import { JournalDetailModal } from "@/components/accounting/journal-detail-modal";
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -20,6 +21,7 @@ export default function AccountLedgerPage() {
   const accountCode = decodeURIComponent(params.accountCode);
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
+  const [openJournalId, setOpenJournalId] = useState<string | null>(null);
   const ledger = useApiResource(
     () =>
       generalLedgerApi.accountLedger(accountCode, {
@@ -105,8 +107,24 @@ export default function AccountLedgerPage() {
                     <tr key={entry.id}>
                       <Td>{formatDateTime(`${entry.entry_date}T00:00:00`)}</Td>
                       <Td>
-                        <div className="font-semibold">{entry.source_type.replaceAll("_", " ")}</div>
+                        <button
+                          type="button"
+                          className="text-left font-semibold hover:text-primary hover:underline"
+                          onClick={() => setOpenJournalId(entry.journal_entry_id)}
+                        >
+                          {entry.source_type.replaceAll("_", " ")}
+                        </button>
                         <div className="text-xs text-ink-soft">{entry.reference ?? entry.source_event}</div>
+                        {entry.reversed_by_id ? (
+                          <button type="button" className="mt-1 block" onClick={() => setOpenJournalId(entry.reversed_by_id as string)} aria-label="Open the reversing journal">
+                            <Badge tone="bad">Reversed</Badge>
+                          </button>
+                        ) : null}
+                        {entry.reversal_of_id ? (
+                          <button type="button" className="mt-1 block" onClick={() => setOpenJournalId(entry.reversal_of_id as string)} aria-label="Open the original journal">
+                            <Badge tone="warn">Reversal</Badge>
+                          </button>
+                        ) : null}
                       </Td>
                       <Td>{entry.description ?? "—"}</Td>
                       <Td align="right">{entry.debit_minor ? formatMoney(entry.debit_minor) : "—"}</Td>
@@ -119,6 +137,14 @@ export default function AccountLedgerPage() {
             )}
           </Card>
         </>
+      ) : null}
+
+      {openJournalId ? (
+        <JournalDetailModal
+          journalId={openJournalId}
+          onClose={() => setOpenJournalId(null)}
+          onChanged={() => ledger.reload()}
+        />
       ) : null}
     </div>
   );

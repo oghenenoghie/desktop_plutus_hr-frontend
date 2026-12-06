@@ -17,8 +17,6 @@ function errorText(error: unknown): string {
   return error instanceof ApiError ? String(error.detail ?? error.message) : "Unable to save accounting category.";
 }
 
-const CHANGERS = ["admin", "accountant"];
-
 export function AccountingCategoriesCard({ canChange }: { canChange: boolean }) {
   const categories = useApiResource(() => accountingCategoriesApi.list());
   const accounts = useApiResource(() => chartAccountsApi.list());

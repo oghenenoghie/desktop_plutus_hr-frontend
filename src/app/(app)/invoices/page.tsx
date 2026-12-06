@@ -604,7 +604,7 @@ function NewInvoiceModal({
   const [amount, setAmount] = useState("");
   const [description, setDescription] = useState("");
   const [postNow, setPostNow] = useState(true);
-  // VAT: the options for this organisation's country, the standard rate first.
+  // VAT: the options for this organisation&apos;s country, the standard rate first.
   const vat = useVatChoice(() => invoicesApi.vatOptions());
   const organisation = useApiResource(() => organisationApi.get());
   const netMinor = toMinorUnits(amount);
@@ -774,7 +774,7 @@ function NewInvoiceModal({
             <option value="">Use manual VAT treatment</option>
             {vatTaxCodes.map((code) => <option key={code.id} value={code.id}>{code.code} · {code.name}</option>)}
           </Select>
-          <p className="mt-1 text-[11px] text-ink-soft">A selected code resolves its rate using the invoice issue date and your organisation's country.</p>
+          <p className="mt-1 text-[11px] text-ink-soft">A selected code resolves its rate using the invoice issue date and your organisation&apos;s country.</p>
         </div>
         {vatTaxCodeId ? (
           <p className="text-[11px] text-ink-soft">VAT will be calculated from the selected tax code. Clear the code to enter VAT manually.</p>

@@ -577,7 +577,7 @@ function NewBillModal({
             <option value="">Use manual VAT treatment</option>
             {vatTaxCodes.map((code) => <option key={code.id} value={code.id}>{code.code} · {code.name}</option>)}
           </Select>
-          <p className="mt-1 text-[11px] text-ink-soft">A selected code resolves its rate using the bill date and your organisation's country.</p>
+          <p className="mt-1 text-[11px] text-ink-soft">A selected code resolves its rate using the bill date and your organisation&apos;s country.</p>
         </div>
         {vatTaxCodeId ? (
           <p className="text-[11px] text-ink-soft">VAT will be calculated from the selected tax code. Clear the code to enter VAT manually.</p>

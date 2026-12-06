@@ -19,7 +19,7 @@ import { approvalInstancesApi, chartAccountsApi, companyBankAccountsApi, directE
 import { currencyLabel, formatDate, formatMoney, fromMinorUnits, toMinorUnits } from "@/lib/format";
 import { useAuth } from "@/lib/auth/auth-context";
 import { useApiResource } from "@/lib/hooks";
-import type { ApprovalInstance, ChartAccount, CompanyBankAccount, DirectExpenditure, DirectExpenditureCreateBody, Expense, ExpenseCreateBody, ExpenseStatus } from "@/lib/types";
+import type { ApprovalInstance, ChartAccount, CompanyBankAccount, Department, DirectExpenditure, DirectExpenditureCreateBody, Expense, ExpenseCreateBody, ExpenseStatus } from "@/lib/types";
 
 const NEXT_ACTION: Partial<Record<ExpenseStatus, { label: string; run: (id: string) => Promise<unknown> }>> = {
   pending: { label: "Approve", run: (id) => expensesApi.approve(id) },

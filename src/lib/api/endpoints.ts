@@ -12,6 +12,10 @@ import type {
   AccountNumberRangesUpdateBody,
   PostingAccountMapping,
   PostingAccountMappingUpdateBody,
+  TaxCode,
+  TaxCodeCreateBody,
+  TaxCodeOptions,
+  TaxCodeRate,
   FiscalYearClose,
   FiscalYearReopenBody,
   FiscalYearStatus,
@@ -740,6 +744,20 @@ export const postingAccountMappingsApi = {
   list: () => apiFetch<PostingAccountMapping[]>("/posting-account-mappings"),
   update: (role: string, body: PostingAccountMappingUpdateBody) =>
     apiFetch<PostingAccountMapping>(`/posting-account-mappings/${role}`, { method: "PUT", body }),
+};
+
+export const taxCodesApi = {
+  list: () => apiFetch<TaxCode[]>("/tax-codes"),
+  options: () => apiFetch<TaxCodeOptions>("/tax-codes/options"),
+  create: (body: TaxCodeCreateBody) => apiFetch<TaxCode>("/tax-codes", { method: "POST", body }),
+  deactivate: (id: string) => apiFetch<TaxCode>(`/tax-codes/${id}/deactivate`, { method: "POST" }),
+  rate: (id: string, params: { on?: string; country?: string } = {}) => {
+    const query = new URLSearchParams();
+    if (params.on) query.set("on", params.on);
+    if (params.country) query.set("country", params.country);
+    const suffix = query.toString();
+    return apiFetch<TaxCodeRate>(`/tax-codes/${id}/rate${suffix ? `?${suffix}` : ""}`);
+  },
 };
 
 export const fiscalYearsApi = {

@@ -74,6 +74,7 @@ export interface NavItem {
     | "reorder"
     | "inventoryReports"
     | "accountingSettings"
+    | "taxCodes"
     | "analyticsOverview"
     | "analyticsWorkforce"
     | "analyticsPayroll"
@@ -542,6 +543,15 @@ export const NAV_GROUPS: NavGroup[] = [
             href: "/accounting-settings",
             label: "Accounting Settings",
             icon: "accountingSettings",
+            roles: ["admin", "payroll_manager", "accountant", "auditor"],
+          },
+          {
+            // VAT and withholding tax codes (audit Phase 10). Read by the
+            // accounting roles; created and deactivated by admin only
+            // (tax.settings.manage). A code's rate comes from the rules.
+            href: "/tax-codes",
+            label: "Tax Codes",
+            icon: "taxCodes",
             roles: ["admin", "payroll_manager", "accountant", "auditor"],
           },
           {

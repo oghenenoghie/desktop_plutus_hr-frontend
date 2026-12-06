@@ -1647,6 +1647,82 @@ export interface PostingAccountMappingUpdateBody {
   chart_account_id: string;
 }
 
+// --- tax codes (audit Phase 10) ---
+// A tax code never holds a rate: a VAT code names a treatment and a
+// withholding-tax code a category of the compliance rules, and the API
+// resolves the rate for a country and date from where the rules keep it.
+export type TaxCodeKind = "vat" | "wht";
+export type TaxCodeVatTreatment = "standard" | "zero_rated" | "exempt" | "out_of_scope";
+// sourced: a rate from the rules, with its source. by_treatment: zero-rated,
+// exempt or out of scope, nothing to look up. unavailable: nothing in the
+// rules sources a rate for that country and date.
+export type TaxCodeRateStatus = "sourced" | "by_treatment" | "unavailable";
+export type TaxCodeRateSource = "transaction_tax_engine" | "standard_vat_rates" | "compliance_rule_version";
+
+// The GL account a posting role leads to (from the posting account
+// mappings); the account fields are null when the role leads nowhere.
+export interface TaxCodeAccount {
+  role: string;
+  mapped: boolean;
+  chart_account_id: string | null;
+  account_code: string | null;
+  account_number: string | null;
+  account_name: string | null;
+}
+
+export interface TaxCodeRateComponent {
+  code: string;
+  name: string;
+  rate_ppm: number;
+  compound_on_previous: boolean;
+}
+
+export interface TaxCodeRate {
+  country_code: string;
+  on: string;
+  status: TaxCodeRateStatus;
+  rate_ppm: number | null;
+  components: TaxCodeRateComponent[];
+  source: TaxCodeRateSource | null;
+  rule_set_id: string | null;
+  reference: string;
+}
+
+export interface TaxCode {
+  id: string;
+  org_id: string;
+  code: string;
+  name: string;
+  kind: TaxCodeKind;
+  treatment: TaxCodeVatTreatment | null;
+  rule_category: string | null;
+  description: string | null;
+  purchase_account: TaxCodeAccount;
+  sales_account: TaxCodeAccount;
+  is_active: boolean;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+  deactivated_at: string | null;
+  // For the organisation's country, today.
+  current_rate: TaxCodeRate;
+}
+
+export interface TaxCodeCreateBody {
+  code: string;
+  name: string;
+  kind: TaxCodeKind;
+  treatment?: TaxCodeVatTreatment;
+  rule_category?: string;
+  description?: string;
+}
+
+export interface TaxCodeOptions {
+  country_code: string;
+  vat_treatments: TaxCodeVatTreatment[];
+  wht_categories: string[];
+}
+
 // A fiscal year's year-end close state. closed: its closing journal
 // (closing_journal_id) stands. A year can be closed only once every one of
 // its periods is (closed_period_count === period_count).

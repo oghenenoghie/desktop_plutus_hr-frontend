@@ -1154,6 +1154,8 @@ export const payRunsApi = {
     apiFetch<Disbursement>(`/pay-runs/${id}/disbursement`),
   disbursementStatus: (id: string) =>
     apiFetch<DisbursementStatusLine[]>(`/pay-runs/${id}/disbursement-status`),
+  disbursementReconciliation: (id: string) =>
+    apiFetch<PayRunDisbursementReconciliation>(`/pay-runs/${id}/disbursement-reconciliation`),
   recordDisbursementOutcome: (
     payRunId: string,
     payslipId: string,

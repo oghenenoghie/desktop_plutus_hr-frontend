@@ -29,6 +29,7 @@ import {
   accountingCategoriesApi,
   approvalInstancesApi,
   billsApi,
+  taxCodesApi,
   chartAccountsApi,
   companyBankAccountsApi,
   goodsReceiptsApi,
@@ -339,6 +340,7 @@ function NewBillModal({
   const vendors = useApiResource(() => vendorsApi.list());
   const accounts = useApiResource(() => chartAccountsApi.list());
   const expenditureCategories = useApiResource(() => accountingCategoriesApi.list("expenditure"));
+  const taxCodes = useApiResource(() => taxCodesApi.list());
   const { showToast } = useToast();
   const { user } = useAuth();
   const [vendorId, setVendorId] = useState("");
@@ -358,6 +360,10 @@ function NewBillModal({
   // an invoice. Recorded as input VAT the VAT report sets against output VAT.
   const vat = useVatChoice(() => billsApi.vatOptions());
   const netMinor = toMinorUnits(amount);
+  const [vatTaxCodeId, setVatTaxCodeId] = useState("");
+  const [whtTaxCodeId, setWhtTaxCodeId] = useState("");
+  const vatTaxCodes = (taxCodes.data ?? []).filter((code) => code.is_active && code.kind === "vat");
+  const whtTaxCodes = (taxCodes.data ?? []).filter((code) => code.is_active && code.kind === "wht");
   const [whtCategory, setWhtCategory] = useState<"" | "goods" | "services">("");
   const [description, setDescription] = useState("");
   const [goodsReceiptId, setGoodsReceiptId] = useState("");
@@ -391,8 +397,8 @@ function NewBillModal({
         expense_account_code: expenseAccountCode,
         accounting_category_id: accountingCategoryId || null,
         amount_minor: netMinor,
-        ...vatBody(vat),
-        wht_category: whtCategory || null,
+        ...(vatTaxCodeId ? { vat_tax_code_id: vatTaxCodeId } : vatBody(vat)),
+        ...(whtTaxCodeId ? { wht_tax_code_id: whtTaxCodeId } : { wht_category: whtCategory || null }),
         description: description || null,
         goods_receipt_id: goodsReceiptId || null,
       });
@@ -565,6 +571,17 @@ function NewBillModal({
             required
           />
         </div>
+        <div>
+          <Label htmlFor="vatTaxCode">VAT tax code (optional)</Label>
+          <Select id="vatTaxCode" value={vatTaxCodeId} onChange={(event) => setVatTaxCodeId(event.target.value)}>
+            <option value="">Use manual VAT treatment</option>
+            {vatTaxCodes.map((code) => <option key={code.id} value={code.id}>{code.code} · {code.name}</option>)}
+          </Select>
+          <p className="mt-1 text-[11px] text-ink-soft">A selected code resolves its rate using the bill date and your organisation&apos;s country.</p>
+        </div>
+        {vatTaxCodeId ? (
+          <p className="text-[11px] text-ink-soft">VAT will be calculated from the selected tax code. Clear the code to enter VAT manually.</p>
+        ) : (
         <div className="flex flex-col gap-1">
           <VatFields
             choice={vat}
@@ -576,6 +593,15 @@ function NewBillModal({
             Enter the VAT shown on the supplier&apos;s invoice here. Goods receipts do not record VAT; link this bill to its goods receipt above when it covers stock already received.
           </p>
         </div>
+        )}
+        <div>
+          <Label htmlFor="whtTaxCode">Withholding tax code (optional)</Label>
+          <Select id="whtTaxCode" value={whtTaxCodeId} onChange={(event) => setWhtTaxCodeId(event.target.value)}>
+            <option value="">Use manual WHT category</option>
+            {whtTaxCodes.map((code) => <option key={code.id} value={code.id}>{code.code} · {code.name}</option>)}
+          </Select>
+        </div>
+        {!whtTaxCodeId ? (
         <div>
           <Label htmlFor="whtCategory">WHT Category</Label>
           <Select
@@ -591,6 +617,7 @@ function NewBillModal({
           </Select>
           <p className="mt-1 text-[11px] text-ink-soft">Withholding tax is worked out on the amount before VAT.</p>
         </div>
+        ) : null}
         <div>
           <Label htmlFor="description">Description</Label>
           <Textarea

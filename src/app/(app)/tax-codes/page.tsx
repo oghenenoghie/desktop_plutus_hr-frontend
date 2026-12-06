@@ -92,8 +92,8 @@ export default function TaxCodesPage() {
           title="Codes"
           subtitle={
             today
-              ? `Rates for ${today.country_code} on ${formatDate(today.on)}. Bills and invoices don't use tax codes yet.`
-              : "Bills and invoices don't use tax codes yet."
+              ? `Rates for ${today.country_code} on ${formatDate(today.on)}. Select active VAT codes on bills and invoices, and VAT or withholding-tax codes on vendor bills.`
+              : "Select active VAT codes on bills and invoices, and VAT or withholding-tax codes on vendor bills."
           }
         />
         {codes.loading && !codes.data ? <LoadingState /> : null}

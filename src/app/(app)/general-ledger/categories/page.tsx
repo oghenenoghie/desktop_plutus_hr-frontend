@@ -27,34 +27,7 @@ export default function AccountingCategoriesPage() {
   const [mutationError, setMutationError] = useState<string | null>(null);
   const codePrefix = categoryType === "income" ? "INC" : "EXP";
   const highestCodeSequence = (categories.data ?? []).reduce((highest, category) => {
-    const match = category.code.match(new RegExp(`^${codePrefix}-(\\d{3})"use client";
-
-import Link from "next/link";
-import { useState } from "react";
-
-import { PageHeader } from "@/components/layout/page-header";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardHeader } from "@/components/ui/card";
-import { EmptyState, ErrorState, LoadingState } from "@/components/ui/data-state";
-import { Input, Label } from "@/components/ui/input";
-import { Select } from "@/components/ui/select";
-import { Table, Td, Th, Thead } from "@/components/ui/table";
-import { accountingCategoriesApi, chartAccountsApi } from "@/lib/api/endpoints";
-import { useApiResource } from "@/lib/hooks";
-
-export default function AccountingCategoriesPage() {
-  const [categoryType, setCategoryType] = useState<"income" | "expenditure">("expenditure");
-  const categories = useApiResource(() => accountingCategoriesApi.list(categoryType), [categoryType]);
-  const accounts = useApiResource(() => chartAccountsApi.list());
-  const [code, setCode] = useState("");
-  const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
-  const [chartAccountId, setChartAccountId] = useState("");
-  const [saving, setSaving] = useState(false);
-  const [formError, setFormError] = useState<string | null>(null);
-  const [mutationError, setMutationError] = useState<string | null>(null);
-));
+    const match = category.code.match(new RegExp(`^${codePrefix}-(\\d{3})$`));
     return match ? Math.max(highest, Number(match[1])) : highest;
   }, 0);
   const suggestedCategoryCode = `${codePrefix}-${String(highestCodeSequence + 1).padStart(3, "0")}`;

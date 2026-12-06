@@ -209,6 +209,7 @@ import type {
   PayeEstimateRequestBody,
   PayrollRegisterLine,
   PayRun,
+  PayRunDisbursementReconciliation,
   PayRunReadinessIssue,
   PayRunStatutoryCharges,
   PayRunVarianceFlag,

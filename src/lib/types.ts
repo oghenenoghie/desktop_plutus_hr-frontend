@@ -1043,6 +1043,7 @@ export interface DirectReceipt {
 
 export interface DirectExpenditure {
   id: string;
+  status: "pending_approval" | "approved" | "rejected";
   department_id?: string | null;
   accounting_category_id?: string | null;
   expense_account_id: string;
@@ -2464,7 +2465,8 @@ export type ApprovalRequestType =
   | "stock_issue"
   | "stock_transfer"
   | "stocktake"
-  | "manual_journal";
+  | "manual_journal"
+  | "direct_expenditure";
 export type ApprovalStepEligibilityType =
   | "role"
   | "direct_manager"

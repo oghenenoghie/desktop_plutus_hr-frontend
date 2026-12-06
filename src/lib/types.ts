@@ -986,6 +986,7 @@ export interface ExpensePolicyLimit {
 
 export interface DirectExpenditureCreateBody {
   expense_account_id: string;
+  accounting_category_id?: string | null;
   department_id?: string | null;
   payment_method: "cash" | "bank";
   bank_account_id?: string | null;
@@ -1043,6 +1044,7 @@ export interface DirectReceipt {
 export interface DirectExpenditure {
   id: string;
   department_id?: string | null;
+  accounting_category_id?: string | null;
   expense_account_id: string;
   bank_account_id: string | null;
   expense_account_code: string;

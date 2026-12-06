@@ -30,6 +30,7 @@ import {
   creditNotesApi,
   customersApi,
   invoicesApi,
+  departmentsApi,
   taxCodesApi,
   organisationApi,
 } from "@/lib/api/endpoints";
@@ -583,12 +584,14 @@ function NewInvoiceModal({
   onCreated: () => void;
 }) {
   const customers = useApiResource(() => customersApi.list());
+  const departments = useApiResource(() => departmentsApi.list());
   const accounts = useApiResource(() => chartAccountsApi.list());
   const incomeCategories = useApiResource(() => accountingCategoriesApi.list("income"));
   const taxCodes = useApiResource(() => taxCodesApi.list());
   const { showToast } = useToast();
   const { user } = useAuth();
   const [customerId, setCustomerId] = useState("");
+  const [departmentId, setDepartmentId] = useState("");
   const [creatingCustomer, setCreatingCustomer] = useState(false);
   // Customers added from this form, kept as options alongside the list.
   const [createdCustomers, setCreatedCustomers] = useState<Customer[]>([]);
@@ -627,6 +630,7 @@ function NewInvoiceModal({
         due_date: dueDate,
         revenue_account_code: revenueAccountCode,
         accounting_category_id: accountingCategoryId || null,
+        department_id: departmentId || null,
         amount_minor: netMinor,
         description: description || null,
         ...(vatTaxCodeId ? { vat_tax_code_id: vatTaxCodeId } : vatBody(vat)),
@@ -680,6 +684,13 @@ function NewInvoiceModal({
                 {customer.name}
               </option>
             ))}
+          </Select>
+        </div>
+        <div>
+          <Label htmlFor="invoiceDepartment">Department (optional)</Label>
+          <Select id="invoiceDepartment" value={departmentId} onChange={(event) => setDepartmentId(event.target.value)}>
+            <option value="">Unallocated</option>
+            {(departments.data ?? []).map((department: Department) => <option key={department.id} value={department.id}>{department.name}</option>)}
           </Select>
         </div>
         <div>

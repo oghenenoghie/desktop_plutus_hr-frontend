@@ -38,7 +38,7 @@ import { useAuth } from "@/lib/auth/auth-context";
 import { currencyLabel, formatDate, formatMoney, fromMinorUnits, toMinorUnits } from "@/lib/format";
 import { useApiResource } from "@/lib/hooks";
 import { withCreated } from "@/lib/records";
-import type { ChartAccount, Customer, Invoice } from "@/lib/types";
+import type { ChartAccount, Customer, Department, Invoice } from "@/lib/types";
 
 // What the customer owes: net plus VAT (an older server sends only the net).
 function invoiceTotal(invoice: Invoice): number {

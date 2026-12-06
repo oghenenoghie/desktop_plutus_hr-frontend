@@ -1843,6 +1843,7 @@ export interface BillPayment {
 export interface BillCreateBody {
   vendor_id: string;
   accounting_category_id?: string | null;
+  department_id?: string | null;
   bill_number: string;
   bill_date: string;
   due_date: string;
@@ -1985,6 +1986,7 @@ export interface VatReport {
 export interface InvoiceCreateBody {
   customer_id: string;
   accounting_category_id?: string | null;
+  department_id?: string | null;
   // Left blank, the next number in the sequence (INV-0001, ...).
   invoice_number?: string | null;
   issue_date: string;

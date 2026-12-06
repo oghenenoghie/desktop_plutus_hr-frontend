@@ -25,6 +25,39 @@ export default function AccountingCategoriesPage() {
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [mutationError, setMutationError] = useState<string | null>(null);
+  const codePrefix = categoryType === "income" ? "INC" : "EXP";
+  const highestCodeSequence = (categories.data ?? []).reduce((highest, category) => {
+    const match = category.code.match(new RegExp(`^${codePrefix}-(\\d{3})"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+
+import { PageHeader } from "@/components/layout/page-header";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardHeader } from "@/components/ui/card";
+import { EmptyState, ErrorState, LoadingState } from "@/components/ui/data-state";
+import { Input, Label } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
+import { Table, Td, Th, Thead } from "@/components/ui/table";
+import { accountingCategoriesApi, chartAccountsApi } from "@/lib/api/endpoints";
+import { useApiResource } from "@/lib/hooks";
+
+export default function AccountingCategoriesPage() {
+  const [categoryType, setCategoryType] = useState<"income" | "expenditure">("expenditure");
+  const categories = useApiResource(() => accountingCategoriesApi.list(categoryType), [categoryType]);
+  const accounts = useApiResource(() => chartAccountsApi.list());
+  const [code, setCode] = useState("");
+  const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
+  const [chartAccountId, setChartAccountId] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [mutationError, setMutationError] = useState<string | null>(null);
+));
+    return match ? Math.max(highest, Number(match[1])) : highest;
+  }, 0);
+  const suggestedCategoryCode = `${codePrefix}-${String(highestCodeSequence + 1).padStart(3, "0")}`;
   const eligibleAccounts = (accounts.data ?? []).filter(
     (account) =>
       account.is_active &&
@@ -38,7 +71,7 @@ export default function AccountingCategoriesPage() {
     try {
       await accountingCategoriesApi.create({
         category_type: categoryType,
-        code: code.trim().toUpperCase(),
+        code: (code.trim() || suggestedCategoryCode).toUpperCase(),
         name: name.trim(),
         description: description.trim() || null,
         chart_account_id: chartAccountId,
@@ -132,7 +165,8 @@ export default function AccountingCategoriesPage() {
         <div className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2">
           <div>
             <Label htmlFor="category-code">Category code</Label>
-            <Input id="category-code" value={code} onChange={(event) => setCode(event.target.value)} placeholder={categoryType === "income" ? "SERVICE_FEES" : "OFFICE_SUPPLIES"} />
+            <Input id="category-code" value={code} onChange={(event) => setCode(event.target.value)} placeholder={suggestedCategoryCode} />
+            <p className="mt-1 text-xs text-ink-soft">Suggested format: {categoryType === "income" ? "INC-###" : "EXP-###"}. Existing custom codes remain supported.</p>
           </div>
           <div>
             <Label htmlFor="category-name">Category name</Label>
@@ -154,7 +188,7 @@ export default function AccountingCategoriesPage() {
           {formError ? <div className="sm:col-span-2"><ErrorState message={formError} /></div> : null}
           <div className="sm:col-span-2">
             <Button
-              disabled={saving || !code.trim() || !name.trim() || !chartAccountId}
+              disabled={saving || !name.trim() || !chartAccountId}
               onClick={createCategory}
             >
               {saving ? "Saving…" : "Create category"}

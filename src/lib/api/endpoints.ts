@@ -8,6 +8,8 @@ import type {
   AccountingPeriodReopenBody,
   AccountingSettings,
   AccountingSettingsUpdateBody,
+  AccountNumberRange,
+  AccountNumberRangesUpdateBody,
   PostingAccountMapping,
   PostingAccountMappingUpdateBody,
   FiscalYearClose,
@@ -69,6 +71,7 @@ import type {
   AccountLedgerResponse,
   ChartAccount,
   ChartAccountCreateBody,
+  ChartTemplate,
   NextAccountNumber,
   YearEndDepreciationResult,
   ChartAccountUpdateBody,
@@ -637,8 +640,12 @@ export const apiKeysApi = {
 
 export const chartAccountsApi = {
   list: () => apiFetch<ChartAccount[]>("/chart-of-accounts"),
-  nextNumber: (category: AccountCategory) =>
-    apiFetch<NextAccountNumber>(`/chart-of-accounts/next-number?category=${category}`),
+  nextNumber: (category: AccountCategory, parentId?: string) =>
+    apiFetch<NextAccountNumber>(
+      `/chart-of-accounts/next-number?${new URLSearchParams({ category, ...(parentId ? { parent_id: parentId } : {}) })}`,
+    ),
+  // The proposed default chart, pending accountant review; read-only.
+  template: () => apiFetch<ChartTemplate>("/chart-of-accounts/template"),
   create: (body: ChartAccountCreateBody) =>
     apiFetch<ChartAccount>("/chart-of-accounts", { method: "POST", body }),
   update: (id: string, body: ChartAccountUpdateBody) =>
@@ -715,6 +722,9 @@ export const accountingSettingsApi = {
   get: () => apiFetch<AccountingSettings>("/accounting-settings"),
   update: (body: AccountingSettingsUpdateBody) =>
     apiFetch<AccountingSettings>("/accounting-settings", { method: "PATCH", body }),
+  accountNumberRanges: () => apiFetch<AccountNumberRange[]>("/accounting-settings/account-number-ranges"),
+  updateAccountNumberRanges: (body: AccountNumberRangesUpdateBody) =>
+    apiFetch<AccountNumberRange[]>("/accounting-settings/account-number-ranges", { method: "PUT", body }),
 };
 
 export const accountingPeriodsApi = {

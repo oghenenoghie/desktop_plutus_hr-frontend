@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 
+import { AccountNumberRangesCard } from "@/components/accounting/account-number-ranges-card";
+import { ChartTemplateCard } from "@/components/accounting/chart-template-card";
 import { AccountingPeriodsCard } from "@/components/accounting-periods-card";
 import { PageHeader } from "@/components/layout/page-header";
 import { FiscalYearCloseCard } from "@/components/fiscal-year-close-card";
@@ -38,7 +40,7 @@ export default function AccountingSettingsPage() {
     <div>
       <PageHeader
         title="Accounting Settings"
-        subtitle="The accounting lock date, accounting periods and what the ledger posts automatically"
+        subtitle="The accounting lock date, accounting periods, account numbering and what the ledger posts automatically"
       />
       {settings.loading && !settings.data ? <LoadingState /> : null}
       {settings.error ? <ErrorState message={settings.error} /> : null}
@@ -49,6 +51,8 @@ export default function AccountingSettingsPage() {
           <RemittanceCard settings={settings.data} canChange={canChange} onSaved={settings.reload} />
           <FiscalYearCloseCard canChange={canChange} />
           <PostingMappingsCard canChange={canChange} />
+          <AccountNumberRangesCard canChange={canChange} />
+          <ChartTemplateCard />
 
           {settings.data.updated_at ? (
             <p className="text-[12px] text-ink-soft">Last changed {formatDateTime(settings.data.updated_at)}.</p>

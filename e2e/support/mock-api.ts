@@ -53,6 +53,30 @@ const ACCOUNTS = [
   { id: "a1", org_id: "o1", code: "4000", account_number: "4000", category: "revenue", category_label: "Revenue", statement: "profit_and_loss", name: "Sales Revenue", type: "revenue", is_system: true, is_active: true, created_at: NOW },
   { id: "a2", org_id: "o1", code: "5000", account_number: "6000", category: "operating_expense", category_label: "Overheads", statement: "profit_and_loss", name: "Office Expense", type: "expense", is_system: true, is_active: true, created_at: NOW },
 ];
+// The default account-number ranges (app/domain/accounting/numbering.py).
+export const DEFAULT_RANGES = (
+  [
+    ["current_asset", "Current assets", "asset", 1000, 1499],
+    ["non_current_asset", "Non-current assets", "asset", 1500, 1999],
+    ["current_liability", "Current liabilities", "liability", 2000, 2499],
+    ["non_current_liability", "Non-current liabilities", "liability", 2500, 2999],
+    ["equity", "Capital and reserves", "equity", 3000, 3999],
+    ["revenue", "Revenue", "revenue", 4000, 4799],
+    ["other_income", "Other income", "revenue", 4800, 4999],
+    ["cost_of_sales", "Cost of sales", "expense", 5000, 5999],
+    ["operating_expense", "Overheads", "expense", 6000, 7999],
+  ] as const
+).map(([category, category_label, type, from, to]) => ({
+  category,
+  category_label,
+  type,
+  range_from: from,
+  range_to: to,
+  default_from: from,
+  default_to: to,
+  is_default: true,
+  accounts_outside: 0,
+}));
 const UNITS = [
   { id: "u1", code: "PCS", name: "Pieces", allows_fraction: false, is_active: true },
   { id: "u2", code: "BOX", name: "Box", allows_fraction: false, is_active: true },
@@ -261,6 +285,7 @@ export async function installMockApi(context: BrowserContext, store: MockStore):
     }
 
     if (method === "GET" && path === "/chart-of-accounts") return json(200, ACCOUNTS);
+    if (method === "GET" && path === "/accounting-settings/account-number-ranges") return json(200, DEFAULT_RANGES);
     if (method === "GET" && path === "/chart-of-accounts/next-number") {
       return json(200, { category: url.searchParams.get("category"), account_number: "4010", range_from: 4000, range_to: 4799 });
     }

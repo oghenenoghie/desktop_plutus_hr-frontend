@@ -1846,6 +1846,17 @@ export const MOCK_FIXTURES = {
     updated_at: "2026-10-01T08:00:00Z",
     updated_by: null,
   },
+  "/accounting-settings/account-number-ranges": [
+    { category: "current_asset", category_label: "Current assets", type: "asset", range_from: 1000, range_to: 1499, default_from: 1000, default_to: 1499, is_default: true, accounts_outside: 0 },
+    { category: "non_current_asset", category_label: "Non-current assets", type: "asset", range_from: 1500, range_to: 1999, default_from: 1500, default_to: 1999, is_default: true, accounts_outside: 0 },
+    { category: "current_liability", category_label: "Current liabilities", type: "liability", range_from: 2000, range_to: 2499, default_from: 2000, default_to: 2499, is_default: true, accounts_outside: 0 },
+    { category: "non_current_liability", category_label: "Non-current liabilities", type: "liability", range_from: 2500, range_to: 2999, default_from: 2500, default_to: 2999, is_default: true, accounts_outside: 0 },
+    { category: "equity", category_label: "Capital and reserves", type: "equity", range_from: 3000, range_to: 3999, default_from: 3000, default_to: 3999, is_default: true, accounts_outside: 0 },
+    { category: "revenue", category_label: "Revenue", type: "revenue", range_from: 4000, range_to: 4799, default_from: 4000, default_to: 4799, is_default: true, accounts_outside: 0 },
+    { category: "other_income", category_label: "Other income", type: "revenue", range_from: 4800, range_to: 4999, default_from: 4800, default_to: 4999, is_default: true, accounts_outside: 0 },
+    { category: "cost_of_sales", category_label: "Cost of sales", type: "expense", range_from: 5000, range_to: 5999, default_from: 5000, default_to: 5999, is_default: true, accounts_outside: 0 },
+    { category: "operating_expense", category_label: "Overheads", type: "expense", range_from: 6000, range_to: 7999, default_from: 6000, default_to: 7999, is_default: true, accounts_outside: 0 },
+  ],
   "/accounting-periods": [],
   "/inventory/summary": {
     enabled: true,

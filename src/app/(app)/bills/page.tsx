@@ -29,6 +29,7 @@ import {
   accountingCategoriesApi,
   approvalInstancesApi,
   billsApi,
+  departmentsApi,
   taxCodesApi,
   chartAccountsApi,
   companyBankAccountsApi,
@@ -338,12 +339,14 @@ function NewBillModal({
   onCreated: () => void;
 }) {
   const vendors = useApiResource(() => vendorsApi.list());
+  const departments = useApiResource(() => departmentsApi.list());
   const accounts = useApiResource(() => chartAccountsApi.list());
   const expenditureCategories = useApiResource(() => accountingCategoriesApi.list("expenditure"));
   const taxCodes = useApiResource(() => taxCodesApi.list());
   const { showToast } = useToast();
   const { user } = useAuth();
   const [vendorId, setVendorId] = useState("");
+  const [departmentId, setDepartmentId] = useState("");
   const [creatingVendor, setCreatingVendor] = useState(false);
   // Vendors added from this form, kept as options alongside the list.
   const [createdVendors, setCreatedVendors] = useState<Vendor[]>([]);
@@ -396,6 +399,7 @@ function NewBillModal({
         due_date: dueDate,
         expense_account_code: expenseAccountCode,
         accounting_category_id: accountingCategoryId || null,
+        department_id: departmentId || null,
         amount_minor: netMinor,
         ...(vatTaxCodeId ? { vat_tax_code_id: vatTaxCodeId } : vatBody(vat)),
         ...(whtTaxCodeId ? { wht_tax_code_id: whtTaxCodeId } : { wht_category: whtCategory || null }),
@@ -459,6 +463,13 @@ function NewBillModal({
                 {vendor.name}
               </option>
             ))}
+          </Select>
+        </div>
+        <div>
+          <Label htmlFor="billDepartment">Department (optional)</Label>
+          <Select id="billDepartment" value={departmentId} onChange={(event) => setDepartmentId(event.target.value)}>
+            <option value="">Unallocated</option>
+            {(departments.data ?? []).map((department: Department) => <option key={department.id} value={department.id}>{department.name}</option>)}
           </Select>
         </div>
         {vendorId && !receipts.error && linkable.length > 0 ? (

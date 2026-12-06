@@ -45,7 +45,7 @@ function report(findings: SegregationOfDutiesFinding[]): SegregationOfDutiesRepo
         finding_count: count("expense_approved_by_claimant"),
       },
     ],
-    not_detectable: ["Direct expenditures are entered and paid in one step by design."],
+    not_detectable: ["Direct expenditures created before maker-checker approval was introduced were posted in one step and have no separate approval actor to compare."],
   };
 }
 
@@ -93,7 +93,7 @@ test("the segregation of duties report lists findings, filters them and exports 
   await expect(page.getByRole("heading", { name: "Segregation of Duties" })).toBeVisible();
   await expect(page.getByText("BILL-0042")).toBeVisible();
   await expect(page.getByText("ada@example.com")).toBeVisible();
-  await expect(page.getByText("Direct expenditures are entered and paid in one step by design.")).toBeVisible();
+  await expect(page.getByText("Direct expenditures created before maker-checker approval was introduced were posted in one step and have no separate approval actor to compare.")).toBeVisible();
   expect(queries.at(-1)?.get("from_date")).toBeNull();
 
   await page.getByLabel("From", { exact: true }).fill("2026-11-01");

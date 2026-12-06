@@ -1227,6 +1227,10 @@ export const directExpendituresApi = {
   list: () => apiFetch<DirectExpenditure[]>("/direct-expenditures"),
   create: (body: DirectExpenditureCreateBody) =>
     apiFetch<DirectExpenditure>("/direct-expenditures", { method: "POST", body }),
+  approve: (id: string) =>
+    apiFetch<DirectExpenditure>(`/direct-expenditures/${id}/approve`, { method: "POST" }),
+  reject: (id: string) =>
+    apiFetch<DirectExpenditure>(`/direct-expenditures/${id}/reject`, { method: "POST" }),
 };
 
 // --- direct receipts ---

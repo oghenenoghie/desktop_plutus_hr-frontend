@@ -132,7 +132,8 @@ export default function AccountingCategoriesPage() {
         <div className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2">
           <div>
             <Label htmlFor="category-code">Category code</Label>
-            <Input id="category-code" value={code} onChange={(event) => setCode(event.target.value)} placeholder={categoryType === "income" ? "SERVICE_FEES" : "OFFICE_SUPPLIES"} />
+            <Input id="category-code" value={code} onChange={(event) => setCode(event.target.value.toUpperCase())} placeholder={categoryType === "income" ? "INC-001" : "EXP-001"} maxLength={7} />
+            <p className="mt-1 text-xs text-ink-soft">Use {categoryType === "income" ? "INC" : "EXP"}-001 through {categoryType === "income" ? "INC" : "EXP"}-999.</p>
           </div>
           <div>
             <Label htmlFor="category-name">Category name</Label>
@@ -154,7 +155,7 @@ export default function AccountingCategoriesPage() {
           {formError ? <div className="sm:col-span-2"><ErrorState message={formError} /></div> : null}
           <div className="sm:col-span-2">
             <Button
-              disabled={saving || !code.trim() || !name.trim() || !chartAccountId}
+              disabled={saving || !/^(INC|EXP)-[0-9]{3}$/.test(code.trim().toUpperCase()) || (categoryType === "income" ? !code.trim().toUpperCase().startsWith("INC-") : !code.trim().toUpperCase().startsWith("EXP-")) || !name.trim() || !chartAccountId}
               onClick={createCategory}
             >
               {saving ? "Saving…" : "Create category"}

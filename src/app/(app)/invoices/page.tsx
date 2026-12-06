@@ -30,6 +30,7 @@ import {
   creditNotesApi,
   customersApi,
   invoicesApi,
+  taxCodesApi,
   organisationApi,
 } from "@/lib/api/endpoints";
 import { useAuth } from "@/lib/auth/auth-context";
@@ -584,6 +585,7 @@ function NewInvoiceModal({
   const customers = useApiResource(() => customersApi.list());
   const accounts = useApiResource(() => chartAccountsApi.list());
   const incomeCategories = useApiResource(() => accountingCategoriesApi.list("income"));
+  const taxCodes = useApiResource(() => taxCodesApi.list());
   const { showToast } = useToast();
   const { user } = useAuth();
   const [customerId, setCustomerId] = useState("");
@@ -606,6 +608,8 @@ function NewInvoiceModal({
   const vat = useVatChoice(() => invoicesApi.vatOptions());
   const organisation = useApiResource(() => organisationApi.get());
   const netMinor = toMinorUnits(amount);
+  const [vatTaxCodeId, setVatTaxCodeId] = useState("");
+  const vatTaxCodes = (taxCodes.data ?? []).filter((code) => code.is_active && code.kind === "vat");
   const [submitting, setSubmitting] = useState(false);
 
   const revenueAccounts = withCreated(accounts.data, createdAccounts)
@@ -625,7 +629,7 @@ function NewInvoiceModal({
         accounting_category_id: accountingCategoryId || null,
         amount_minor: netMinor,
         description: description || null,
-        ...vatBody(vat),
+        ...(vatTaxCodeId ? { vat_tax_code_id: vatTaxCodeId } : vatBody(vat)),
       });
       if (postNow) {
         try {
@@ -764,12 +768,24 @@ function NewInvoiceModal({
             required
           />
         </div>
-        <VatFields
-          choice={vat}
-          netMinor={netMinor}
-          totalLabel="Total due"
-          otherHint="For a customer taxed under another country's rules. The name is printed on the invoice."
-        />
+        <div>
+          <Label htmlFor="vatTaxCode">VAT tax code (optional)</Label>
+          <Select id="vatTaxCode" value={vatTaxCodeId} onChange={(event) => setVatTaxCodeId(event.target.value)}>
+            <option value="">Use manual VAT treatment</option>
+            {vatTaxCodes.map((code) => <option key={code.id} value={code.id}>{code.code} · {code.name}</option>)}
+          </Select>
+          <p className="mt-1 text-[11px] text-ink-soft">A selected code resolves its rate using the invoice issue date and your organisation's country.</p>
+        </div>
+        {vatTaxCodeId ? (
+          <p className="text-[11px] text-ink-soft">VAT will be calculated from the selected tax code. Clear the code to enter VAT manually.</p>
+        ) : (
+          <VatFields
+            choice={vat}
+            netMinor={netMinor}
+            totalLabel="Total due"
+            otherHint="For a customer taxed under another country's rules. The name is printed on the invoice."
+          />
+        )}
         {organisation.data && !organisation.data.company_tin ? (
           <p className="rounded-panel border border-warn bg-warn-tint px-3 py-2 text-[12px] text-warn-ink">
             Your company&apos;s TIN isn&apos;t set, so it can&apos;t be printed on the invoice.{" "}

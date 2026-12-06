@@ -69,6 +69,7 @@ test("a new vendor is selected, the goods receipt cleared, and the bill saves wi
   expect(bills[0].body).toEqual({
     vendor_id: beta.id,
     accounting_category_id: null,
+    department_id: null,
     bill_number: "VB-77",
     bill_date: "2026-11-01",
     due_date: "2026-12-01",

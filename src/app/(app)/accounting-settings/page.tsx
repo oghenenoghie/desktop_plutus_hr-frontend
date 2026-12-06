@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { AccountNumberRangesCard } from "@/components/accounting/account-number-ranges-card";
+import { AccountingCategoriesCard } from "@/components/accounting/accounting-categories-card";
 import { ChartTemplateCard } from "@/components/accounting/chart-template-card";
 import { AccountingPeriodsCard } from "@/components/accounting-periods-card";
 import { PageHeader } from "@/components/layout/page-header";
@@ -52,6 +53,7 @@ export default function AccountingSettingsPage() {
           <FiscalYearCloseCard canChange={canChange} />
           <PostingMappingsCard canChange={canChange} />
           <AccountNumberRangesCard canChange={canChange} />
+          <AccountingCategoriesCard canChange={canChange} />
           <ChartTemplateCard />
 
           {settings.data.updated_at ? (

@@ -45,7 +45,6 @@ export default function ExpensesPage() {
   const [submitting, setSubmitting] = useState(false);
   const [history, setHistory] = useState<Record<string, ApprovalInstance | null>>({});
   const [loadingHistoryId, setLoadingHistoryId] = useState<string | null>(null);
-  const [directCategory, setDirectCategory] = useState("");
   const [directDescription, setDirectDescription] = useState("");
   const [directAmount, setDirectAmount] = useState("");
   const [directDate, setDirectDate] = useState(new Date().toISOString().slice(0, 10));
@@ -128,7 +127,7 @@ export default function ExpensesPage() {
       await directExpendituresApi.create(body);
       showToast("Expenditure recorded and payment journal posted.", "good");
       setDirectCategory(""); setDirectDescription(""); setDirectAmount(""); setDirectPayee(""); setDirectReference("");
-      setDirectAccountingCategoryId(""); setDirectCategory(""); setDirectDepartmentId(""); setDirectBankAccountId("");
+      setDirectAccountingCategoryId(""); setDirectDepartmentId(""); setDirectBankAccountId("");
       directExpenditures.reload();
     } catch (err) {
       showToast(err instanceof ApiError ? String(err.detail ?? err.message) : "Could not record expenditure.", "bad");

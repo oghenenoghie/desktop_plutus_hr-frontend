@@ -2887,7 +2887,21 @@ export type Permission =
   | "analytics.performance.view"
   | "analytics.compliance.view"
   | "analytics.financial.view"
-  | "analytics.reports.export";
+  | "analytics.reports.export"
+  | "accounting.view"
+  | "accounting.financial_statements.view"
+  | "accounting.payables.manage"
+  | "accounting.receivables.manage"
+  | "accounting.banking.manage"
+  | "accounting.assets.manage"
+  | "accounting.budgets.manage"
+  | "accounting.close_period"
+  | "accounting.settings.manage"
+  | "tax.settings.manage"
+  | "tax.remittances.manage"
+  | "expenses.view"
+  | "expenses.manage"
+  | "audit.view";
 
 export interface MembershipOut {
   id: string;

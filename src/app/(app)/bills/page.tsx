@@ -40,7 +40,7 @@ import { useAuth } from "@/lib/auth/auth-context";
 import { currencyLabel, formatDate, formatMoney, fromMinorUnits, toMinorUnits } from "@/lib/format";
 import { useApiResource } from "@/lib/hooks";
 import { withCreated } from "@/lib/records";
-import type { ApprovalInstance, Bill, BillPayment, ChartAccount, CompanyBankAccount, GoodsReceipt, Vendor } from "@/lib/types";
+import type { ApprovalInstance, Bill, BillPayment, ChartAccount, CompanyBankAccount, Department, GoodsReceipt, Vendor } from "@/lib/types";
 
 export default function BillsPage() {
   const bills = useApiResource(() => billsApi.list());

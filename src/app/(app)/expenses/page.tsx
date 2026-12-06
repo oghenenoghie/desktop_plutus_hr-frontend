@@ -126,7 +126,7 @@ export default function ExpensesPage() {
     try {
       await directExpendituresApi.create(body);
       showToast("Expenditure recorded and payment journal posted.", "good");
-      setDirectCategory(""); setDirectDescription(""); setDirectAmount(""); setDirectPayee(""); setDirectReference("");
+      setDirectDescription(""); setDirectAmount(""); setDirectPayee(""); setDirectReference("");
       setDirectAccountingCategoryId(""); setDirectDepartmentId(""); setDirectBankAccountId("");
       directExpenditures.reload();
     } catch (err) {

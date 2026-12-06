@@ -1407,6 +1407,57 @@ export interface NextAccountNumber {
 export interface ChartAccountUpdateBody {
   name?: string;
   is_active?: boolean;
+  // Renumbering: a changed number or category is checked against the
+  // organisation's range; the code ledger lines post to never changes.
+  account_number?: string;
+  category?: AccountCategory;
+}
+
+// One category's account-number range in the accounting settings (audit
+// A3). Moving a range renumbers nothing: accounts_outside counts accounts
+// numbered before it moved, which keep their numbers and keep working.
+export interface AccountNumberRange {
+  category: AccountCategory;
+  category_label: string;
+  type: AccountType;
+  range_from: number;
+  range_to: number;
+  default_from: number;
+  default_to: number;
+  is_default: boolean;
+  accounts_outside: number;
+}
+
+export interface AccountNumberRangesUpdateBody {
+  ranges: { category: AccountCategory; range_from: number; range_to: number }[];
+}
+
+// The audit's proposed default chart (§15.3). A preview pending a qualified
+// accountant's review: it is never applied to the organisation's chart.
+export type ChartTemplateAccountKind = "system" | "header" | "optional";
+
+export interface ChartTemplateAccount {
+  account_number: string;
+  name: string;
+  type: AccountType;
+  category: AccountCategory;
+  category_label: string;
+  is_posting: boolean;
+  code: string;
+  kind: ChartTemplateAccountKind;
+  note: string | null;
+  // The organisation already has an account with this code.
+  in_chart: boolean;
+  // The code of a different account already holding this number.
+  number_in_use_by: string | null;
+  // The number is inside the organisation's range for its category.
+  in_range: boolean;
+}
+
+export interface ChartTemplate {
+  review_status: string;
+  review_note: string;
+  accounts: ChartTemplateAccount[];
 }
 
 export interface LedgerEntry {

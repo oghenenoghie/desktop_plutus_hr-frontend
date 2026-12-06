@@ -2,20 +2,24 @@
 
 import { useEffect, useState } from "react";
 
+import { AccountNumberField, type NumberSuggestion } from "@/components/accounting/account-number-field";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
 import { Modal } from "@/components/ui/modal";
 import { Select } from "@/components/ui/select";
 import { useToast } from "@/components/ui/toast";
-import { ACCOUNT_CATEGORIES, categoryInfo } from "@/lib/accounting";
+import { ACCOUNT_CATEGORIES, accountNumberProblem, categoryInfo, rangeFor } from "@/lib/accounting";
 import { ApiError } from "@/lib/api/client";
-import { chartAccountsApi } from "@/lib/api/endpoints";
-import type { AccountCategory, ChartAccount } from "@/lib/types";
+import { accountingSettingsApi, chartAccountsApi } from "@/lib/api/endpoints";
+import { useApiResource } from "@/lib/hooks";
+import type { AccountCategory, ChartAccount, NextAccountNumber } from "@/lib/types";
 
-// A new account in the chart, numbered in its category's range: the next
-// free number is filled in, and can be changed to any free one in range.
-// Opened from the chart itself, or from an invoice (sales accounts) or a
-// bill (cost of sales and overheads) when the account isn't there yet.
+// A new account in the chart, numbered in the organisation's range for its
+// category (set in the accounting settings): the next free number is filled
+// in, next to the parent when there is one, and can be changed to any free
+// one in range. Opened from the chart itself, or from an invoice (sales
+// accounts) or a bill (cost of sales and overheads) when the account isn't
+// there yet.
 export function AccountCreateModal({
   categories,
   onClose,
@@ -34,7 +38,27 @@ export function AccountCreateModal({
   const [parentId, setParentId] = useState("");
   const [isPosting, setIsPosting] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  // The last next-number answer, for the category and parent it was asked for.
+  const [lookup, setLookup] = useState<{ key: string; next: NextAccountNumber | null; error: string } | null>(null);
+  const lookupKey = `${category}|${parentId}`;
+  const next = lookup?.key === lookupKey ? lookup.next : null;
+  const suggestion: NumberSuggestion =
+    lookup?.key !== lookupKey
+      ? { state: "loading" }
+      : lookup.next
+        ? { state: "ready", number: lookup.next.account_number }
+        : { state: "error", message: lookup.error };
+  // The organisation's ranges; the defaults stand in while they load or if
+  // they can't be read, and the API checks the number either way.
+  const ranges = useApiResource(() => accountingSettingsApi.accountNumberRanges());
   const info = categoryInfo(category);
+  const range = next ? { from: next.range_from, to: next.range_to } : rangeFor(category, ranges.data);
+  const problem = accountNumberProblem(
+    number,
+    range,
+    info.label,
+    accounts.find((account) => account.account_number === number.trim()),
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -44,24 +68,32 @@ export function AccountCreateModal({
     return () => { cancelled = true; };
   }, []);
 
+  // The suggestion follows the category and the parent; choosing either
+  // again replaces whatever number was typed with the new suggestion.
   useEffect(() => {
     let cancelled = false;
+    const key = `${category}|${parentId}`;
     chartAccountsApi
-      .nextNumber(category)
-      .then((next) => {
-        if (!cancelled) setNumber(next.account_number);
+      .nextNumber(category, parentId || undefined)
+      .then((result) => {
+        if (cancelled) return;
+        setLookup({ key, next: result, error: "" });
+        setNumber(result.account_number);
       })
-      .catch(() => {
-        if (!cancelled) setNumber("");
+      .catch((err) => {
+        if (cancelled) return;
+        setLookup({ key, next: null, error: err instanceof ApiError ? String(err.detail ?? err.message) : "no response" });
+        setNumber("");
       });
     return () => {
       cancelled = true;
     };
-  }, [category]);
+  }, [category, parentId]);
 
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
     event.stopPropagation();
+    if (problem) return;
     setSubmitting(true);
     try {
       const account = await chartAccountsApi.create({
@@ -93,11 +125,14 @@ export function AccountCreateModal({
               setParentId("");
             }}
           >
-            {options.map((entry) => (
-              <option key={entry.value} value={entry.value}>
-                {entry.label} ({entry.from}–{entry.to})
-              </option>
-            ))}
+            {options.map((entry) => {
+              const own = rangeFor(entry.value, ranges.data);
+              return (
+                <option key={entry.value} value={entry.value}>
+                  {entry.label} ({own.from}–{own.to})
+                </option>
+              );
+            })}
           </Select>
         </div>
         <div>
@@ -128,20 +163,14 @@ export function AccountCreateModal({
           />
           Posting account (can receive journal entries)
         </label>
-        <div>
-          <Label htmlFor="new-account-number">Account Number</Label>
-          <Input
-            id="new-account-number"
-            value={number}
-            onChange={(event) => setNumber(event.target.value)}
-            inputMode="numeric"
-            pattern="[0-9]{4}"
-            placeholder={String(info.from)}
-          />
-          <p className="mt-1 text-[11px] text-ink-soft">
-            Any free number from {info.from} to {info.to}. Left blank, the next free one.
-          </p>
-        </div>
+        <AccountNumberField
+          id="new-account-number"
+          value={number}
+          onChange={setNumber}
+          range={range}
+          problem={problem}
+          suggestion={suggestion}
+        />
         <div>
           <Label htmlFor="new-account-name">Name</Label>
           <Input
@@ -156,7 +185,7 @@ export function AccountCreateModal({
           <Button type="button" variant="secondary" onClick={onClose}>
             Cancel
           </Button>
-          <Button type="submit" disabled={submitting}>
+          <Button type="submit" disabled={submitting || problem !== null}>
             {submitting ? "Creating…" : "Create Account"}
           </Button>
         </div>

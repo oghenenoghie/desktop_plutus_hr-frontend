@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Fragment, useState } from "react";
 
 import { AccountCreateModal } from "@/components/accounting/account-create-modal";
+import { AccountEditModal } from "@/components/accounting/account-edit-modal";
 
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
@@ -12,9 +13,9 @@ import { Card } from "@/components/ui/card";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/data-state";
 import { Table, Td, Th, Thead } from "@/components/ui/table";
 import { useToast } from "@/components/ui/toast";
-import { ACCOUNT_CATEGORIES, byNumber } from "@/lib/accounting";
+import { ACCOUNT_CATEGORIES, byNumber, isInRange, rangeFor } from "@/lib/accounting";
 import { ApiError } from "@/lib/api/client";
-import { chartAccountsApi } from "@/lib/api/endpoints";
+import { accountingSettingsApi, chartAccountsApi } from "@/lib/api/endpoints";
 import { useApiResource } from "@/lib/hooks";
 import type { AccountType, ChartAccount } from "@/lib/types";
 
@@ -28,8 +29,12 @@ const TYPE_LABELS: Record<AccountType, string> = {
 
 export default function ChartOfAccountsPage() {
   const accounts = useApiResource(() => chartAccountsApi.list());
+  // The organisation's number ranges (accounting settings); the defaults
+  // stand in while they load or if they can't be read.
+  const ranges = useApiResource(() => accountingSettingsApi.accountNumberRanges());
   const { showToast } = useToast();
   const [creating, setCreating] = useState(false);
+  const [editing, setEditing] = useState<ChartAccount | null>(null);
   const [seeding, setSeeding] = useState(false);
 
   async function seedDefaults() {
@@ -56,6 +61,7 @@ export default function ChartOfAccountsPage() {
 
   const grouped = ACCOUNT_CATEGORIES.map((category) => ({
     ...category,
+    ...rangeFor(category.value, ranges.data),
     accounts: [...(accounts.data ?? [])].filter((account) => account.category === category.value).sort(byNumber),
   }));
 
@@ -63,7 +69,7 @@ export default function ChartOfAccountsPage() {
     <div>
       <PageHeader
         title="Chart of Accounts"
-        subtitle="Numbered by range: 1000–3999 balance sheet, 4000–4999 sales and other income, 5000–5999 cost of sales, 6000–7999 overheads"
+        subtitle="Each account is numbered in its category's range. The ranges are set in Accounting Settings."
         action={
           <div className="flex gap-3">
             <Link href="/general-ledger">
@@ -94,6 +100,9 @@ export default function ChartOfAccountsPage() {
                 <Th>Type</Th>
                 <Th>Source</Th>
                 <Th align="right">Status</Th>
+                <Th align="right">
+                  <span className="sr-only">Actions</span>
+                </Th>
               </tr>
             </Thead>
             <tbody>
@@ -101,26 +110,36 @@ export default function ChartOfAccountsPage() {
                 <Fragment key={group.value}>
                   {index === 0 || group.value === "revenue" ? (
                     <tr>
-                      <td colSpan={5} className="bg-surface px-3 pb-1 pt-4 text-[11px] font-extrabold uppercase tracking-[0.06em] text-ink">
+                      <td colSpan={6} className="bg-surface px-3 pb-1 pt-4 text-[11px] font-extrabold uppercase tracking-[0.06em] text-ink">
                         {group.value === "revenue" ? "Profit and Loss" : "Balance Sheet"}
                       </td>
                     </tr>
                   ) : null}
                   <tr>
-                    <td colSpan={5} className="px-3 pb-1 pt-3 text-[12px] font-bold text-ink-soft">
+                    <td colSpan={6} className="px-3 pb-1 pt-3 text-[12px] font-bold text-ink-soft">
                       {group.label} · {group.from}–{group.to}
                     </td>
                   </tr>
                   {group.accounts.length === 0 ? (
                     <tr>
-                      <td colSpan={5} className="px-3 py-2 text-[12px] text-ink-soft">
+                      <td colSpan={6} className="px-3 py-2 text-[12px] text-ink-soft">
                         No accounts yet.
                       </td>
                     </tr>
                   ) : null}
                   {group.accounts.map((account) => (
                     <tr key={account.id}>
-                      <Td className="font-mono text-[13px] font-bold">{account.account_number}</Td>
+                      <Td className="font-mono text-[13px] font-bold">
+                        {account.account_number}
+                        {ranges.data && !isInRange(account.account_number, group) ? (
+                          <span
+                            className="ml-2 align-middle font-sans"
+                            title={`Numbered before the ${group.label.toLowerCase()} range became ${group.from}–${group.to}. It keeps working; a new number must be in the range.`}
+                          >
+                            <Badge tone="warn">Outside range</Badge>
+                          </span>
+                        ) : null}
+                      </Td>
                       <Td>
                         <span style={{ paddingLeft: `${Math.max(0, account.level - 1) * 16}px` }}>
                           <span className="font-bold">{account.name}</span>
@@ -137,6 +156,11 @@ export default function ChartOfAccountsPage() {
                           </Badge>
                         </button>
                       </Td>
+                      <Td align="right">
+                        <Button size="sm" variant="secondary" onClick={() => setEditing(account)}>
+                          Edit
+                        </Button>
+                      </Td>
                     </tr>
                   ))}
                 </Fragment>
@@ -145,6 +169,19 @@ export default function ChartOfAccountsPage() {
           </Table>
         ) : null}
       </Card>
+
+      {editing ? (
+        <AccountEditModal
+          account={editing}
+          accounts={accounts.data ?? []}
+          ranges={ranges.data}
+          onClose={() => setEditing(null)}
+          onSaved={() => {
+            setEditing(null);
+            accounts.reload();
+          }}
+        />
+      ) : null}
 
       {creating ? (
         <AccountCreateModal

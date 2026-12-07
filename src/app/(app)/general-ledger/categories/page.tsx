@@ -12,9 +12,17 @@ import { Input, Label } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Table, Td, Th, Thead } from "@/components/ui/table";
 import { accountingCategoriesApi, chartAccountsApi } from "@/lib/api/endpoints";
+import { useAuth } from "@/lib/auth/auth-context";
 import { useApiResource } from "@/lib/hooks";
 
+// The catalogue is accounting configuration: the API lets admin and
+// accountant (accounting.settings.manage) add or change categories, and the
+// other accounting roles read them.
+const CHANGERS = ["admin", "accountant"];
+
 export default function AccountingCategoriesPage() {
+  const { user } = useAuth();
+  const canChange = user?.role !== undefined && CHANGERS.includes(user.role);
   const [categoryType, setCategoryType] = useState<"income" | "expenditure">("expenditure");
   const categories = useApiResource(() => accountingCategoriesApi.list(categoryType), [categoryType]);
   const accounts = useApiResource(() => chartAccountsApi.list());
@@ -76,7 +84,11 @@ export default function AccountingCategoriesPage() {
       <Card>
         <CardHeader
           title="Category catalogue"
-          subtitle="Income categories map to revenue accounts; expenditure categories map to expense accounts."
+          subtitle={
+            canChange
+              ? "Income categories map to revenue accounts; expenditure categories map to expense accounts."
+              : "Income categories map to revenue accounts; expenditure categories map to expense accounts. Only admins and accountants can add or change categories."
+          }
           action={
             <div className="w-full sm:w-56">
               <Select aria-label="Category type" value={categoryType} onChange={(event) => setCategoryType(event.target.value as "income" | "expenditure")}>
@@ -99,7 +111,7 @@ export default function AccountingCategoriesPage() {
                 <Th>Category</Th>
                 <Th>Mapped account</Th>
                 <Th>Status</Th>
-                <Th align="right">Action</Th>
+                {canChange ? <Th align="right">Action</Th> : null}
               </tr>
             </Thead>
             <tbody>
@@ -115,11 +127,13 @@ export default function AccountingCategoriesPage() {
                     <div className="text-xs text-ink-soft">{category.chart_account_code}</div>
                   </Td>
                   <Td><Badge tone={category.is_active ? "good" : "neutral"}>{category.is_active ? "Active" : "Inactive"}</Badge></Td>
-                  <Td align="right">
-                    <Button size="sm" variant="secondary" onClick={() => toggleActive(category.id, category.is_active)}>
-                      {category.is_active ? "Deactivate" : "Reactivate"}
-                    </Button>
-                  </Td>
+                  {canChange ? (
+                    <Td align="right">
+                      <Button size="sm" variant="secondary" onClick={() => toggleActive(category.id, category.is_active)}>
+                        {category.is_active ? "Deactivate" : "Reactivate"}
+                      </Button>
+                    </Td>
+                  ) : null}
                 </tr>
               ))}
             </tbody>
@@ -127,42 +141,44 @@ export default function AccountingCategoriesPage() {
         ) : null}
       </Card>
 
-      <Card>
-        <CardHeader title={`Create ${categoryType} category`} subtitle="Choose a posting account with the matching financial statement type." />
-        <div className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2">
-          <div>
-            <Label htmlFor="category-code">Category code</Label>
-            <Input id="category-code" value={code} onChange={(event) => setCode(event.target.value.toUpperCase())} placeholder={categoryType === "income" ? "INC-001" : "EXP-001"} maxLength={7} />
-            <p className="mt-1 text-xs text-ink-soft">Use {categoryType === "income" ? "INC" : "EXP"}-001 through {categoryType === "income" ? "INC" : "EXP"}-999.</p>
+      {canChange ? (
+        <Card>
+          <CardHeader title={`Create ${categoryType} category`} subtitle="Choose a posting account with the matching financial statement type." />
+          <div className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2">
+            <div>
+              <Label htmlFor="category-code">Category code</Label>
+              <Input id="category-code" value={code} onChange={(event) => setCode(event.target.value.toUpperCase())} placeholder={categoryType === "income" ? "INC-001" : "EXP-001"} maxLength={7} />
+              <p className="mt-1 text-xs text-ink-soft">Use {categoryType === "income" ? "INC" : "EXP"}-001 through {categoryType === "income" ? "INC" : "EXP"}-999.</p>
+            </div>
+            <div>
+              <Label htmlFor="category-name">Category name</Label>
+              <Input id="category-name" value={name} onChange={(event) => setName(event.target.value)} placeholder={categoryType === "income" ? "Service fees" : "Office supplies"} />
+            </div>
+            <div className="sm:col-span-2">
+              <Label htmlFor="category-description">Description (optional)</Label>
+              <Input id="category-description" value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Describe what belongs in this category" />
+            </div>
+            <div className="sm:col-span-2">
+              <Label htmlFor="category-account">Mapped chart account</Label>
+              <Select id="category-account" value={chartAccountId} onChange={(event) => setChartAccountId(event.target.value)}>
+                <option value="">Select a {categoryType === "income" ? "revenue" : "expense"} account</option>
+                {eligibleAccounts.map((account) => (
+                  <option key={account.id} value={account.id}>{account.account_number} · {account.name}</option>
+                ))}
+              </Select>
+            </div>
+            {formError ? <div className="sm:col-span-2"><ErrorState message={formError} /></div> : null}
+            <div className="sm:col-span-2">
+              <Button
+                disabled={saving || !/^(INC|EXP)-[0-9]{3}$/.test(code.trim().toUpperCase()) || (categoryType === "income" ? !code.trim().toUpperCase().startsWith("INC-") : !code.trim().toUpperCase().startsWith("EXP-")) || !name.trim() || !chartAccountId}
+                onClick={createCategory}
+              >
+                {saving ? "Saving…" : "Create category"}
+              </Button>
+            </div>
           </div>
-          <div>
-            <Label htmlFor="category-name">Category name</Label>
-            <Input id="category-name" value={name} onChange={(event) => setName(event.target.value)} placeholder={categoryType === "income" ? "Service fees" : "Office supplies"} />
-          </div>
-          <div className="sm:col-span-2">
-            <Label htmlFor="category-description">Description (optional)</Label>
-            <Input id="category-description" value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Describe what belongs in this category" />
-          </div>
-          <div className="sm:col-span-2">
-            <Label htmlFor="category-account">Mapped chart account</Label>
-            <Select id="category-account" value={chartAccountId} onChange={(event) => setChartAccountId(event.target.value)}>
-              <option value="">Select a {categoryType === "income" ? "revenue" : "expense"} account</option>
-              {eligibleAccounts.map((account) => (
-                <option key={account.id} value={account.id}>{account.account_number} · {account.name}</option>
-              ))}
-            </Select>
-          </div>
-          {formError ? <div className="sm:col-span-2"><ErrorState message={formError} /></div> : null}
-          <div className="sm:col-span-2">
-            <Button
-              disabled={saving || !/^(INC|EXP)-[0-9]{3}$/.test(code.trim().toUpperCase()) || (categoryType === "income" ? !code.trim().toUpperCase().startsWith("INC-") : !code.trim().toUpperCase().startsWith("EXP-")) || !name.trim() || !chartAccountId}
-              onClick={createCategory}
-            >
-              {saving ? "Saving…" : "Create category"}
-            </Button>
-          </div>
-        </div>
-      </Card>
+        </Card>
+      ) : null}
     </div>
   );
 }

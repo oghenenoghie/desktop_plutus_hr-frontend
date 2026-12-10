@@ -23,8 +23,11 @@ export default function DepartmentsPage() {
   const [editing, setEditing] = useState<Department | null>(null);
   const [search, setSearch] = useState("");
 
-  const employeesById = new Map((employees.data ?? []).map((employee) => [employee.id, employee]));
-  const departmentList = departments.data ?? [];
+  const employeesById = useMemo(
+    () => new Map((employees.data ?? []).map((employee) => [employee.id, employee])),
+    [employees.data],
+  );
+  const departmentList = useMemo(() => departments.data ?? [], [departments.data]);
   const assignedManagers = departmentList.filter((department) => Boolean(department.manager_id)).length;
   const filteredDepartments = useMemo(() => {
     const term = search.trim().toLocaleLowerCase();

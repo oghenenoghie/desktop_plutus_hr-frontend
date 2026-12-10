@@ -21,7 +21,7 @@ export default function JobGradesPage() {
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<JobGrade | null>(null);
   const [search, setSearch] = useState("");
-  const gradeList = jobGrades.data ?? [];
+  const gradeList = useMemo(() => jobGrades.data ?? [], [jobGrades.data]);
   const salaryBandCount = gradeList.filter((grade) => grade.min_salary_minor != null || grade.max_salary_minor != null).length;
   const filteredGrades = useMemo(() => {
     const term = search.trim().toLocaleLowerCase();

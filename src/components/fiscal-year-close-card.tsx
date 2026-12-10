@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -11,7 +11,7 @@ import { Input, Label, Textarea } from "@/components/ui/input";
 import { Modal } from "@/components/ui/modal";
 import { useToast } from "@/components/ui/toast";
 import { ApiError } from "@/lib/api/client";
-import { fiscalYearsApi } from "@/lib/api/endpoints";
+import { accountingPeriodsApi, fiscalYearsApi } from "@/lib/api/endpoints";
 import { formatDate, formatMoney } from "@/lib/format";
 import { useApiResource } from "@/lib/hooks";
 import { todayInLagos } from "@/lib/inventory";
@@ -24,10 +24,19 @@ function errorText(err: unknown): string {
 // closed, one closing journal moves the year's revenue and expenses to
 // retained earnings. Reopening reverses that journal; the periods stay closed.
 export function FiscalYearCloseCard({ canChange }: { canChange: boolean }) {
-  // Usually last year's books are the ones being closed.
-  const [yearInput, setYearInput] = useState(String(Number(todayInLagos().slice(0, 4)) - 1));
+  // Usually last year's books are the ones being closed; default to it only
+  // when periods exist so a fresh organisation doesn't fire a 404 on load.
+  const defaultYear = Number(todayInLagos().slice(0, 4)) - 1;
+  const periods = useApiResource(() => accountingPeriodsApi.list());
+  const autoYear = useMemo(() => {
+    const years = Array.from(new Set((periods.data ?? []).map((p) => p.fiscal_year))).sort((a, b) => a - b);
+    if (years.length === 0) return "";
+    return String(years.includes(defaultYear) ? defaultYear : years[years.length - 1]);
+  }, [periods.data, defaultYear]);
+  const [userYearInput, setUserYearInput] = useState<string | null>(null);
+  const yearInput = userYearInput ?? autoYear;
   const year = Number(yearInput);
-  const valid = Number.isInteger(year) && year >= 2000 && year <= 2200;
+  const valid = yearInput.trim() !== "" && Number.isInteger(year) && year >= 2000 && year <= 2200;
   const status = useApiResource(
     () => (valid ? fiscalYearsApi.status(year) : Promise.resolve(null)),
     [year, valid],
@@ -72,10 +81,16 @@ export function FiscalYearCloseCard({ canChange }: { canChange: boolean }) {
             type="number"
             min={2000}
             max={2200}
+            placeholder={String(defaultYear)}
             value={yearInput}
-            onChange={(event) => setYearInput(event.target.value)}
+            onChange={(event) => setUserYearInput(event.target.value)}
           />
         </div>
+        {!valid && !periods.loading ? (
+          <p className="text-[13px] text-ink-soft">
+            Set up a fiscal year above, or enter a fiscal year to inspect its close status.
+          </p>
+        ) : null}
         {status.loading && !data ? <LoadingState /> : null}
         {status.error ? <p className="text-[13px] text-ink-soft">{status.error}</p> : null}
         {data && !status.error ? (

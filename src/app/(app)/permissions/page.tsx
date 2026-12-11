@@ -83,7 +83,7 @@ export default function PermissionsPage() {
   const [creating, setCreating] = useState(false);
   const [created, setCreated] = useState<MembershipCreateOut | null>(null);
   const [roleChanged, setRoleChanged] = useState<MembershipRoleUpdateOut | null>(null);
-  const memberList = memberships.data ?? [];
+  const memberList = useMemo(() => memberships.data ?? [], [memberships.data]);
   const roleCount = new Set(memberList.map((membership) => membership.role)).size;
   const filteredMembers = useMemo(() => {
     const term = memberSearch.trim().toLocaleLowerCase();

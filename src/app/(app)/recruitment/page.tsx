@@ -24,12 +24,15 @@ export default function RecruitmentPage() {
   const router = useRouter();
   const jobPostings = useApiResource(() => jobPostingsApi.list());
   const departments = useApiResource(() => departmentsApi.list());
-  const departmentsById = new Map((departments.data ?? []).map((department) => [department.id, department]));
+  const departmentsById = useMemo(
+    () => new Map((departments.data ?? []).map((department) => [department.id, department])),
+    [departments.data],
+  );
   const [creating, setCreating] = useState(false);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<PostingFilter>("all");
 
-  const postings = jobPostings.data ?? [];
+  const postings = useMemo(() => jobPostings.data ?? [], [jobPostings.data]);
   const openCount = postings.filter((posting) => posting.status === "open").length;
   const closedCount = postings.filter((posting) => posting.status === "closed").length;
   const filteredPostings = useMemo(() => {

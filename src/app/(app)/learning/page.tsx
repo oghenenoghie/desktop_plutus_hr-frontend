@@ -21,7 +21,7 @@ export default function LearningPage() {
   const [creating, setCreating] = useState(false);
   const [search, setSearch] = useState("");
 
-  const courseList = courses.data ?? [];
+  const courseList = useMemo(() => courses.data ?? [], [courses.data]);
   const providerCount = new Set(
     courseList.map((course) => course.provider?.trim()).filter((provider): provider is string => Boolean(provider)),
   ).size;

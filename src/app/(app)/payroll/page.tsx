@@ -20,7 +20,7 @@ export default function PayrollPage() {
   const payRuns = useApiResource(() => payRunsApi.list());
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
-  const runs = payRuns.data ?? [];
+  const runs = useMemo(() => payRuns.data ?? [], [payRuns.data]);
   const filteredRuns = useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
     return runs.filter((run) => {

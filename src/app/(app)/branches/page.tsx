@@ -24,8 +24,11 @@ export default function BranchesPage() {
   const [editing, setEditing] = useState<Branch | null>(null);
   const [search, setSearch] = useState("");
 
-  const employeesById = new Map((employees.data ?? []).map((employee) => [employee.id, employee]));
-  const branchList = branches.data ?? [];
+  const employeesById = useMemo(
+    () => new Map((employees.data ?? []).map((employee) => [employee.id, employee])),
+    [employees.data],
+  );
+  const branchList = useMemo(() => branches.data ?? [], [branches.data]);
   const assignedManagers = branchList.filter((branch) => Boolean(branch.manager_id)).length;
   const filteredBranches = useMemo(() => {
     const term = search.trim().toLocaleLowerCase();

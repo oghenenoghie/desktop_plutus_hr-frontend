@@ -10,6 +10,7 @@ import { EmptyState, ErrorState, LoadingState } from "@/components/ui/data-state
 import { useToast } from "@/components/ui/toast";
 import { ApiError } from "@/lib/api/client";
 import { employeesApi, expensesApi, leaveApi, overtimeApi } from "@/lib/api/endpoints";
+import { useAuth } from "@/lib/auth/auth-context";
 import { formatDate, formatMoney, titleCase } from "@/lib/format";
 import { useApiResource } from "@/lib/hooks";
 import type { Employee, Expense, LeaveRequest, Overtime } from "@/lib/types";
@@ -20,10 +21,19 @@ import type { Employee, Expense, LeaveRequest, Overtime } from "@/lib/types";
 // items — each of those endpoints is already scoped to "my reports" for
 // these two roles server-side, so this page adds no new backend surface.
 export default function MyTeamPage() {
+  const { user } = useAuth();
+  const canSeeExpenses = user !== null && user.role !== "department_manager";
+  const canSeeOvertime = user !== null && user.role !== "department_manager";
   const team = useApiResource(() => employeesApi.list());
   const leave = useApiResource(() => leaveApi.list());
-  const expenses = useApiResource(() => expensesApi.list());
-  const overtime = useApiResource(() => overtimeApi.list());
+  const expenses = useApiResource(
+    () => (canSeeExpenses ? expensesApi.list() : Promise.resolve([])),
+    [canSeeExpenses],
+  );
+  const overtime = useApiResource(
+    () => (canSeeOvertime ? overtimeApi.list() : Promise.resolve([])),
+    [canSeeOvertime],
+  );
   const { showToast } = useToast();
 
   const nameFor = (employeeId: string) =>
@@ -105,53 +115,57 @@ export default function MyTeamPage() {
           ))}
         </ApprovalCard>
 
-        <ApprovalCard
-          title="Expenses"
-          linkHref="/expenses"
-          count={pendingExpenses.length}
-          loading={expenses.loading}
-          error={expenses.error}
-        >
-          {pendingExpenses.map((expense) => (
-            <RequestRow key={expense.id}>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-[12.5px] font-bold text-ink">{nameFor(expense.employee_id)}</p>
-                <p className="text-[11px] text-ink-soft">
-                  {expense.category} · {formatMoney(expense.amount_minor)}
-                </p>
-              </div>
-              <DecideButtons
-                itemLabel={`the ${expense.category} expense for ${nameFor(expense.employee_id)}`}
-                onApprove={() => decideExpense(expense, "approve")}
-                onReject={() => decideExpense(expense, "reject")}
-              />
-            </RequestRow>
-          ))}
-        </ApprovalCard>
+        {canSeeExpenses ? (
+          <ApprovalCard
+            title="Expenses"
+            linkHref="/expenses"
+            count={pendingExpenses.length}
+            loading={expenses.loading}
+            error={expenses.error}
+          >
+            {pendingExpenses.map((expense) => (
+              <RequestRow key={expense.id}>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[12.5px] font-bold text-ink">{nameFor(expense.employee_id)}</p>
+                  <p className="text-[11px] text-ink-soft">
+                    {expense.category} · {formatMoney(expense.amount_minor)}
+                  </p>
+                </div>
+                <DecideButtons
+                  itemLabel={`the ${expense.category} expense for ${nameFor(expense.employee_id)}`}
+                  onApprove={() => decideExpense(expense, "approve")}
+                  onReject={() => decideExpense(expense, "reject")}
+                />
+              </RequestRow>
+            ))}
+          </ApprovalCard>
+        ) : null}
 
-        <ApprovalCard
-          title="Overtime"
-          linkHref="/overtime"
-          count={pendingOvertime.length}
-          loading={overtime.loading}
-          error={overtime.error}
-        >
-          {pendingOvertime.map((entry) => (
-            <RequestRow key={entry.id}>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-[12.5px] font-bold text-ink">{nameFor(entry.employee_id)}</p>
-                <p className="text-[11px] text-ink-soft">
-                  {formatDate(entry.work_date)} · {entry.hours}h
-                </p>
-              </div>
-              <DecideButtons
-                itemLabel={`the ${entry.hours}h overtime entry for ${nameFor(entry.employee_id)}`}
-                onApprove={() => decideOvertime(entry, "approve")}
-                onReject={() => decideOvertime(entry, "reject")}
-              />
-            </RequestRow>
-          ))}
-        </ApprovalCard>
+        {canSeeOvertime ? (
+          <ApprovalCard
+            title="Overtime"
+            linkHref="/overtime"
+            count={pendingOvertime.length}
+            loading={overtime.loading}
+            error={overtime.error}
+          >
+            {pendingOvertime.map((entry) => (
+              <RequestRow key={entry.id}>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[12.5px] font-bold text-ink">{nameFor(entry.employee_id)}</p>
+                  <p className="text-[11px] text-ink-soft">
+                    {formatDate(entry.work_date)} · {entry.hours}h
+                  </p>
+                </div>
+                <DecideButtons
+                  itemLabel={`the ${entry.hours}h overtime entry for ${nameFor(entry.employee_id)}`}
+                  onApprove={() => decideOvertime(entry, "approve")}
+                  onReject={() => decideOvertime(entry, "reject")}
+                />
+              </RequestRow>
+            ))}
+          </ApprovalCard>
+        ) : null}
       </div>
 
       <Card>

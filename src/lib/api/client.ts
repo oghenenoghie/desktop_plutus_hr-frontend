@@ -114,7 +114,7 @@ export async function apiFetch<T>(path: string, options: RequestOptions = {}): P
 // responses. Content-Type is deliberately left unset: the browser fills in
 // multipart/form-data with the right boundary only when it sets the header
 // itself.
-export async function uploadFile<T>(path: string, formData: FormData): Promise<T> {
+export async function uploadFile<T>(path: string, formData: FormData, _retried = false): Promise<T> {
   if (MOCK_MODE) {
     throw new ApiError(501, "Uploads are disabled in mock preview mode.");
   }
@@ -125,6 +125,20 @@ export async function uploadFile<T>(path: string, formData: FormData): Promise<T
     headers: token ? { Authorization: `Bearer ${token}` } : undefined,
     body: formData,
   });
+
+  if (res.status === 401 && !_retried) {
+    const refreshed = await refreshSession();
+    if (refreshed) {
+      return uploadFile<T>(path, formData, true);
+    }
+    clearTokens();
+    if (typeof window !== "undefined") {
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+      window.location.href = "/login";
+    }
+    throw new ApiError(401, "session expired");
+  }
+
   if (!res.ok) {
     const detail = await res
       .json()
@@ -138,7 +152,7 @@ export async function uploadFile<T>(path: string, formData: FormData): Promise<T
 
 // Triggers a browser download for an authenticated binary endpoint (a PDF,
 // for instance) that apiFetch can't handle since it always parses JSON.
-export async function downloadAuthenticatedFile(path: string, filename: string): Promise<void> {
+export async function downloadAuthenticatedFile(path: string, filename: string, _retried = false): Promise<void> {
   if (MOCK_MODE) {
     throw new ApiError(501, "Downloads are disabled in mock preview mode.");
   }
@@ -147,6 +161,20 @@ export async function downloadAuthenticatedFile(path: string, filename: string):
   const res = await fetch(`${API_BASE_URL}${path}`, {
     headers: token ? { Authorization: `Bearer ${token}` } : undefined,
   });
+
+  if (res.status === 401 && !_retried) {
+    const refreshed = await refreshSession();
+    if (refreshed) {
+      return downloadAuthenticatedFile(path, filename, true);
+    }
+    clearTokens();
+    if (typeof window !== "undefined") {
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+      window.location.href = "/login";
+    }
+    throw new ApiError(401, "session expired");
+  }
+
   if (!res.ok) {
     const detail = await res
       .json()

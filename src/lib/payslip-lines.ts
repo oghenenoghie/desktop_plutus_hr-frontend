@@ -21,6 +21,14 @@ export function sumLines(lines: { amount_minor: number }[]): number {
   return lines.reduce((total, line) => total + line.amount_minor, 0);
 }
 
+// A statutory line's name, with an employer line tagged as one (`tag`, such
+// as "(employer)") unless its name already ends "(employer)". The rule engine
+// names most employer lines that way, but not all: Kenya's NITA levy, for one.
+export function lineLabel(line: { name: string; kind: StatutoryLineKind }, tag: string): string {
+  if (line.kind !== "employer_contribution" || /\(employer\)\s*$/i.test(line.name)) return line.name;
+  return `${line.name} ${tag}`;
+}
+
 export const LINE_KIND_LABELS: Record<StatutoryLineKind, string> = {
   employee_contribution: "Employee contribution",
   employer_contribution: "Employer contribution",

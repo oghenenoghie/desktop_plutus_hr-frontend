@@ -16,7 +16,7 @@ import { ApiError } from "@/lib/api/client";
 import { payRunsApi, payrollReportsApi } from "@/lib/api/endpoints";
 import { formatDate, formatMoney } from "@/lib/format";
 import { useApiResource } from "@/lib/hooks";
-import { LINE_KIND_LABELS, amountFor, lineColumns } from "@/lib/payslip-lines";
+import { LINE_KIND_LABELS, amountFor, lineColumns, lineLabel } from "@/lib/payslip-lines";
 
 const CURRENT_YEAR = new Date().getFullYear();
 
@@ -95,8 +95,7 @@ function PayrollRegisterTab() {
                     ) : (
                       columns.map((column) => (
                         <Th key={column.code} align="right">
-                          {column.name}
-                          {column.kind === "employer_contribution" ? " (Er)" : ""}
+                          {lineLabel(column, "(Er)")}
                         </Th>
                       ))
                     )}
@@ -282,8 +281,7 @@ function AnnualReconciliationTab() {
                 ) : (
                   columns.map((column) => (
                     <Th key={column.code} align="right">
-                      {column.name}
-                      {column.kind === "employer_contribution" ? " (Er)" : ""}
+                      {lineLabel(column, "(Er)")}
                     </Th>
                   ))
                 )}

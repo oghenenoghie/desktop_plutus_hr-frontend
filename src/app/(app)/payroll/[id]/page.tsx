@@ -19,7 +19,7 @@ import { employeesApi, payRunsApi } from "@/lib/api/endpoints";
 import { formatDate, formatMoney, titleCase } from "@/lib/format";
 import { useApiResource } from "@/lib/hooks";
 import { authorityLabel, payRunStatusLabel } from "@/lib/pay-runs";
-import { isEnginePayslip } from "@/lib/payslip-lines";
+import { isEnginePayslip, lineLabel } from "@/lib/payslip-lines";
 import type {
   PayeWorking,
   PayRunReadinessIssue,
@@ -585,7 +585,7 @@ function StatutoryLineRows({ slip }: { slip: Payslip }) {
       {(slip.statutory_lines ?? []).map((line) => (
         <DerivationRow
           key={line.code}
-          label={line.kind === "employer_contribution" ? `${line.name} (employer)` : line.name}
+          label={lineLabel(line, "(employer)")}
           value={line.amount_minor}
           subtract={line.kind !== "employer_contribution"}
           muted={line.kind === "employer_contribution"}

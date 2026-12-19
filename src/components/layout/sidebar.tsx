@@ -248,8 +248,8 @@ function NavLink({
       aria-current={active ? "page" : undefined}
       className={`flex min-h-10 items-center gap-2.5 rounded-panel px-3 py-2.5 text-[13px] font-semibold transition-colors ${
         active
-          ? "bg-primary text-white"
-          : "text-white/70 hover:bg-white/5 hover:text-white"
+          ? "bg-primary text-ink"
+          : "text-ink-soft hover:bg-bg hover:text-ink"
       }`}
     >
       <Icon size={16} strokeWidth={2} aria-hidden="true" />
@@ -274,7 +274,7 @@ function GroupHeading({
       type="button"
       onClick={onToggle}
       aria-expanded={!collapsed}
-      className={`flex min-h-9 w-full items-center justify-between rounded-panel px-3 py-2 text-left text-[10px] font-bold uppercase tracking-[0.12em] text-white/55 transition-colors hover:bg-white/5 hover:text-white/90 ${
+      className={`flex min-h-9 w-full items-center justify-between rounded-panel px-3 py-2 text-left text-[10px] font-bold uppercase tracking-[0.12em] text-ink-soft transition-colors hover:bg-bg hover:text-ink/90 ${
         indent ? "pl-3" : ""
       }`}
     >
@@ -330,7 +330,7 @@ export function Sidebar({
         />
       ) : null}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex h-full w-64 shrink-0 flex-col bg-primary-dark text-white transition-transform duration-200 lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 flex h-full w-64 shrink-0 flex-col bg-white text-ink border-r border-border transition-transform duration-200 lg:static lg:translate-x-0 ${
           open ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -344,7 +344,7 @@ export function Sidebar({
             </span>
             <div>
               <div className="text-[17px] font-extrabold leading-tight tracking-tight">Plutus</div>
-              <div className="text-[10.5px] font-bold uppercase tracking-[0.08em] text-white/50">
+              <div className="text-[10.5px] font-bold uppercase tracking-[0.08em] text-ink-soft">
                 Technologies
               </div>
             </div>
@@ -353,21 +353,21 @@ export function Sidebar({
             type="button"
             onClick={onClose}
             aria-label="Close menu"
-            className="rounded-panel border border-white/10 px-2.5 py-1 text-[13px] font-bold text-white/70 lg:hidden"
+            className="rounded-panel border border-border px-2.5 py-1 text-[13px] font-bold text-ink-soft lg:hidden"
           >
             ✕
           </button>
         </div>
 
-        <div className="mx-4 mb-4 flex items-center gap-3 rounded-panel border border-white/10 bg-white/[0.06] px-3 py-2.5">
-          <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-btn bg-white/10 text-white/85">
+        <div className="mx-4 mb-4 flex items-center gap-3 rounded-panel border border-border bg-surface-muted px-3 py-2.5">
+          <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-btn bg-primary-tint text-primary">
             <Building2 size={18} strokeWidth={2} aria-hidden="true" />
           </span>
           <div className="min-w-0">
             <div className="truncate text-[13px] font-bold" title={orgName}>
               {orgName}
             </div>
-            <div className="text-[11px] font-semibold text-white/60">Viewing as {ROLE_LABELS[role]}</div>
+            <div className="text-[11px] font-semibold text-ink-soft">Viewing as {ROLE_LABELS[role]}</div>
           </div>
         </div>
 
@@ -429,14 +429,14 @@ export function Sidebar({
           href="https://www.plutusng.com/docs"
           target="_blank"
           rel="noreferrer"
-          className="mx-4 mb-4 flex items-center gap-3 rounded-panel border border-white/10 bg-white/[0.06] px-3 py-3 text-white transition-colors hover:bg-white/10"
+          className="mx-4 mb-4 flex items-center gap-3 rounded-panel border border-border bg-surface-muted px-3 py-3 text-ink transition-colors hover:bg-primary-tint"
         >
-          <Headset size={20} strokeWidth={2} aria-hidden="true" className="shrink-0 text-white/85" />
+          <Headset size={20} strokeWidth={2} aria-hidden="true" className="shrink-0 text-primary" />
           <span className="min-w-0 flex-1">
             <span className="block text-[13px] font-bold">Need help?</span>
-            <span className="block text-[11px] text-white/60">Guides and support</span>
+            <span className="block text-[11px] text-ink-soft">Guides and support</span>
           </span>
-          <ExternalLink size={14} strokeWidth={2} aria-hidden="true" className="shrink-0 text-white/60" />
+          <ExternalLink size={14} strokeWidth={2} aria-hidden="true" className="shrink-0 text-ink-soft" />
           <span className="sr-only">(opens the Plutus help site in a new window)</span>
         </a>
       </aside>

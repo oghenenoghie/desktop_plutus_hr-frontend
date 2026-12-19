@@ -248,7 +248,7 @@ function NavLink({
       aria-current={active ? "page" : undefined}
       className={`flex min-h-10 items-center gap-2.5 rounded-panel px-3 py-2.5 text-[13px] font-semibold transition-colors ${
         active
-          ? "bg-primary text-ink"
+          ? "bg-primary text-white"
           : "text-ink-soft hover:bg-bg hover:text-ink"
       }`}
     >

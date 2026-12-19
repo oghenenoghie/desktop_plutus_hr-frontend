@@ -39,13 +39,11 @@ export function StatCard({
   return (
     <section
       aria-label={label}
-      className={`flex min-w-0 flex-col rounded-card border p-5 ${
-        attention ? "border-warn/35 bg-warn-tint/60" : "border-primary/15 bg-primary-tint/45"
-      }`}
+      className={`dashboard-stat flex min-w-0 flex-col p-5 ${attention ? "border-warn/40" : ""}`}
     >
       <div className="flex items-center gap-3">
         <span
-          className={`inline-flex size-10 shrink-0 items-center justify-center rounded-btn bg-surface ${
+          className={`inline-flex size-10 shrink-0 items-center justify-center rounded-btn bg-primary-tint ${
             attention ? "text-warn-ink" : "text-primary"
           }`}
         >

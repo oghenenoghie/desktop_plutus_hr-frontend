@@ -1,29 +1,29 @@
 @import "tailwindcss";
 
 :root {
-  --bg: oklch(97% 0.015 95);
-  --surface: oklch(99% 0.005 95);
-  --surface-muted: oklch(95% 0.012 95);
-  --border: oklch(90% 0.02 95);
-  --ink: oklch(22% 0.02 95);
-  --ink-soft: oklch(48% 0.02 95);
-  --primary: oklch(35% 0.08 152);
-  --primary-dark: oklch(26% 0.07 152);
-  --primary-tint: oklch(94% 0.03 152);
-  --accent: oklch(62% 0.12 55);
-  --accent-tint: oklch(93% 0.05 55);
-  --good: oklch(55% 0.13 152);
-  --good-tint: oklch(93% 0.05 152);
-  --warn: oklch(68% 0.14 70);
-  --warn-tint: oklch(94% 0.05 70);
-  --bad: oklch(55% 0.17 25);
-  --bad-tint: oklch(94% 0.06 25);
+  --bg: #f3f5f9;
+  --surface: #ffffff;
+  --surface-muted: #f7f8fb;
+  --border: #e7eaf0;
+  --ink: #172033;
+  --ink-soft: #667085;
+  --primary: #244b91;
+  --primary-dark: #18366d;
+  --primary-tint: #edf3ff;
+  --accent: #35b7ad;
+  --accent-tint: #e9faf7;
+  --good: #22a88a;
+  --good-tint: #e9f8f1;
+  --warn: #d9a441;
+  --warn-tint: #fff8e8;
+  --bad: #d65b65;
+  --bad-tint: #fff0f1;
   /* Text on the matching tint (badges, toasts, banners): the same hues,
      dark enough for WCAG AA small text (at least 4.5:1 against the tint). */
-  --good-ink: oklch(48% 0.13 152);
-  --warn-ink: oklch(50% 0.14 70);
-  --bad-ink: oklch(50% 0.17 25);
-  --focus: oklch(45% 0.11 152);
+  --good-ink: #16836d;
+  --warn-ink: #946a17;
+  --bad-ink: #b33c49;
+  --focus: #4777c5;
 }
 
 @theme inline {
@@ -185,3 +185,8 @@ a.rounded-btn:active {
     page-break-after: avoid;
   }
 }
+
+
+/* Reference-inspired Plutus workspace: calm finance dashboard surfaces. */
+.dashboard-panel { background: #fff; border: 1px solid #e8ebf1; border-radius: 15px; box-shadow: 0 2px 10px rgba(23,32,51,.035); }
+.dashboard-stat { background: #fff; border: 1px solid #e8ebf1; border-radius: 13px; box-shadow: 0 2px 8px rgba(23,32,51,.025); }

@@ -112,7 +112,7 @@ export function AccountingPeriodsCard({ canChange }: { canChange: boolean }) {
                 ))}
               </select>
             </div>
-            <p className="pb-2 text-[13px] text-ink-soft">
+            <p className="pb-2 text-body text-ink-soft">
               {closedCount} of {shown.length} periods closed
             </p>
           </div>
@@ -136,7 +136,7 @@ export function AccountingPeriodsCard({ canChange }: { canChange: boolean }) {
                   <Td>
                     <StatusBadge status={period.status} label={period.status === "closed" ? "Closed" : "Open"} />
                   </Td>
-                  <Td className="text-[12px] text-ink-soft">
+                  <Td className="text-caption text-ink-soft">
                     {period.status === "closed" && period.closed_at
                       ? `Closed ${formatDateTime(period.closed_at)}`
                       : period.reopened_at
@@ -168,7 +168,7 @@ export function AccountingPeriodsCard({ canChange }: { canChange: boolean }) {
         </div>
       ) : null}
       {!canChange ? (
-        <p className="mt-3 text-[13px] text-ink-soft">Only an admin or an accountant can close or reopen periods.</p>
+        <p className="mt-3 text-body text-ink-soft">Only an admin or an accountant can close or reopen periods.</p>
       ) : null}
 
       {generating ? (
@@ -220,7 +220,7 @@ function GenerateYearModal({ onClose, onCreated }: { onClose: () => void; onCrea
   return (
     <Modal title="Set up a fiscal year" onClose={onClose} size="sm">
       <form onSubmit={onSubmit} className="flex flex-col gap-4">
-        <p className="text-[13px] text-ink-soft">
+        <p className="text-body text-ink-soft">
           Creates the year&apos;s twelve monthly periods, all open. A year can&apos;t overlap one already set up.
         </p>
         <div>
@@ -296,7 +296,7 @@ function ReopenPeriodModal({
   return (
     <Modal title={`Reopen ${period.name}`} onClose={onClose} size="sm">
       <form onSubmit={onSubmit} className="flex flex-col gap-4">
-        <p className="text-[13px] text-ink-soft">
+        <p className="text-body text-ink-soft">
           Postings dated {formatDate(period.start_date)} to {formatDate(period.end_date)} will be accepted again. The
           reason is kept with the period.
         </p>
@@ -311,7 +311,7 @@ function ReopenPeriodModal({
             required
           />
           {reason && tooShort ? (
-            <p className="mt-1 text-[12px] text-ink-soft">Give at least 5 characters.</p>
+            <p className="mt-1 text-caption text-ink-soft">Give at least 5 characters.</p>
           ) : null}
         </div>
         {error ? <ErrorState message={error} /> : null}

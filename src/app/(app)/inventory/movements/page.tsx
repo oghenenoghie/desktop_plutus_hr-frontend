@@ -124,7 +124,7 @@ export default function StockMovementsPage() {
           {movements.data ? <MovementsTable movements={movements.data.items} emptyLabel="No movements match." /> : null}
 
           {total > PAGE_SIZE ? (
-            <div className="mt-4 flex items-center justify-between text-[13px] text-ink-soft">
+            <div className="mt-4 flex items-center justify-between text-body text-ink-soft">
               <span>
                 {offset + 1}–{Math.min(offset + PAGE_SIZE, total)} of {total}
               </span>

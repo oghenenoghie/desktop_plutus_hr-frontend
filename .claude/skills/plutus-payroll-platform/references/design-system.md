@@ -4,6 +4,12 @@ Extracted from the Claude Design standalone-HTML export of the Plutus Technologi
 
 **Design system name: "Ledger."** Institutional, dense, flat. It should read like a compliance instrument — a well-set financial statement — not like a consumer SaaS dashboard.
 
+> **December 2026 update (dashboard redesign).** `src/app/globals.css` is the source of truth. Colours, radii and
+> flat cards below still hold. What changed: type sizes are tokens (`text-micro` 11.5, `text-caption` 12.5,
+> `text-body` 14, `text-title` 16, `text-heading` 18, `text-page` 24, `text-figure` 28, `text-display` 30), body text
+> is weight 500, and menus, popovers and dialogs (never cards) cast `shadow-menu`. Tooltip, dropdown menu, popover,
+> sheet and breadcrumb come from shadcn/ui, restyled in `src/components/ui`; use `cn()` from `@/lib/utils`.
+
 ## Table of contents
 1. Color tokens
 2. Color semantics — what each token is for

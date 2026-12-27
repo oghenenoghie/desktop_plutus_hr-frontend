@@ -26,7 +26,7 @@ import type { AuditLogEntry, PayRun, PayRunReadinessIssue, Role, StatutoryLiabil
 
 function ViewAll({ href, label = "View all" }: { href: string; label?: string }) {
   return (
-    <Link href={href} className="inline-flex shrink-0 items-center gap-1 text-[12px] font-bold text-primary hover:underline">
+    <Link href={href} className="inline-flex shrink-0 items-center gap-1 text-caption font-bold text-primary hover:underline">
       {label}
       <ArrowRight size={13} strokeWidth={2.5} aria-hidden="true" />
     </Link>
@@ -75,8 +75,8 @@ export function RecentActivityCard({
                   <Icon size={16} strokeWidth={2} aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-[13px] font-bold leading-5 text-ink">{headline}</p>
-                  <p className="truncate text-[12px] text-ink-soft">
+                  <p className="text-body font-bold leading-5 text-ink">{headline}</p>
+                  <p className="truncate text-caption text-ink-soft">
                     {detail ? `${detail} · ` : ""}
                     {who} ·{" "}
                     <time dateTime={entry.created_at} title={new Date(entry.created_at).toLocaleString("en-NG")}>
@@ -118,8 +118,8 @@ function ProgressRing({ done, total, label }: { done: number; total: number; lab
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-        <span className="text-[22px] font-extrabold leading-none text-ink">{pct}%</span>
-        <span className="mt-1 text-[11px] font-semibold text-ink-soft">{label}</span>
+        <span className="text-page font-extrabold leading-none text-ink">{pct}%</span>
+        <span className="mt-1 text-micro font-semibold text-ink-soft">{label}</span>
       </div>
     </div>
   );
@@ -186,8 +186,8 @@ export function PayrollStatusCard({
       {error ? <ErrorState message={error} /> : null}
       {!loading && !error && !run ? (
         <div className="py-6 text-center">
-          <p className="text-[13px] text-ink-soft">No pay runs yet.</p>
-          <Link href="/payroll/new" className="mt-2 inline-block text-[13px] font-bold text-primary hover:underline">
+          <p className="text-body text-ink-soft">No pay runs yet.</p>
+          <Link href="/payroll/new" className="mt-2 inline-block text-body font-bold text-primary hover:underline">
             Start the first pay run
           </Link>
         </div>
@@ -201,7 +201,7 @@ export function PayrollStatusCard({
                 const blocked = stage.key === "validated" && !stage.done && blockers.length > 0;
                 const Icon = stage.done ? CheckCircle2 : blocked ? CircleAlert : Circle;
                 return (
-                  <li key={stage.key} className="flex items-center gap-2.5 text-[13px]">
+                  <li key={stage.key} className="flex items-center gap-2.5 text-body">
                     <Icon
                       size={18}
                       strokeWidth={2.25}
@@ -216,13 +216,13 @@ export function PayrollStatusCard({
             </ul>
           </div>
           {banner ? (
-            <p className={`mt-5 flex items-center justify-center gap-2 rounded-panel px-3 py-2.5 text-center text-[13px] font-bold ${bannerClass[banner.tone]}`}>
+            <p className={`mt-5 flex items-center justify-center gap-2 rounded-panel px-3 py-2.5 text-center text-body font-bold ${bannerClass[banner.tone]}`}>
               {banner.tone === "good" ? <CheckCircle2 size={16} strokeWidth={2.5} aria-hidden="true" /> : null}
               {banner.tone === "bad" ? <AlertTriangle size={16} strokeWidth={2.5} aria-hidden="true" /> : null}
               {banner.text}
             </p>
           ) : null}
-          <p className="mt-3 text-center text-[12px] text-ink-soft">
+          <p className="mt-3 text-center text-caption text-ink-soft">
             {run.status === "draft" ? (
               <Link href={`/payroll/${run.id}`} className="font-semibold text-primary hover:underline">
                 See the figures before validating
@@ -331,7 +331,7 @@ export function ComplianceAlertsCard({
       {loading ? <LoadingState /> : null}
       {error ? <ErrorState message={error} /> : null}
       {!loading && !error && shown.length === 0 ? (
-        <p className="flex items-center justify-center gap-2 py-8 text-[13px] font-semibold text-good-ink">
+        <p className="flex items-center justify-center gap-2 py-8 text-body font-semibold text-good-ink">
           <CheckCircle2 size={16} strokeWidth={2.5} aria-hidden="true" />
           Nothing needs attention in the next 30 days.
         </p>
@@ -348,12 +348,12 @@ export function ComplianceAlertsCard({
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-                      <span className="text-[13px] font-bold text-ink">{alert.title}</span>
-                      <span className={`rounded-badge px-2 py-0.5 text-[11px] font-bold ${toneClass[alert.tone].badge}`}>
+                      <span className="text-body font-bold text-ink">{alert.title}</span>
+                      <span className={`rounded-badge px-2 py-0.5 text-micro font-bold ${toneClass[alert.tone].badge}`}>
                         {alert.badge}
                       </span>
                     </span>
-                    <span className="mt-0.5 block text-[12px] text-ink-soft">{alert.detail}</span>
+                    <span className="mt-0.5 block text-caption text-ink-soft">{alert.detail}</span>
                   </span>
                 </Link>
               </li>
@@ -362,7 +362,7 @@ export function ComplianceAlertsCard({
         </ul>
       ) : null}
       {alerts.length > shown.length ? (
-        <p className="mt-3 text-[12px] text-ink-soft">
+        <p className="mt-3 text-caption text-ink-soft">
           <FileText size={12} className="mr-1 inline" aria-hidden="true" />
           {alerts.length - shown.length} more in Financial Reports.
         </p>

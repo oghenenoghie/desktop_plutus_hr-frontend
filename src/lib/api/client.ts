@@ -61,6 +61,9 @@ export async function apiFetch<T>(path: string, options: RequestOptions = {}): P
     if (!isRead) {
       throw new ApiError(501, "Writes are disabled in mock preview mode.");
     }
+    // Never fall through to a real API: a preview has no session there, and
+    // a production build's address is the live one.
+    throw new ApiError(404, "This figure has no sample data in the preview.");
   }
 
   const { body, auth = true, _retried, headers, ...rest } = options;

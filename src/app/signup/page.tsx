@@ -63,14 +63,14 @@ export default function SignupPage() {
     return (
       <div className="flex min-h-screen items-center justify-center bg-bg px-4">
         <div className="w-full max-w-[420px] rounded-lg border border-border bg-surface p-8">
-          <div className="mb-1 text-[15px] font-extrabold tracking-tight text-ink">Plutus Technologies</div>
-          <h1 className="mt-3 text-[17px] font-extrabold text-ink">Your workspace is ready</h1>
-          <p className="mt-2 text-[12.5px] text-ink-soft">
+          <div className="mb-1 text-title font-extrabold tracking-tight text-ink">Plutus Technologies</div>
+          <h1 className="mt-3 text-heading font-extrabold text-ink">Your workspace is ready</h1>
+          <p className="mt-2 text-caption text-ink-soft">
             You can sign in right away with your email and password. Multi-factor authentication is optional —
             turn it on anytime from Security &amp; Access once you&apos;re in.
           </p>
 
-          <dl className="mt-5 grid grid-cols-[110px_1fr] gap-y-2.5 text-[13px]">
+          <dl className="mt-5 grid grid-cols-[110px_1fr] gap-y-2.5 text-body">
             <dt className="text-ink-soft">Email</dt>
             <dd className="font-mono font-bold">{created.email}</dd>
           </dl>
@@ -88,9 +88,9 @@ export default function SignupPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-bg px-4">
       <div className="w-full max-w-[380px] rounded-lg border border-border bg-surface p-8">
-        <div className="mb-1 text-[15px] font-extrabold tracking-tight text-ink">Plutus Technologies</div>
-        <h1 className="mt-3 text-[17px] font-extrabold text-ink">Set up your workspace</h1>
-        <p className="mt-1 text-[12.5px] text-ink-soft">
+        <div className="mb-1 text-title font-extrabold tracking-tight text-ink">Plutus Technologies</div>
+        <h1 className="mt-3 text-heading font-extrabold text-ink">Set up your workspace</h1>
+        <p className="mt-1 text-caption text-ink-soft">
           The compliance-native payroll platform for Nigeria and Africa.
         </p>
 
@@ -136,11 +136,11 @@ export default function SignupPage() {
                 ))}
               </Select>
             ) : (
-              <div className="rounded-panel border border-border bg-bg px-[13px] py-[11px] text-[13px] text-ink-soft">
+              <div className="rounded-panel border border-border bg-bg px-[13px] py-[11px] text-body text-ink-soft">
                 {countries.loading ? "Loading countries…" : "Nigeria (NGN)"}
               </div>
             )}
-            <p id="org-country-help" className="mt-1.5 text-[11.5px] text-ink-soft">
+            <p id="org-country-help" className="mt-1.5 text-caption text-ink-soft">
               {countries.error
                 ? "We couldn't load the country list, so your workspace will be set up for Nigeria. You can change it in Setup before your first pay run."
                 : countryHelp(countries.data?.find((country) => country.code === countryCode))}
@@ -175,7 +175,7 @@ export default function SignupPage() {
           </div>
 
           {error ? (
-            <div className="rounded-panel bg-bad-tint px-3 py-2.5 text-[12.5px] font-bold text-bad-ink">
+            <div className="rounded-panel bg-bad-tint px-3 py-2.5 text-caption font-bold text-bad-ink">
               {error}
             </div>
           ) : null}
@@ -185,7 +185,7 @@ export default function SignupPage() {
           </Button>
         </form>
 
-        <p className="mt-5 text-center text-[12px] text-ink-soft">
+        <p className="mt-5 text-center text-caption text-ink-soft">
           Already have a workspace?{" "}
           <Link href="/login" className="font-bold text-primary hover:underline">
             Sign in

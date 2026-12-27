@@ -111,17 +111,17 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`my-auto flex max-h-[min(90dvh,900px)] w-full flex-col overflow-y-auto rounded-2xl border border-border bg-surface p-6 shadow-2xl outline-none ${size === "sm" ? "max-w-md" : size === "lg" ? "max-w-3xl" : size === "xl" ? "max-w-5xl" : "max-w-xl"}`}
+        className={`my-auto flex max-h-[min(90dvh,900px)] w-full flex-col overflow-y-auto rounded-lg border border-border bg-surface p-5 shadow-menu sm:p-6 outline-none ${size === "sm" ? "max-w-md" : size === "lg" ? "max-w-3xl" : size === "xl" ? "max-w-5xl" : "max-w-xl"}`}
       >
         <header className="mb-5 flex items-center justify-between gap-4">
-          <h2 id={titleId} className="text-[17px] font-extrabold text-ink">
+          <h2 id={titleId} className="text-heading font-extrabold text-ink">
             {title}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="rounded-lg border border-border px-3 py-1.5 text-sm text-ink-soft hover:bg-bg"
+            className="inline-flex size-10 shrink-0 items-center justify-center rounded-btn border border-border text-ink-soft hover:bg-bg hover:text-ink"
           >
             ✕
           </button>

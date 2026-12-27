@@ -57,6 +57,47 @@
   --radius-panel: 12px;
   --radius-card: 14px;
   --radius-lg: 16px;
+
+  /* Type scale. Sizes only: weight carries the hierarchy (500 for reading,
+     700 for controls, 800 for headings, labels and figures). */
+  --text-micro: 11.5px;
+  --text-caption: 12.5px;
+  --text-body: 14px;
+  --text-title: 16px;
+  --text-heading: 18px;
+  --text-page: 24px;
+  --text-figure: 28px;
+  --text-display: 30px;
+
+  /* Cards stay flat. Only what floats above the page casts a shadow. */
+  --shadow-menu: 0 12px 32px -8px oklch(22% 0.02 95 / 0.22);
+
+  --animate-pop-in: pop-in 0.14s ease-out;
+  --animate-fade-in: fade-in 0.18s ease-out;
+  --animate-slide-in-left: slide-in-left 0.22s ease-out;
+
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes slide-in-left {
+    from {
+      transform: translateX(-100%);
+    }
+  }
+}
+
+/* Shell dimensions, shared by the sidebar and anything that lines up with it. */
+:root {
+  --sidebar-width: 17rem;
+  --sidebar-rail-width: 4.75rem;
 }
 
 html {
@@ -70,11 +111,19 @@ body {
   min-height: 100%;
   background: var(--bg);
   color: var(--ink);
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 
-* {
-  border-color: var(--border);
+/* In the base layer so a border colour utility can win over it. Outside any
+   layer it beat them all: attention cards, badges and focused fields were
+   drawn with the plain border whatever their class said. */
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--border);
+  }
 }
 
 ::selection {
@@ -102,7 +151,81 @@ a.rounded-btn:active {
   transform: scale(0.985);
 }
 
+/* Drop-down lists. Where the browser can style them (Chrome and Edge 135+)
+   the open list matches the app's menus; elsewhere, including the desktop
+   app, the system list opens as before. Still a real <select> either way. */
+select {
+  font-weight: 700;
+}
+
+@supports (appearance: base-select) {
+  select:not([multiple]):not([size]),
+  select:not([multiple]):not([size])::picker(select) {
+    appearance: base-select;
+  }
+
+  select:not([multiple]):not([size]) {
+    align-items: center;
+    cursor: pointer;
+  }
+
+  select:not([multiple]):not([size])::picker-icon {
+    content: "";
+    width: 9px;
+    height: 9px;
+    flex-shrink: 0;
+    margin-inline-start: auto;
+    border-right: 2.5px solid var(--ink-soft);
+    border-bottom: 2.5px solid var(--ink-soft);
+    transform: translateY(-2px) rotate(45deg);
+  }
+
+  select::picker(select) {
+    max-height: 20rem;
+    margin-block: 6px;
+    padding: 6px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 12px 32px -8px oklch(22% 0.02 95 / 0.22);
+  }
+
+  select option {
+    min-height: 40px;
+    align-items: center;
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  select option:hover,
+  select option:focus-visible {
+    background: var(--primary-tint);
+    color: var(--primary-dark);
+    outline: none;
+  }
+
+  select option:checked {
+    color: var(--primary);
+    font-weight: 800;
+  }
+
+  select option:disabled {
+    background: none;
+    color: var(--ink-soft);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+
   html {
     scroll-behavior: auto;
   }

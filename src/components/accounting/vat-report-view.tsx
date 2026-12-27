@@ -33,11 +33,11 @@ export function netLabel(report: VatReport): string {
 }
 
 const SCREEN = {
-  th: "border-b border-border px-1 pb-2.5 text-left text-[11px] font-bold uppercase tracking-[0.03em] text-ink-soft",
+  th: "border-b border-border px-1 pb-2.5 text-left text-micro font-bold uppercase tracking-[0.03em] text-ink-soft",
   thRight:
-    "border-b border-border px-1 pb-2.5 text-right text-[11px] font-bold uppercase tracking-[0.03em] text-ink-soft",
-  td: "border-b border-border px-1 py-2.5 text-left align-top text-[13px] text-ink",
-  tdRight: "border-b border-border px-1 py-2.5 text-right align-top text-[13px] tabular-nums text-ink",
+    "border-b border-border px-1 pb-2.5 text-right text-micro font-bold uppercase tracking-[0.03em] text-ink-soft",
+  td: "border-b border-border px-1 py-2.5 text-left align-top text-body text-ink",
+  tdRight: "border-b border-border px-1 py-2.5 text-right align-top text-body tabular-nums text-ink",
 };
 const PRINT = { th: printTh, thRight: printThRight, td: printTd, tdRight: printTdRight };
 
@@ -111,7 +111,7 @@ function GroupTable({
 // paper (variant "print" uses plain borders for black-and-white printers).
 export function VatReportView({ report, variant }: { report: VatReport; variant: "screen" | "print" }) {
   const cls = variant === "print" ? PRINT : SCREEN;
-  const sectionTitle = variant === "print" ? "mb-2 mt-6 text-[13px] font-extrabold uppercase" : "mb-2 mt-6 text-[14px] font-extrabold text-ink";
+  const sectionTitle = variant === "print" ? "mb-2 mt-6 text-body font-extrabold uppercase" : "mb-2 mt-6 text-body font-extrabold text-ink";
   return (
     <div>
       <section aria-label="VAT summary" className="grid grid-cols-1 gap-3 sm:grid-cols-3 print:grid-cols-3">
@@ -133,9 +133,9 @@ export function VatReportView({ report, variant }: { report: VatReport; variant:
             key={card.label}
             className={`rounded-panel border px-4 py-3 ${index === 2 ? "border-primary bg-primary-tint print:border-ink print:bg-white" : "border-border"}`}
           >
-            <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-ink-soft">{card.label}</p>
-            <p className="mt-1 text-[20px] font-extrabold tabular-nums text-ink">{money(card.figure)}</p>
-            <p className="text-[11px] text-ink-soft">{card.hint}</p>
+            <p className="text-micro font-bold uppercase tracking-[0.06em] text-ink-soft">{card.label}</p>
+            <p className="mt-1 text-heading font-extrabold tabular-nums text-ink">{money(card.figure)}</p>
+            <p className="text-micro text-ink-soft">{card.hint}</p>
           </div>
         ))}
       </section>
@@ -192,7 +192,7 @@ export function VatReportView({ report, variant }: { report: VatReport; variant:
 
       <h2 className={sectionTitle}>Documents</h2>
       {report.documents.length === 0 ? (
-        <p className="text-[13px] text-ink-soft">No invoices, credit notes or bills count towards this month.</p>
+        <p className="text-body text-ink-soft">No invoices, credit notes or bills count towards this month.</p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full border-collapse" aria-label="Documents in this VAT report">
@@ -224,7 +224,7 @@ export function VatReportView({ report, variant }: { report: VatReport; variant:
         </div>
       )}
 
-      <div className="mt-5 flex flex-col gap-1 text-[11px] text-ink-soft">
+      <div className="mt-5 flex flex-col gap-1 text-micro text-ink-soft">
         <p>
           Invoices count once sent and bills once approved, each in the month of its own date; credit notes count in the
           month they were issued.

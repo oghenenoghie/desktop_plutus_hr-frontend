@@ -1,16 +1,16 @@
 type Tone = "good" | "warn" | "bad" | "neutral";
 
 const TONE_CLASSES: Record<Tone, string> = {
-  good: "border-good bg-good-tint text-good-ink",
-  warn: "border-warn bg-warn-tint text-warn-ink",
-  bad: "border-bad bg-bad-tint text-bad-ink",
+  good: "border-good/30 bg-good-tint text-good-ink",
+  warn: "border-warn/40 bg-warn-tint text-warn-ink",
+  bad: "border-bad/30 bg-bad-tint text-bad-ink",
   neutral: "border-border bg-bg text-ink-soft",
 };
 
 export function Badge({ tone = "neutral", children }: { tone?: Tone; children: React.ReactNode }) {
   return (
     <span
-      className={`inline-flex items-center rounded-badge border px-3 py-[5px] text-[11px] font-bold uppercase tracking-[0.03em] ${TONE_CLASSES[tone]}`}
+      className={`inline-flex items-center rounded-badge border whitespace-nowrap px-2.5 py-1 text-micro font-extrabold uppercase tracking-[0.03em] ${TONE_CLASSES[tone]}`}
     >
       {children}
     </span>

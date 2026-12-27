@@ -34,7 +34,7 @@ export default function GoodsReceiptsPage() {
           canOperateInventory(user?.role) && !receipts.error ? (
             <Link
               href="/inventory/goods-receipts/new"
-              className="rounded-btn bg-primary px-[22px] py-[11px] text-[13px] font-extrabold text-white hover:bg-primary-dark"
+              className="rounded-btn bg-primary px-[22px] py-[11px] text-body font-extrabold text-white hover:bg-primary-dark"
             >
               Receive Goods
             </Link>

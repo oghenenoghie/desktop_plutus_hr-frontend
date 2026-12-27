@@ -122,7 +122,7 @@ function RecordsModal({
   return (
     <Modal title={data?.title ?? title} onClose={onClose} size="xl">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[12.5px] text-ink-soft">
+        <p className="text-caption text-ink-soft">
           {data ? `${data.total.toLocaleString("en-NG")} record${data.total === 1 ? "" : "s"} for the filters on this page` : " "}
         </p>
         {canExport ? (
@@ -163,7 +163,7 @@ function RecordsModal({
               ))}
             </tbody>
           </Table>
-          <div className="mt-4 flex items-center justify-between gap-3 text-[12.5px] text-ink-soft">
+          <div className="mt-4 flex items-center justify-between gap-3 text-caption text-ink-soft">
             <span>
               Page {data.page} of {pages}
             </span>

@@ -90,12 +90,12 @@ export default function DirectReceiptsPage() {
                   <Td className="max-w-xs">
                     <div className="truncate">{receipt.description}</div>
                     {receipt.payer || receipt.reference ? (
-                      <div className="truncate text-[11px] text-ink-soft">
+                      <div className="truncate text-micro text-ink-soft">
                         {[receipt.payer, receipt.reference].filter(Boolean).join(" · ")}
                       </div>
                     ) : null}
                     {receipt.status === "cancelled" && receipt.cancellation_reason ? (
-                      <div className="truncate text-[11px] text-ink-soft">Cancelled: {receipt.cancellation_reason}</div>
+                      <div className="truncate text-micro text-ink-soft">Cancelled: {receipt.cancellation_reason}</div>
                     ) : null}
                   </Td>
                   <Td>{receipt.payment_method === "cash" ? "Cash" : receipt.payment_account_code}</Td>
@@ -224,7 +224,7 @@ function RecordReceiptModal({
             ))}
           </Select>
           {chosen ? (
-            <p className="mt-1 text-[11px] text-ink-soft">
+            <p className="mt-1 text-micro text-ink-soft">
               Posts to {chosen.chart_account_number} · {chosen.chart_account_name}
             </p>
           ) : null}
@@ -286,7 +286,7 @@ function RecordReceiptModal({
             value={vat}
             onChange={(event) => setVat(event.target.value)}
           />
-          <p className="mt-1 text-[11px] text-ink-soft">The VAT charged, as an amount; it isn&apos;t worked out from a rate.</p>
+          <p className="mt-1 text-micro text-ink-soft">The VAT charged, as an amount; it isn&apos;t worked out from a rate.</p>
         </div>
         <div>
           <Label htmlFor="receipt-payer">Received from (optional)</Label>

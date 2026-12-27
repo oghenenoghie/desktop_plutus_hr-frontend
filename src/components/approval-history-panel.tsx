@@ -17,7 +17,7 @@ export function ApprovalHistoryPanel({
 }) {
   if (loading) return <LoadingState />;
   if (!instance || instance.decisions.length === 0) {
-    return <p className="text-[13px] text-ink-soft">No approval history yet.</p>;
+    return <p className="text-body text-ink-soft">No approval history yet.</p>;
   }
 
   return (

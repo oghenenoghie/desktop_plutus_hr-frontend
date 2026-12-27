@@ -68,7 +68,7 @@ export default function PayeCalculatorPage() {
             {loading ? "Calculating…" : "Calculate"}
           </Button>
         </form>
-        <p className="mt-4 text-[11px] text-ink-soft">
+        <p className="mt-4 text-micro text-ink-soft">
           Illustrative only — this assumes a 50 / 30 / 20 basic / housing / transport split of
           the annual gross entered above. A real payslip never assumes this: it reads each
           employee&apos;s actual stored pay components. Every rate below is read live from the
@@ -141,8 +141,8 @@ function DerivationRow({
 }) {
   return (
     <div className="flex items-center justify-between border-b border-border py-2.5 last:border-b-0">
-      <span className={`text-[13px] ${bold ? "font-bold text-ink" : "text-ink-soft"}`}>{label}</span>
-      <span className={`text-[13px] ${bold ? "font-extrabold text-ink" : "font-bold text-ink"}`}>
+      <span className={`text-body ${bold ? "font-bold text-ink" : "text-ink-soft"}`}>{label}</span>
+      <span className={`text-body ${bold ? "font-extrabold text-ink" : "font-bold text-ink"}`}>
         {value}
       </span>
     </div>

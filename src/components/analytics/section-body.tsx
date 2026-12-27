@@ -80,7 +80,7 @@ export function DeadlinesTable({
           <button
             type="button"
             onClick={() => openRecords("liabilities", "Statutory liabilities")}
-            className="inline-flex items-center gap-1 rounded-panel px-2 py-1 text-[11.5px] font-bold text-ink-soft hover:bg-bg hover:text-ink"
+            className="inline-flex items-center gap-1 rounded-panel px-2 py-1 text-caption font-bold text-ink-soft hover:bg-bg hover:text-ink"
           >
             <ListTree size={13} aria-hidden /> Records
           </button>
@@ -105,7 +105,7 @@ export function DeadlinesTable({
                 <Td className="whitespace-nowrap">{formatIsoDate(d.due_date)}</Td>
                 <Td>
                   <div className="font-bold">{d.scheme}</div>
-                  <div className="text-[11.5px] text-ink-soft">{d.authority}</div>
+                  <div className="text-caption text-ink-soft">{d.authority}</div>
                 </Td>
                 <Td className="whitespace-nowrap">{formatPeriodRange(d.period_start, d.period_end)}</Td>
                 <Td align="right" className="tabular-nums">
@@ -124,7 +124,7 @@ export function DeadlinesTable({
         </Table>
       )}
       {deadlines.length > shown.length ? (
-        <p className="mt-3 text-[12px] text-ink-soft">
+        <p className="mt-3 text-caption text-ink-soft">
           The {shown.length} earliest are shown. Records lists every liability for the period.
         </p>
       ) : null}
@@ -157,7 +157,7 @@ export function BudgetTable({ rows, currency }: { rows: BudgetActual[]; currency
               <tr key={b.budget_id}>
                 <Td>
                   <div className="font-bold">{b.name}</div>
-                  {b.department_name ? <div className="text-[11.5px] text-ink-soft">{b.department_name}</div> : null}
+                  {b.department_name ? <div className="text-caption text-ink-soft">{b.department_name}</div> : null}
                 </Td>
                 <Td className="whitespace-nowrap">
                   {formatIsoDate(b.period_start)} – {formatIsoDate(b.period_end)}

@@ -44,7 +44,7 @@ export default function ShiftRosterPage() {
 
       <Card className="mb-6">
         <Label htmlFor="employee">Employee</Label>
-        <EmployeePicker value={employeeId} onChange={setEmployeeId} />
+        <EmployeePicker id="employee" value={employeeId} onChange={setEmployeeId} />
       </Card>
 
       {employeeId ? (
@@ -150,7 +150,7 @@ function AssignRosterModal({
             <Input id="endDate" type="date" value={endDate} onChange={(event) => setEndDate(event.target.value)} required />
           </div>
         </div>
-        <p className="text-[12px] text-ink-soft">
+        <p className="text-caption text-ink-soft">
           Creates one roster entry per day in the range, rejecting the whole range if any day is
           already booked.
         </p>

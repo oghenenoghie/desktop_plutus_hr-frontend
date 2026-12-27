@@ -801,6 +801,48 @@ export function navGroupsForRole(role: Role, access: CountryAccess = NIGERIAN_PA
   );
 }
 
+// One openable part of the menu: a group with its own items, or one of a
+// group's subgroups. The sidebar, its collapsed form and the breadcrumbs all
+// work from these, so the three can't disagree about where a page lives.
+export interface NavSection {
+  key: string;
+  label: string;
+  // The group above it, when the section is one of several subgroups.
+  parent: string | null;
+  items: NavItem[];
+}
+
+export function navSections(groups: NavGroup[]): NavSection[] {
+  return groups.flatMap((group): NavSection[] =>
+    group.subgroups
+      ? group.subgroups.map((subgroup) => ({
+          key: `${group.heading}/${subgroup.heading}`,
+          label: subgroup.heading,
+          parent: group.heading,
+          items: subgroup.items,
+        }))
+      : [{ key: group.heading, label: group.heading, parent: null, items: group.items ?? [] }],
+  );
+}
+
+// Where a path sits in the menu: the most specific item it falls under, so
+// /inventory/items is "Items" and not also the /inventory overview. A page
+// listed in two sections (Payroll Runs) resolves to the later, more specific
+// one, so only one entry is ever marked as current.
+export function locateInNav(
+  sections: NavSection[],
+  pathname: string,
+): { section: NavSection; item: NavItem } | null {
+  let best: { section: NavSection; item: NavItem } | null = null;
+  for (const section of sections) {
+    for (const item of section.items) {
+      const under = pathname === item.href || pathname.startsWith(`${item.href}/`);
+      if (under && (best === null || item.href.length >= best.item.href.length)) best = { section, item };
+    }
+  }
+  return best;
+}
+
 // Flat list of every item a role can see, in the same order they appear in
 // NAV_GROUPS — used wherever the grouping itself doesn't matter (e.g. route
 // guards, "what can this role reach" checks).

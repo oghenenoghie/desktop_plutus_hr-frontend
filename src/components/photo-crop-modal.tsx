@@ -142,10 +142,10 @@ export function PhotoCropModal({
       aria-labelledby="photo-crop-title"
     >
       <div className="w-full max-w-[400px] rounded-card border border-border bg-surface p-6">
-        <h2 id="photo-crop-title" className="text-[15px] font-extrabold text-ink">
+        <h2 id="photo-crop-title" className="text-title font-extrabold text-ink">
           Crop photo
         </h2>
-        <p className="mt-1 text-[12px] text-ink-soft">Drag to reposition, use the slider to zoom.</p>
+        <p className="mt-1 text-caption text-ink-soft">Drag to reposition, use the slider to zoom.</p>
 
         <div className="mt-4 flex justify-center">
           <canvas
@@ -170,7 +170,7 @@ export function PhotoCropModal({
           aria-label="Zoom"
         />
 
-        <label className="mt-4 flex items-start gap-2 text-[12px] text-ink-soft">
+        <label className="mt-4 flex items-start gap-2 text-caption text-ink-soft">
           <input
             type="checkbox"
             checked={consent}
@@ -184,7 +184,7 @@ export function PhotoCropModal({
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-btn border border-border px-[18px] py-[9px] text-[12.5px] font-extrabold text-ink"
+            className="rounded-btn border border-border px-[18px] py-[9px] text-caption font-extrabold text-ink"
           >
             Cancel
           </button>

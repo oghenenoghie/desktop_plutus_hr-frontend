@@ -43,10 +43,10 @@ export default function PoliciesPage() {
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-2">
-                    <h3 className="text-[15px] font-extrabold text-ink">{policy.title}</h3>
+                    <h3 className="text-title font-extrabold text-ink">{policy.title}</h3>
                     {policy.category ? <Badge>{policy.category}</Badge> : null}
                   </div>
-                  <div className="mt-1 text-[11px] text-ink-soft">
+                  <div className="mt-1 text-micro text-ink-soft">
                     {policy.effective_date ? `Effective ${formatDate(policy.effective_date)}` : "No effective date set"}
                   </div>
                 </div>
@@ -54,7 +54,7 @@ export default function PoliciesPage() {
                   Edit
                 </Button>
               </div>
-              <p className="mt-3 whitespace-pre-wrap text-[13px] text-ink-soft">{policy.body}</p>
+              <p className="mt-3 whitespace-pre-wrap text-body text-ink-soft">{policy.body}</p>
             </Card>
           ))}
         </div>

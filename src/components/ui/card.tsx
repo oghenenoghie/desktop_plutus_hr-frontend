@@ -1,3 +1,5 @@
+import { cn } from "@/lib/utils";
+
 export function Card({
   children,
   className = "",
@@ -9,7 +11,7 @@ export function Card({
 }) {
   return (
     <div
-      className={`rounded-card border border-border bg-surface ${padding === "compact" ? "p-5" : "p-6"} ${className}`}
+      className={cn("rounded-card border border-border bg-surface", padding === "compact" ? "p-5" : "p-4 sm:p-6", className)}
     >
       {children}
     </div>
@@ -28,8 +30,8 @@ export function CardHeader({
   return (
     <div className="mb-4 flex flex-col items-start gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
       <div>
-        <h2 className="text-sm font-extrabold text-ink">{title}</h2>
-        {subtitle ? <p className="mt-1 text-[11px] text-ink-soft">{subtitle}</p> : null}
+        <h2 className="text-title font-extrabold tracking-tight text-ink">{title}</h2>
+        {subtitle ? <p className="mt-1 text-caption font-semibold text-ink-soft">{subtitle}</p> : null}
       </div>
       {action}
     </div>

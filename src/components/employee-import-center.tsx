@@ -134,13 +134,13 @@ export function EmployeeImportCenter({ onClose, onImported }: { onClose: () => v
   return (
     <Modal title="Import Employees" onClose={onClose}>
       <div className="flex flex-1 flex-col gap-4">
-        <p className="text-[13px] text-ink-soft">
+        <p className="text-body text-ink-soft">
           Add employee records from CSV files. Select CSV or TSV files from your computer, drag and drop them below,
           or paste rows copied from a spreadsheet. Each file is processed independently so one failed file does not
           block the others, and a bad row is reported without stopping the rest of its file.
         </p>
 
-        <section aria-labelledby="employee-import-columns" className="rounded-panel border border-border p-3 text-[13px]">
+        <section aria-labelledby="employee-import-columns" className="rounded-panel border border-border p-3 text-body">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 id="employee-import-columns" className="text-xs font-bold uppercase tracking-wide text-ink-soft">
               Columns

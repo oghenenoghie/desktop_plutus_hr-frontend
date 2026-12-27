@@ -120,12 +120,12 @@ export default function BalanceSheetPage() {
         {balanceSheet.data ? (
           <div className="mx-auto max-w-[760px]">
             {!balanceSheet.data.balanced ? (
-              <p className="mb-4 rounded-md bg-bad-tint px-3 py-2 text-[12px] text-bad-ink">
+              <p className="mb-4 rounded-md bg-bad-tint px-3 py-2 text-caption text-bad-ink">
                 Net assets and capital and reserves differ, which means the ledger holds an unbalanced entry.
               </p>
             ) : null}
             {balanceSheet.data.unclassified_accounts.length > 0 ? (
-              <p className="mb-4 rounded-md bg-warn-tint px-3 py-2 text-[12px] text-warn-ink">
+              <p className="mb-4 rounded-md bg-warn-tint px-3 py-2 text-caption text-warn-ink">
                 Postings to accounts not in the chart of accounts ({balanceSheet.data.unclassified_accounts.join(", ")})
                 are shown as one line. Add them to the chart to report them in their place.
               </p>

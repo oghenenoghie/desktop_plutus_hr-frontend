@@ -47,7 +47,7 @@ function figureText(minor: number): string {
 }
 
 const ROW_STYLE: Record<StatementRow["kind"], { label: string; figure: string }> = {
-  heading: { label: "pt-5 text-[12px] font-extrabold uppercase tracking-[0.04em] text-ink", figure: "" },
+  heading: { label: "pt-5 text-caption font-extrabold uppercase tracking-[0.04em] text-ink", figure: "" },
   line: { label: "pl-5", figure: "" },
   less: { label: "pl-5 text-ink-soft", figure: "text-ink-soft" },
   total: { label: "font-bold", figure: "font-bold border-t border-border" },
@@ -57,7 +57,7 @@ const ROW_STYLE: Record<StatementRow["kind"], { label: string; figure: string }>
 
 export function StatementTable({ rows }: { rows: StatementRow[] }) {
   return (
-    <table className="w-full border-collapse text-[13px]">
+    <table className="w-full border-collapse text-body">
       <tbody>
         {rows.map((row) => (
           <tr key={row.key}>

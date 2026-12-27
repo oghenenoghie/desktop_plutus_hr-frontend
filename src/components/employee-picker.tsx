@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "@/components/ui/select";
 import { employeesApi } from "@/lib/api/endpoints";
 import { useApiResource } from "@/lib/hooks";
 
@@ -16,11 +17,10 @@ export function EmployeePicker({
   const employees = useApiResource(() => employeesApi.list());
 
   return (
-    <select
+    <Select
       id={id}
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="w-full rounded-panel border border-border bg-surface px-[13px] py-[11px] text-[13px] text-ink outline-none focus:border-primary"
     >
       <option value="">
         {employees.loading ? "Loading employees…" : "Select an employee"}
@@ -30,6 +30,6 @@ export function EmployeePicker({
           {employee.full_name} · {employee.employee_number}
         </option>
       ))}
-    </select>
+    </Select>
   );
 }

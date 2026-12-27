@@ -30,7 +30,7 @@ export default function ReorderPage() {
           canOperateInventory(user?.role) && !suggestions.error ? (
             <Link
               href="/inventory/purchase-orders/new"
-              className="rounded-btn bg-primary px-[22px] py-[11px] text-[13px] font-extrabold text-white hover:bg-primary-dark"
+              className="rounded-btn bg-primary px-[22px] py-[11px] text-body font-extrabold text-white hover:bg-primary-dark"
             >
               New Purchase Order
             </Link>
@@ -75,7 +75,7 @@ export default function ReorderPage() {
                   <tr key={row.item_id}>
                     <Td>
                       <div className="font-bold">{row.sku}</div>
-                      <div className="text-[11px] text-ink-soft">{row.item_name}</div>
+                      <div className="text-micro text-ink-soft">{row.item_name}</div>
                     </Td>
                     <Td>{row.preferred_vendor_name ?? <span className="text-ink-soft">No preferred vendor</span>}</Td>
                     <Td align="right">{formatQuantity(row.reorder_level)}</Td>
@@ -90,13 +90,13 @@ export default function ReorderPage() {
                     <Td align="right">{formatQuantity(row.on_order)}</Td>
                     <Td align="right">
                       <span className="font-bold">{formatQuantity(row.suggested_quantity)}</span>{" "}
-                      <span className="text-[11px] text-ink-soft">{row.base_unit_code}</span>
+                      <span className="text-micro text-ink-soft">{row.base_unit_code}</span>
                     </Td>
                     {showValues ? (
                       <Td align="right">
                         {row.estimated_cost_minor === null ? "—" : formatMoney(row.estimated_cost_minor)}
                         {row.last_unit_cost_minor !== null ? (
-                          <div className="text-[11px] text-ink-soft">
+                          <div className="text-micro text-ink-soft">
                             at {formatMoney(row.last_unit_cost_minor)} / {row.base_unit_code}
                           </div>
                         ) : null}

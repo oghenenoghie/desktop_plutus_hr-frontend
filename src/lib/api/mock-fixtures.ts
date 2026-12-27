@@ -569,6 +569,10 @@ export const MOCK_FIXTURES = {
       net_minor: 0,
       created_at: "2026-09-01T08:00:00Z",
       locked_at: null,
+      validated_at: null,
+      disbursed_at: null,
+      reversed_at: null,
+      employee_ids: employees.map((employee) => employee.id),
     },
   ],
   "/leave-requests": [

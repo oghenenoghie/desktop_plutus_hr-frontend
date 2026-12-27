@@ -151,7 +151,7 @@ export function AccountCreateModal({
                 </option>
               ))}
           </Select>
-          <p className="mt-1 text-[11px] text-ink-soft">
+          <p className="mt-1 text-micro text-ink-soft">
             Optional. Only a header account of the same type can be a parent.
           </p>
         </div>

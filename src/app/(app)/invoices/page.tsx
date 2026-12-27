@@ -20,6 +20,7 @@ import {
 import { Modal } from "@/components/ui/modal";
 import { Input, Label, Textarea } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
+import { SortTh, TablePager } from "@/components/ui/data-table";
 import { Table, Td, Th, Thead } from "@/components/ui/table";
 import { useToast } from "@/components/ui/toast";
 import { accountLabel, byNumber, canCreateCounterparties } from "@/lib/accounting";
@@ -37,6 +38,7 @@ import {
 import { useAuth } from "@/lib/auth/auth-context";
 import { currencyLabel, formatDate, formatMoney, fromMinorUnits, toMinorUnits } from "@/lib/format";
 import { useApiResource } from "@/lib/hooks";
+import { useTableView } from "@/lib/table-view";
 import { withCreated } from "@/lib/records";
 import type { ChartAccount, Customer, Department, Invoice } from "@/lib/types";
 
@@ -63,6 +65,13 @@ export default function InvoicesPage() {
   const customerById = new Map(
     (customers.data ?? []).map((customer) => [customer.id, customer]),
   );
+  const view = useTableView(invoices.data ?? [], {
+    number: (invoice) => invoice.invoice_number,
+    customer: (invoice) => customerNameById.get(invoice.customer_id),
+    due: (invoice) => invoice.due_date,
+    total: (invoice) => invoiceTotal(invoice),
+    status: (invoice) => invoice.status,
+  });
 
   async function act(
     action: (id: string) => Promise<Invoice>,
@@ -128,16 +137,16 @@ export default function InvoicesPage() {
           <Table>
             <Thead>
               <tr>
-                <Th>Customer Invoice #</Th>
-                <Th>Customer</Th>
-                <Th>Due</Th>
-                <Th align="right">Total</Th>
-                <Th>Status</Th>
+                <SortTh view={view} column="number">Customer Invoice #</SortTh>
+                <SortTh view={view} column="customer">Customer</SortTh>
+                <SortTh view={view} column="due">Due</SortTh>
+                <SortTh view={view} column="total" align="right">Total</SortTh>
+                <SortTh view={view} column="status">Status</SortTh>
                 <Th align="right">Actions</Th>
               </tr>
             </Thead>
             <tbody>
-              {invoices.data.map((invoice) => (
+              {view.rows.map((invoice) => (
                 <tr key={invoice.id}>
                   <Td className="font-bold">{invoice.invoice_number}</Td>
                   <Td>{customerNameById.get(invoice.customer_id) ?? "—"}</Td>
@@ -145,17 +154,17 @@ export default function InvoicesPage() {
                   <Td align="right">
                     {formatMoney(invoiceTotal(invoice))}
                     {invoice.vat_minor ? (
-                      <span className="block text-[11px] text-ink-soft">
+                      <span className="block text-micro text-ink-soft">
                         incl. {invoice.vat_rate_name ?? "VAT"} {formatMoney(invoice.vat_minor)}
                       </span>
                     ) : invoice.vat_treatment ? (
-                      <span className="block text-[11px] text-ink-soft">{invoice.vat_rate_name}</span>
+                      <span className="block text-micro text-ink-soft">{invoice.vat_rate_name}</span>
                     ) : null}
                   </Td>
                   <Td>
                     <StatusBadge status={invoice.status} />
                     {invoice.status !== "draft" && invoice.status !== "void" ? (
-                      <span className="mt-1 block text-[11px] text-ink-soft">
+                      <span className="mt-1 block text-micro text-ink-soft">
                         Received {formatMoney(invoice.amount_paid_minor ?? 0)} · Due {formatMoney(invoice.balance_due_minor ?? invoiceTotal(invoice) - (invoice.amount_paid_minor ?? 0))}
                       </span>
                     ) : null}
@@ -227,6 +236,7 @@ export default function InvoicesPage() {
             </tbody>
           </Table>
         ) : null}
+        <TablePager view={view} noun="invoices" />
       </Card>
 
       {emailingInvoice ? (
@@ -487,7 +497,7 @@ function CreditNoteModal({
   return (
     <Modal title={`Credit Note — ${invoice.invoice_number}`} onClose={onClose}>
       <div className="flex flex-1 flex-col gap-4">
-        <p className="text-[13px] text-ink-soft">
+        <p className="text-body text-ink-soft">
           Invoice total {formatMoney(invoiceTotal(invoice))}, already credited{" "}
           {formatMoney(alreadyCredited)}, remaining balance{" "}
           <span className="font-bold text-ink">{formatMoney(remaining)}</span>.
@@ -701,7 +711,7 @@ function NewInvoiceModal({
             onChange={(event) => setInvoiceNumber(event.target.value)}
             placeholder={nextNumber.data?.invoice_number ?? "INV-0001"}
           />
-          <p className="mt-1 text-[11px] text-ink-soft">
+          <p className="mt-1 text-micro text-ink-soft">
             Left blank, the invoice is numbered {nextNumber.data?.invoice_number ?? "automatically"}.
           </p>
         </div>
@@ -767,7 +777,7 @@ function NewInvoiceModal({
               <option key={category.id} value={category.id}>{category.code} · {category.name}</option>
             ))}
           </Select>
-          <p className="mt-1 text-[11px] text-ink-soft">Selecting a category automatically selects its mapped revenue account.</p>
+          <p className="mt-1 text-micro text-ink-soft">Selecting a category automatically selects its mapped revenue account.</p>
         </div>
         <div>
           <Label htmlFor="amount">Amount before VAT ({currencyLabel()})</Label>
@@ -785,10 +795,10 @@ function NewInvoiceModal({
             <option value="">Use manual VAT treatment</option>
             {vatTaxCodes.map((code) => <option key={code.id} value={code.id}>{code.code} · {code.name}</option>)}
           </Select>
-          <p className="mt-1 text-[11px] text-ink-soft">A selected code resolves its rate using the invoice issue date and your organisation&apos;s country.</p>
+          <p className="mt-1 text-micro text-ink-soft">A selected code resolves its rate using the invoice issue date and your organisation&apos;s country.</p>
         </div>
         {vatTaxCodeId ? (
-          <p className="text-[11px] text-ink-soft">VAT will be calculated from the selected tax code. Clear the code to enter VAT manually.</p>
+          <p className="text-micro text-ink-soft">VAT will be calculated from the selected tax code. Clear the code to enter VAT manually.</p>
         ) : (
           <VatFields
             choice={vat}
@@ -798,7 +808,7 @@ function NewInvoiceModal({
           />
         )}
         {organisation.data && !organisation.data.company_tin ? (
-          <p className="rounded-panel border border-warn bg-warn-tint px-3 py-2 text-[12px] text-warn-ink">
+          <p className="rounded-panel border border-warn bg-warn-tint px-3 py-2 text-caption text-warn-ink">
             Your company&apos;s TIN isn&apos;t set, so it can&apos;t be printed on the invoice.{" "}
             <Link href="/setup" className="font-bold underline underline-offset-2">
               Add it in Company Information
@@ -814,7 +824,7 @@ function NewInvoiceModal({
             rows={2}
           />
         </div>
-        <label className="flex items-start gap-2 text-[13px]">
+        <label className="flex items-start gap-2 text-body">
           <input
             type="checkbox"
             className="mt-0.5"
@@ -823,7 +833,7 @@ function NewInvoiceModal({
           />
           <span>
             Post to the books now
-            <span className="block text-[11px] text-ink-soft">
+            <span className="block text-micro text-ink-soft">
               Records the revenue in the profit and loss account, any VAT as owed to the tax authority, and the total in accounts receivable. Untick to keep it as a draft and post it later with Send.
             </span>
           </span>

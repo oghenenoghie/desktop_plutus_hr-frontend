@@ -216,7 +216,7 @@ function RemitModal({
   return (
     <Modal title="Mark as Remitted" onClose={onClose}>
       <form onSubmit={onSubmit} className="flex flex-1 flex-col gap-4">
-        <p className="text-[13px] text-ink-soft">
+        <p className="text-body text-ink-soft">
           {liabilityLabel(liability)} for{" "}
           {formatDate(liability.period_start)} –{" "}
           {formatDate(liability.period_end)} (
@@ -264,10 +264,10 @@ function AgingTab({ type }: { type: "ap" | "ar" }) {
       <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-5">
         {(Object.keys(BUCKET_LABELS) as AgingBucket[]).map((bucket) => (
           <Card key={bucket} padding="compact">
-            <div className="text-[11px] font-bold uppercase tracking-[0.03em] text-ink-soft">
+            <div className="text-micro font-bold uppercase tracking-[0.03em] text-ink-soft">
               {BUCKET_LABELS[bucket]}
             </div>
-            <div className="mt-1 text-[16px] font-extrabold text-ink">
+            <div className="mt-1 text-title font-extrabold text-ink">
               {formatMoney(totalByBucket.get(bucket) ?? 0)}
             </div>
           </Card>

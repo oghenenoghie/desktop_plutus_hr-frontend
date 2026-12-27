@@ -147,7 +147,7 @@ export function AssetCategoriesModal({ onClose }: { onClose: () => void }) {
   return (
     <Modal title="Asset Categories" onClose={onClose}>
       <div className="flex flex-1 flex-col gap-4">
-        <p className="text-[13px] text-ink-soft">
+        <p className="text-body text-ink-soft">
           Your own classes of asset, with the depreciation each usually takes. A new asset in a category starts from these
           and can differ.
         </p>
@@ -174,7 +174,7 @@ export function AssetCategoriesModal({ onClose }: { onClose: () => void }) {
             </tbody>
           </Table>
         ) : (
-          <p className="text-[13px] text-ink-soft">{categories.loading ? "Loading…" : "No categories yet."}</p>
+          <p className="text-body text-ink-soft">{categories.loading ? "Loading…" : "No categories yet."}</p>
         )}
         <div className="mt-auto flex justify-end gap-3 pt-4">
           <Button type="button" variant="secondary" onClick={onClose}>
@@ -219,7 +219,7 @@ export function YearEndDepreciationModal({ onClose, onRun }: { onClose: () => vo
   return (
     <Modal title="Year-End Depreciation" onClose={onClose}>
       <form onSubmit={run} className="flex flex-1 flex-col gap-4">
-        <p className="text-[13px] text-ink-soft">
+        <p className="text-body text-ink-soft">
           Charges each active asset&apos;s depreciation for the year by its own method: straight line, reducing balance (the
           rate on net book value at the start of the year) or write off; leased assets are amortised the same way. An asset
           bought during the year is charged for the months it was held. The charge is dated 31 December and posted to the
@@ -239,7 +239,7 @@ export function YearEndDepreciationModal({ onClose, onRun }: { onClose: () => vo
         </div>
         {result ? (
           <div aria-label="Year-end depreciation result">
-            <p className="mb-2 text-[13px] font-bold">
+            <p className="mb-2 text-body font-bold">
               {result.charged.length === 0
                 ? `Nothing to charge for ${result.year}.`
                 : `${formatMoney(result.total_minor)} charged for ${result.year} across ${result.charged.length} asset${result.charged.length === 1 ? "" : "s"}.`}
@@ -269,7 +269,7 @@ export function YearEndDepreciationModal({ onClose, onRun }: { onClose: () => vo
               </Table>
             ) : null}
             {result.already_run.length > 0 ? (
-              <p className="mt-2 text-[12px] text-ink-soft">
+              <p className="mt-2 text-caption text-ink-soft">
                 Already charged for {result.year}, not charged again: {result.already_run.join(", ")}.
               </p>
             ) : null}
@@ -319,7 +319,7 @@ export function LeasePaymentModal({
   return (
     <Modal title={`Lease Payment — ${asset.asset_tag}`} onClose={onClose}>
       <form onSubmit={onSubmit} className="flex flex-1 flex-col gap-4">
-        <p className="text-[13px] text-ink-soft">
+        <p className="text-body text-ink-soft">
           Reduces the lease liability and pays from Cash and Bank.
           {perPeriod ? ` Over a ${asset.lease_term_months}-month lease, that's about ${formatMoney(perPeriod)} a month.` : ""}
         </p>

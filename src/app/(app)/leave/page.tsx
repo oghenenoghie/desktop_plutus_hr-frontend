@@ -9,16 +9,25 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ConfirmActionButton } from "@/components/ui/confirm-action-button";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/data-state";
+import { SortTh, TablePager } from "@/components/ui/data-table";
 import { Table, Td, Th, Thead } from "@/components/ui/table";
 import { useToast } from "@/components/ui/toast";
 import { ApiError } from "@/lib/api/client";
 import { approvalInstancesApi, leaveApi } from "@/lib/api/endpoints";
 import { formatDate, titleCase } from "@/lib/format";
 import { useApiResource } from "@/lib/hooks";
+import { useTableView } from "@/lib/table-view";
 import type { ApprovalInstance, LeaveRequest } from "@/lib/types";
 
 export default function LeavePage() {
   const requests = useApiResource(() => leaveApi.list());
+  const view = useTableView(requests.data ?? [], {
+    type: (request) => titleCase(request.leave_type),
+    dates: (request) => request.start_date,
+    days: (request) => request.days,
+    reason: (request) => request.reason,
+    status: (request) => request.status,
+  });
   const { showToast } = useToast();
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [history, setHistory] = useState<Record<string, ApprovalInstance | null>>({});
@@ -71,16 +80,16 @@ export default function LeavePage() {
           <Table>
             <Thead>
               <tr>
-                <Th>Type</Th>
-                <Th>Dates</Th>
-                <Th align="right">Days</Th>
-                <Th>Reason</Th>
-                <Th>Status</Th>
+                <SortTh view={view} column="type">Type</SortTh>
+                <SortTh view={view} column="dates">Dates</SortTh>
+                <SortTh view={view} column="days" align="right">Days</SortTh>
+                <SortTh view={view} column="reason">Reason</SortTh>
+                <SortTh view={view} column="status">Status</SortTh>
                 <Th align="right">Actions</Th>
               </tr>
             </Thead>
             <tbody>
-              {requests.data.map((request) => (
+              {view.rows.map((request) => (
                 <Fragment key={request.id}>
                   <tr>
                     <Td>{titleCase(request.leave_type)}</Td>
@@ -134,6 +143,7 @@ export default function LeavePage() {
             </tbody>
           </Table>
         ) : null}
+        <TablePager view={view} noun="requests" />
       </Card>
     </div>
   );

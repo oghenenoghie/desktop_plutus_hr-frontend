@@ -141,7 +141,7 @@ export function StockIssueForm({
               ))}
             </Select>
             {(branches.data ?? []).length === 0 ? (
-              <p className="mt-1 text-[11px] text-ink-soft">No branches yet: add them under HR › Workforce › Branches.</p>
+              <p className="mt-1 text-micro text-ink-soft">No branches yet: add them under HR › Workforce › Branches.</p>
             ) : null}
           </div>
           <div>
@@ -152,7 +152,7 @@ export function StockIssueForm({
             <div>
               <Label htmlFor="issue-requested-by">Requested by</Label>
               <EmployeePicker id="issue-requested-by" value={requestedBy} onChange={setRequestedBy} />
-              <p className="mt-1 text-[11px] text-ink-soft">Leave blank to record yourself. Their manager can be an approver.</p>
+              <p className="mt-1 text-micro text-ink-soft">Leave blank to record yourself. Their manager can be an approver.</p>
             </div>
           )}
           <div className={requesterOnly ? "sm:col-span-2" : "sm:col-span-3"}>

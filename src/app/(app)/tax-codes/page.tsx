@@ -122,7 +122,7 @@ export default function TaxCodesPage() {
                   <tr key={code.id}>
                     <Td>
                       <p className="font-bold">{code.code}</p>
-                      <p className="text-[12px] text-ink-soft">{code.name}</p>
+                      <p className="text-caption text-ink-soft">{code.name}</p>
                     </Td>
                     <Td>{KIND_LABELS[code.kind]}</Td>
                     <Td>{appliesTo(code)}</Td>
@@ -130,11 +130,11 @@ export default function TaxCodesPage() {
                       <p className={code.current_rate.status === "unavailable" ? "font-bold text-warn-ink" : "font-bold"}>
                         {rateLabel(code.current_rate, code)}
                       </p>
-                      <p className="max-w-[320px] text-[12px] text-ink-soft">{code.current_rate.reference}</p>
+                      <p className="max-w-[320px] text-caption text-ink-soft">{code.current_rate.reference}</p>
                     </Td>
                     <Td>
-                      <p className="text-[12px]">Purchases: {accountLabel(code.purchase_account)}</p>
-                      <p className="text-[12px]">Sales: {accountLabel(code.sales_account)}</p>
+                      <p className="text-caption">Purchases: {accountLabel(code.purchase_account)}</p>
+                      <p className="text-caption">Sales: {accountLabel(code.sales_account)}</p>
                     </Td>
                     <Td>
                       <Badge tone={code.is_active ? "good" : "neutral"}>{code.is_active ? "Active" : "Inactive"}</Badge>
@@ -159,7 +159,7 @@ export default function TaxCodesPage() {
             </Table>
           </div>
         ) : null}
-        <p className="mt-3 text-[13px] text-ink-soft">
+        <p className="mt-3 text-body text-ink-soft">
           GL accounts follow the posting account mappings in{" "}
           <Link href="/accounting-settings" className="font-bold text-primary hover:underline">
             Accounting Settings
@@ -233,7 +233,7 @@ function TaxCodeCreateModal({ onClose, onCreated }: { onClose: () => void; onCre
               placeholder="VAT-STD"
               onChange={(event) => setCode(event.target.value.toUpperCase())}
             />
-            {codeProblem ? <p className="mt-1 text-[12px] text-bad">{codeProblem}</p> : null}
+            {codeProblem ? <p className="mt-1 text-caption text-bad">{codeProblem}</p> : null}
           </div>
           <div>
             <Label htmlFor="tax-code-name">Name</Label>
@@ -273,7 +273,7 @@ function TaxCodeCreateModal({ onClose, onCreated }: { onClose: () => void; onCre
                   ))}
                 </Select>
               ) : (
-                <p className="text-[13px] text-ink-soft">The compliance rules don&apos;t source any withholding tax categories.</p>
+                <p className="text-body text-ink-soft">The compliance rules don&apos;t source any withholding tax categories.</p>
               )}
             </div>
           )}
@@ -287,7 +287,7 @@ function TaxCodeCreateModal({ onClose, onCreated }: { onClose: () => void; onCre
               onChange={(event) => setDescription(event.target.value)}
             />
           </div>
-          <p className="text-[12px] text-ink-soft">
+          <p className="text-caption text-ink-soft">
             No rate is entered here. The code takes its rate from the compliance rules for your country on the day, and
             shows &ldquo;No sourced rate&rdquo; where they don&apos;t give one.
           </p>

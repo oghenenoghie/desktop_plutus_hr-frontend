@@ -8,12 +8,20 @@ import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/data-state";
-import { Table, Td, Th, Thead } from "@/components/ui/table";
+import { SortTh, TablePager } from "@/components/ui/data-table";
+import { Table, Td, Thead } from "@/components/ui/table";
 import { customersApi } from "@/lib/api/endpoints";
 import { useApiResource } from "@/lib/hooks";
+import { useTableView } from "@/lib/table-view";
 
 export default function CustomersPage() {
   const customers = useApiResource(() => customersApi.list());
+  const view = useTableView(customers.data ?? [], {
+    name: (customer) => customer.name,
+    contact: (customer) => customer.contact_email ?? customer.contact_phone,
+    tin: (customer) => customer.tin,
+    address: (customer) => customer.address,
+  });
   const [creating, setCreating] = useState(false);
 
   return (
@@ -41,14 +49,14 @@ export default function CustomersPage() {
           <Table>
             <Thead>
               <tr>
-                <Th>Name</Th>
-                <Th>Contact</Th>
-                <Th>Tax ID</Th>
-                <Th>Address</Th>
+                <SortTh view={view} column="name">Name</SortTh>
+                <SortTh view={view} column="contact">Contact</SortTh>
+                <SortTh view={view} column="tin">Tax ID</SortTh>
+                <SortTh view={view} column="address">Address</SortTh>
               </tr>
             </Thead>
             <tbody>
-              {customers.data.map((customer) => (
+              {view.rows.map((customer) => (
                 <tr key={customer.id}>
                   <Td className="font-bold">{customer.name}</Td>
                   <Td>
@@ -57,12 +65,13 @@ export default function CustomersPage() {
                     )}
                   </Td>
                   <Td>{customer.tin ?? <span className="text-ink-soft">—</span>}</Td>
-                  <Td className="max-w-[260px] whitespace-pre-line text-[12px]">{customer.address ?? <span className="text-ink-soft">—</span>}</Td>
+                  <Td className="max-w-[260px] whitespace-pre-line text-caption">{customer.address ?? <span className="text-ink-soft">—</span>}</Td>
                 </tr>
               ))}
             </tbody>
           </Table>
         ) : null}
+        <TablePager view={view} noun="customers" />
       </Card>
 
       {creating ? (

@@ -50,16 +50,16 @@ export function ConfirmDialog({
         className="w-full max-w-[400px] rounded-card border border-border bg-surface p-6"
         onClick={(event) => event.stopPropagation()}
       >
-        <h2 id="confirm-dialog-title" className="text-[15px] font-extrabold text-ink">
+        <h2 id="confirm-dialog-title" className="text-title font-extrabold text-ink">
           {title}
         </h2>
-        <p className="mt-2 text-[13px] text-ink-soft">{message}</p>
+        <p className="mt-2 text-body text-ink-soft">{message}</p>
         <div className="mt-5 flex justify-end gap-3">
           <button
             type="button"
             onClick={onCancel}
             autoFocus={tone === "danger"}
-            className="rounded-btn border border-border px-[18px] py-[9px] text-[12.5px] font-extrabold text-ink"
+            className="rounded-btn border border-border min-h-10 px-4 py-2 text-body font-extrabold text-ink"
           >
             {cancelLabel}
           </button>
@@ -67,7 +67,7 @@ export function ConfirmDialog({
             type="button"
             onClick={onConfirm}
             autoFocus={tone !== "danger"}
-            className={`rounded-btn px-[18px] py-[9px] text-[12.5px] font-extrabold text-white ${
+            className={`rounded-btn min-h-10 px-4 py-2 text-body font-extrabold text-white ${
               tone === "danger" ? "bg-bad" : "bg-primary"
             }`}
           >

@@ -54,7 +54,7 @@ function SectionTabs({ access, query }: { access: AnalyticsAccess; query: string
               <Link
                 href={query ? `${page.href}?${query}` : page.href}
                 aria-current={active ? "page" : undefined}
-                className={`block border-b-2 px-3 py-2.5 text-[13px] font-bold transition-colors ${
+                className={`block border-b-2 px-3 py-2.5 text-body font-bold transition-colors ${
                   active ? "border-primary text-ink" : "border-transparent text-ink-soft hover:text-ink"
                 }`}
               >
@@ -73,7 +73,7 @@ function Restricted() {
     <Card className="flex flex-col items-center gap-2 py-10 text-center">
       <Lock size={20} aria-hidden className="text-ink-soft" />
       <h2 className="text-sm font-extrabold text-ink">This analytics view isn&rsquo;t available to you</h2>
-      <p className="max-w-md text-[13px] text-ink-soft">
+      <p className="max-w-md text-body text-ink-soft">
         Your role doesn&rsquo;t include it. An administrator can grant it from Permissions.
       </p>
     </Card>
@@ -183,8 +183,8 @@ export function MetaPanel({ meta }: { meta: Meta }) {
   const period = meta.period;
   return (
     <Card className="mt-6" padding="compact">
-      <h2 className="text-[11px] font-bold uppercase tracking-[0.03em] text-ink-soft">About these figures</h2>
-      <ul className="mt-2 flex list-disc flex-col gap-1 pl-5 text-[12.5px] leading-relaxed text-ink-soft">
+      <h2 className="text-micro font-bold uppercase tracking-[0.03em] text-ink-soft">About these figures</h2>
+      <ul className="mt-2 flex list-disc flex-col gap-1 pl-5 text-caption leading-relaxed text-ink-soft">
         <li>
           {formatIsoDate(period.date_from)} to {formatIsoDate(period.date_to)}
           {period.compare_from
@@ -199,10 +199,10 @@ export function MetaPanel({ meta }: { meta: Meta }) {
       </ul>
       {meta.unsupported.length ? (
         <>
-          <h3 className="mt-4 text-[11px] font-bold uppercase tracking-[0.03em] text-ink-soft">
+          <h3 className="mt-4 text-micro font-bold uppercase tracking-[0.03em] text-ink-soft">
             Not measurable from the data held
           </h3>
-          <ul className="mt-2 flex flex-col gap-1.5 text-[12.5px] leading-relaxed">
+          <ul className="mt-2 flex flex-col gap-1.5 text-caption leading-relaxed">
             {meta.unsupported.map((item) => (
               <li key={item.key}>
                 <span className="font-bold text-ink">{item.label}.</span>{" "}

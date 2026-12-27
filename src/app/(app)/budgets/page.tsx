@@ -126,27 +126,27 @@ function BudgetActualsModal({ budget, onClose }: { budget: Budget; onClose: () =
       {actuals.error ? <ErrorState message={actuals.error} /> : null}
       {data ? (
         <div className="flex flex-1 flex-col gap-4">
-          <p className="text-[13px] text-ink-soft">
+          <p className="text-body text-ink-soft">
             {formatDate(data.period_start)} – {formatDate(data.period_end)}
           </p>
           <div className="flex flex-col gap-2">
             {data.lines.map((line) => (
               <div key={line.account_code} className="rounded-panel border border-border p-3">
-                <div className="flex items-center justify-between text-[13px] font-bold">
+                <div className="flex items-center justify-between text-body font-bold">
                   <span>{line.account_name}</span>
                   <span className={line.variance_minor > 0 ? "text-warn" : "text-good"}>
                     {line.variance_minor > 0 ? "+" : ""}
                     {formatMoney(line.variance_minor)}
                   </span>
                 </div>
-                <div className="mt-1 flex justify-between text-[12px] text-ink-soft">
+                <div className="mt-1 flex justify-between text-caption text-ink-soft">
                   <span>Budgeted {formatMoney(line.budgeted_minor)}</span>
                   <span>Actual {formatMoney(line.actual_minor)}</span>
                 </div>
               </div>
             ))}
           </div>
-          <div className="rounded-panel border border-border bg-bg px-3 py-2.5 text-[12px]">
+          <div className="rounded-panel border border-border bg-bg px-3 py-2.5 text-caption">
             <div className="flex justify-between">
               <span>Total budgeted</span>
               <span className="font-bold">{formatMoney(data.total_budgeted_minor)}</span>

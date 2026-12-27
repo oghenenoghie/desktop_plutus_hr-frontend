@@ -18,5 +18,5 @@ export default function RootPage() {
     }
   }, [status, user, router]);
 
-  return <div className="flex h-screen items-center justify-center bg-bg text-[13px] text-ink-soft">Loading…</div>;
+  return <div className="flex h-screen items-center justify-center bg-bg text-body text-ink-soft">Loading…</div>;
 }

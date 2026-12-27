@@ -15,7 +15,7 @@ export function PayrollUnavailable({ countryName, currency }: { countryName: str
           title={`Payroll isn't available for ${countryName} yet`}
           subtitle="Plutus only runs payroll on approved tax rules"
         />
-        <div className="space-y-3 text-[13px] text-ink-soft">
+        <div className="space-y-3 text-body text-ink-soft">
           <p>
             {countryName}&apos;s income tax, social contributions and withholding rules aren&apos;t
             approved yet. Until they are, Plutus won&apos;t calculate payslips, income tax,
@@ -49,7 +49,7 @@ export function NigeriaOnly({ countryName }: { countryName: string }) {
           title="This screen is for Nigeria's tax rules"
           subtitle={`${countryName}'s payroll runs on its own rules`}
         />
-        <div className="space-y-3 text-[13px] text-ink-soft">
+        <div className="space-y-3 text-body text-ink-soft">
           <p>
             It works from Nigeria&apos;s PAYE, pension, NHF and withholding tables, which don&apos;t
             apply in {countryName}. {countryName}&apos;s rules, and the figures your organisation
@@ -77,7 +77,7 @@ export function EngineOnly() {
           title="Nigeria's rules take no Tax Settings"
           subtitle="Every figure is built into Nigeria's approved rule versions"
         />
-        <div className="space-y-3 text-[13px] text-ink-soft">
+        <div className="space-y-3 text-body text-ink-soft">
           <p>
             <Link href="/compliance" className="font-bold text-primary hover:underline">
               See Nigeria&apos;s rules in the Compliance Engine

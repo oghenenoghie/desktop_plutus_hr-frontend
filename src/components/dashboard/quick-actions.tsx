@@ -34,7 +34,7 @@ export function QuickActions({
   const links = LINKS.filter((link) => pages.has(link.page));
   return (
     <section aria-labelledby="quick-actions" className="rounded-card border border-border bg-surface p-5">
-      <h2 id="quick-actions" className="mb-4 text-sm font-extrabold text-ink">
+      <h2 id="quick-actions" className="mb-4 text-title font-extrabold tracking-tight text-ink">
         Quick actions
       </h2>
       <div className="flex flex-wrap gap-2.5">
@@ -44,7 +44,7 @@ export function QuickActions({
             <Link
               key={link.href}
               href={link.href}
-              className={`inline-flex min-h-10 items-center gap-2 rounded-btn border px-4 text-[13px] font-bold ${
+              className={`inline-flex min-h-10 items-center gap-2 rounded-btn border px-4 text-body font-bold ${
                 index === 0
                   ? "border-primary bg-primary text-white hover:bg-primary-dark"
                   : "border-border bg-surface text-ink hover:border-primary/40 hover:bg-primary-tint/40"

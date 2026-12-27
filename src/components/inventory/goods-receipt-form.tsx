@@ -205,7 +205,7 @@ export function GoodsReceiptForm({
                 <tr key={line.id}>
                   <Td>
                     <div className="font-bold">{line.item_sku}</div>
-                    <div className="text-[11px] text-ink-soft">{line.item_name}</div>
+                    <div className="text-micro text-ink-soft">{line.item_name}</div>
                   </Td>
                   <Td align="right">
                     {formatQuantity(line.quantity)} {line.unit_code}

@@ -39,32 +39,28 @@ export function StatCard({
   return (
     <section
       aria-label={label}
-      className={`flex min-w-0 flex-col rounded-card border p-5 ${
-        attention ? "border-warn/35 bg-warn-tint/60" : "border-primary/15 bg-primary-tint/45"
-      }`}
+      className={`flex min-w-0 flex-col rounded-card border bg-surface p-5 ${attention ? "border-warn/60" : "border-border"}`}
     >
-      <div className="flex items-center gap-3">
+      <div className="flex items-center justify-between gap-3">
+        <h3 className="text-body font-extrabold text-ink">{label}</h3>
         <span
-          className={`inline-flex size-10 shrink-0 items-center justify-center rounded-btn bg-surface ${
-            attention ? "text-warn-ink" : "text-primary"
+          className={`inline-flex size-10 shrink-0 items-center justify-center rounded-btn ${
+            attention ? "bg-warn-tint text-warn-ink" : "bg-primary-tint text-primary"
           }`}
         >
-          <Icon size={20} strokeWidth={2} aria-hidden="true" />
+          <Icon size={20} strokeWidth={2.25} aria-hidden="true" />
         </span>
-        <h3 className="text-[13px] font-bold text-ink">{label}</h3>
       </div>
-      <div className="mt-4 flex items-end justify-between gap-3">
-        <div className="min-w-0">
-          <p className="truncate text-[26px] font-extrabold leading-none tracking-tight text-ink">{value}</p>
-          {change ? <ChangeLine change={change} /> : null}
-        </div>
+      <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
+        <p className="whitespace-nowrap text-figure font-extrabold leading-none tracking-tight text-ink">{value}</p>
         {spark && spark.length >= 2 ? <Sparkline values={spark} attention={attention} /> : null}
       </div>
-      {caption ? <div className="mt-2 text-[12px] leading-5 text-ink-soft">{caption}</div> : null}
+      {change ? <ChangeLine change={change} /> : null}
+      {caption ? <div className="mb-4 mt-3 text-caption font-semibold leading-5 text-ink-soft">{caption}</div> : null}
       {href ? (
         <Link
           href={href}
-          className="mt-auto inline-flex items-center gap-1 pt-3 text-[12px] font-bold text-primary hover:underline"
+          className="group -mx-5 -mb-5 mt-auto flex min-h-11 items-center justify-between rounded-b-card border-t border-border px-5 text-caption font-extrabold text-primary hover:bg-primary-tint/50"
         >
           {hrefLabel ?? "View details"}
           <ArrowRight size={13} strokeWidth={2.5} aria-hidden="true" />
@@ -85,10 +81,10 @@ function ChangeLine({ change }: { change: StatChange }) {
         : "text-bad-ink";
   const Arrow = up ? ArrowUpRight : ArrowDownRight;
   return (
-    <p className={`mt-2 flex items-center gap-1 text-[12px] font-bold ${tone}`}>
+    <p className={`mt-2 flex items-center gap-1 text-caption font-extrabold ${tone}`}>
       {flat ? null : <Arrow size={14} strokeWidth={2.5} aria-hidden="true" />}
       {flat ? "No change" : formatChangePct(change.pct)}
-      <span className="font-medium text-ink-soft">{change.versus}</span>
+      <span className="font-semibold text-ink-soft">{change.versus}</span>
     </p>
   );
 }

@@ -58,7 +58,7 @@ export default function IntegrationsPage() {
                 <tr key={key.id}>
                   <Td className="font-bold">{key.name}</Td>
                   <Td>
-                    <code className="text-[12px] text-ink-soft">{key.key_prefix}…</code>
+                    <code className="text-caption text-ink-soft">{key.key_prefix}…</code>
                   </Td>
                   <Td>{formatDate(key.created_at)}</Td>
                   <Td>
@@ -168,10 +168,10 @@ function RevealKeyModal({ apiKey, onClose }: { apiKey: ApiKeyCreated; onClose: (
     <Modal title="API Key Created" onClose={onClose}>
       <div className="flex flex-1 flex-col gap-4">
         <Card>
-          <p className="text-[12px] font-bold text-bad">
+          <p className="text-caption font-bold text-bad">
             This key is shown only once. Copy it now — it can&apos;t be retrieved again.
           </p>
-          <div className="mt-3 break-all rounded-panel border border-border bg-bg px-3 py-2.5 font-mono text-[12px]">
+          <div className="mt-3 break-all rounded-panel border border-border bg-bg px-3 py-2.5 font-mono text-caption">
             {apiKey.key}
           </div>
         </Card>

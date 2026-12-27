@@ -132,8 +132,8 @@ export default function CalendarPage() {
       />
 
       <div className="mb-4 flex flex-wrap items-center gap-4">
-        <h2 className="text-[15px] font-extrabold text-ink">{MONTH_LABEL.format(new Date(year, month, 1))}</h2>
-        <div className="flex items-center gap-4 text-[11.5px] font-bold text-ink-soft">
+        <h2 className="text-title font-extrabold text-ink">{MONTH_LABEL.format(new Date(year, month, 1))}</h2>
+        <div className="flex items-center gap-4 text-caption font-bold text-ink-soft">
           <span className="flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded-[3px] bg-bad-tint ring-1 ring-inset ring-bad" /> Public holiday
           </span>
@@ -153,7 +153,7 @@ export default function CalendarPage() {
         <Card padding="compact" className="overflow-x-auto">
           <div className="grid min-w-[720px] grid-cols-7 gap-px bg-border">
             {WEEKDAY_LABELS.map((label) => (
-              <div key={label} className="bg-surface px-2 py-1.5 text-center text-[11px] font-bold uppercase tracking-[0.03em] text-ink-soft">
+              <div key={label} className="bg-surface px-2 py-1.5 text-center text-micro font-bold uppercase tracking-[0.03em] text-ink-soft">
                 {label}
               </div>
             ))}
@@ -172,7 +172,7 @@ export default function CalendarPage() {
                 >
                   <div className="flex items-center justify-between">
                     <span
-                      className={`text-[12px] font-bold ${
+                      className={`text-caption font-bold ${
                         isToday
                           ? "flex h-5 w-5 items-center justify-center rounded-full bg-primary text-white"
                           : "text-ink"
@@ -183,32 +183,32 @@ export default function CalendarPage() {
                   </div>
 
                   {holiday ? (
-                    <div className="truncate rounded-[3px] bg-bad-tint px-1 py-0.5 text-[10.5px] font-bold text-bad-ink" title={holiday.name}>
+                    <div className="truncate rounded-[3px] bg-bad-tint px-1 py-0.5 text-micro font-bold text-bad-ink" title={holiday.name}>
                       {holiday.name}
                     </div>
                   ) : null}
 
                   {dayTasks.slice(0, 2).map((task) => (
-                    <div key={task.id} className="flex items-center gap-1 truncate text-[10.5px] text-ink" title={task.title}>
+                    <div key={task.id} className="flex items-center gap-1 truncate text-micro text-ink" title={task.title}>
                       <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${PRIORITY_DOT[task.priority]}`} />
                       <span className="truncate">{task.title}</span>
                     </div>
                   ))}
                   {dayTasks.length > 2 ? (
-                    <div className="text-[10px] text-ink-soft">+{dayTasks.length - 2} more task{dayTasks.length - 2 === 1 ? "" : "s"}</div>
+                    <div className="text-micro text-ink-soft">+{dayTasks.length - 2} more task{dayTasks.length - 2 === 1 ? "" : "s"}</div>
                   ) : null}
 
                   {dayLeave.slice(0, 2).map((request) => (
                     <div
                       key={request.id}
-                      className="truncate rounded-[3px] bg-good-tint px-1 py-0.5 text-[10.5px] font-bold text-good-ink"
+                      className="truncate rounded-[3px] bg-good-tint px-1 py-0.5 text-micro font-bold text-good-ink"
                       title={`${employeeNameById.get(request.employee_id) ?? "Employee"} — ${titleCase(request.leave_type)} leave`}
                     >
                       {employeeNameById.get(request.employee_id) ?? "Employee"}
                     </div>
                   ))}
                   {dayLeave.length > 2 ? (
-                    <div className="text-[10px] text-ink-soft">+{dayLeave.length - 2} more on leave</div>
+                    <div className="text-micro text-ink-soft">+{dayLeave.length - 2} more on leave</div>
                   ) : null}
                 </div>
               );

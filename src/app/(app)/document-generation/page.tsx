@@ -134,7 +134,7 @@ function NewTemplateModal({ onClose, onCreated }: { onClose: () => void; onCreat
             placeholder={"Dear {{full_name}},\n\nWe are pleased to offer you the position of {{job_title}}..."}
             required
           />
-          <p className="mt-1.5 text-[11px] text-ink-soft">
+          <p className="mt-1.5 text-micro text-ink-soft">
             Use {"{{placeholder}}"} tokens filled from the employee&apos;s record — unknown placeholders render blank.
           </p>
         </div>
@@ -199,7 +199,7 @@ function GenerateTab() {
         <div className="grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
           <div>
             <Label htmlFor="employee">Employee</Label>
-            <EmployeePicker value={employeeId} onChange={setEmployeeId} />
+            <EmployeePicker id="employee" value={employeeId} onChange={setEmployeeId} />
           </div>
           <div>
             <Label htmlFor="template">Template</Label>

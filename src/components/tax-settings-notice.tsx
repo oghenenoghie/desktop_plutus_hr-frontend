@@ -35,12 +35,12 @@ function MissingTaxSettings() {
           subtitle="Pay runs from that date are refused until your organisation has entered them"
           action={<Badge tone="warn">{upcoming.missing.length} missing</Badge>}
         />
-        <ul className="mb-3 list-disc space-y-1 pl-5 text-[13px] text-ink">
+        <ul className="mb-3 list-disc space-y-1 pl-5 text-body text-ink">
           {upcoming.missing.map((key) => (
             <li key={key}>{labels.get(key) ?? key}</li>
           ))}
         </ul>
-        <Link href="/tax-settings" className="text-[13px] font-bold text-primary hover:underline">
+        <Link href="/tax-settings" className="text-body font-bold text-primary hover:underline">
           Open Tax Settings
         </Link>
       </Card>
@@ -53,12 +53,12 @@ function MissingTaxSettings() {
         subtitle="Pay runs are refused until your organisation has entered these figures"
         action={<Badge tone="warn">{data.missing.length} missing</Badge>}
       />
-      <ul className="mb-3 list-disc space-y-1 pl-5 text-[13px] text-ink">
+      <ul className="mb-3 list-disc space-y-1 pl-5 text-body text-ink">
         {data.missing.map((key) => (
           <li key={key}>{labels.get(key) ?? key}</li>
         ))}
       </ul>
-      <Link href="/tax-settings" className="text-[13px] font-bold text-primary hover:underline">
+      <Link href="/tax-settings" className="text-body font-bold text-primary hover:underline">
         Open Tax Settings
       </Link>
     </Card>

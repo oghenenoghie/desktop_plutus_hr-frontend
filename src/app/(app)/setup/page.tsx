@@ -125,7 +125,7 @@ export default function SetupPage() {
               title="Country"
               subtitle="Decides which statutory rules and currency Plutus uses for this organisation"
             />
-            <dl className="mb-4 grid grid-cols-[110px_1fr] gap-y-2 text-[13px]">
+            <dl className="mb-4 grid grid-cols-[110px_1fr] gap-y-2 text-body">
               <dt className="text-ink-soft">Country</dt>
               <dd className="flex flex-wrap items-center gap-2 font-bold">
                 {organisation.data.country_name} ({organisation.data.country_code})
@@ -176,7 +176,7 @@ export default function SetupPage() {
                 />
               </div>
             ) : null}
-            <p id="org-country-help" className="mt-3 text-[12px] text-ink-soft">
+            <p id="org-country-help" className="mt-3 text-caption text-ink-soft">
               The country can change only before the first pay run or posted journal. Payroll runs
               only on approved tax rules; outside Nigeria, an admin also enters the figures the
               rules leave to each organisation under Tax Settings.
@@ -270,7 +270,7 @@ export default function SetupPage() {
                       key={state}
                       type="button"
                       onClick={() => toggleState(state)}
-                      className={`rounded-badge border px-3 py-[5px] text-[11px] font-bold uppercase tracking-[0.03em] transition-colors ${
+                      className={`rounded-badge border px-3 py-[5px] text-micro font-bold uppercase tracking-[0.03em] transition-colors ${
                         selected
                           ? "border-primary bg-primary text-white"
                           : "border-border bg-bg text-ink-soft hover:text-ink"

@@ -40,7 +40,7 @@ export default function UnionDuesPage() {
       <Card className="mb-6">
         <Label htmlFor="employee">Employee</Label>
         <div className="max-w-sm">
-          <EmployeePicker value={employeeId} onChange={setEmployeeId} />
+          <EmployeePicker id="employee" value={employeeId} onChange={setEmployeeId} />
         </div>
       </Card>
 

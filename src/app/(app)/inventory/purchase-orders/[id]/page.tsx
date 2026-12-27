@@ -112,7 +112,7 @@ export default function PurchaseOrderDetailPage({ params }: { params: Promise<{ 
               {receivable ? (
                 <Link
                   href={`/inventory/goods-receipts/new?po=${po.id}`}
-                  className="rounded-btn bg-primary px-[22px] py-[11px] text-[13px] font-extrabold text-white hover:bg-primary-dark"
+                  className="rounded-btn bg-primary px-[22px] py-[11px] text-body font-extrabold text-white hover:bg-primary-dark"
                 >
                   Receive goods
                 </Link>
@@ -177,7 +177,7 @@ export default function PurchaseOrderDetailPage({ params }: { params: Promise<{ 
                 <tr key={line.id}>
                   <Td>
                     <div className="font-bold">{line.item_sku}</div>
-                    <div className="text-[11px] text-ink-soft">
+                    <div className="text-micro text-ink-soft">
                       {line.item_name} · {ITEM_TYPE_LABELS[line.item_type]}
                     </div>
                   </Td>
@@ -226,7 +226,7 @@ export default function PurchaseOrderDetailPage({ params }: { params: Promise<{ 
                     <Td>
                       <StatusBadge status={receipt.status} />
                       {receipt.status === "draft" ? (
-                        <span className="ml-2 text-[12px] text-warn-ink">Not in stock until posted</span>
+                        <span className="ml-2 text-caption text-warn-ink">Not in stock until posted</span>
                       ) : null}
                     </Td>
                   </tr>

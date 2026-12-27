@@ -59,7 +59,7 @@ export default function InventorySettingsPage() {
           {settings.error ? <ErrorState message={settings.error} /> : null}
           {settings.data ? (
             <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex flex-col gap-1 text-[13px]">
+              <div className="flex flex-col gap-1 text-body">
                 <div>
                   Status:{" "}
                   <Badge tone={settings.data.enabled ? "good" : "neutral"}>
@@ -142,7 +142,7 @@ function AccountingCard({
       />
       <div className="flex flex-col gap-4">
         <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="text-[13px]">
+          <div className="text-body">
             Status:{" "}
             <Badge tone={settings.post_to_gl ? "good" : "warn"}>
               {settings.post_to_gl ? "Posting to the ledger" : "Not posting"}
@@ -178,7 +178,7 @@ function AccountingCard({
             ))}
           </tbody>
         </Table>
-        <p className="text-[12px] text-ink-soft">
+        <p className="text-caption text-ink-soft">
           These accounts are added to your chart of accounts automatically. A posting is refused, and nothing
           moves, if one of them has been deactivated or the date is on or before the accounting lock date.
         </p>
@@ -252,7 +252,7 @@ function OperationsCard({
               onChange={(e) => setTolerance(e.target.value)}
               disabled={!canManage}
             />
-            <p className="mt-1 text-[11px] text-ink-soft">
+            <p className="mt-1 text-micro text-ink-soft">
               How far above the ordered quantity a receipt may go. 0 means never more than ordered.
             </p>
           </div>
@@ -266,7 +266,7 @@ function OperationsCard({
               placeholder="No limit"
               disabled={!canManage}
             />
-            <p className="mt-1 text-[11px] text-ink-soft">
+            <p className="mt-1 text-micro text-ink-soft">
               Write-offs always need approval. Gains need it when worth this much or more
               {settings.adjustment_gain_approval_limit_minor === null
                 ? "; blank means gains never do."
@@ -274,7 +274,7 @@ function OperationsCard({
             </p>
           </div>
         </div>
-        <label className="flex items-center gap-2 text-[13px] text-ink">
+        <label className="flex items-center gap-2 text-body text-ink">
           <input
             type="checkbox"
             checked={issueApproval}
@@ -283,7 +283,7 @@ function OperationsCard({
           />
           Stock issues need approval before they are posted
         </label>
-        <label className="flex items-center gap-2 text-[13px] text-ink">
+        <label className="flex items-center gap-2 text-body text-ink">
           <input
             type="checkbox"
             checked={transferApproval}
@@ -442,7 +442,7 @@ function UnitModal({
             <option value="yes">Fractions allowed (kilograms, litres)</option>
           </Select>
           {unit ? (
-            <p className="mt-1 text-[11px] text-ink-soft">
+            <p className="mt-1 text-micro text-ink-soft">
               Can&apos;t change once the unit is used by an item or an adjustment.
             </p>
           ) : null}
@@ -637,7 +637,7 @@ function CategoryModal({
               </option>
             ))}
           </Select>
-          <p className="mt-1 text-[11px] text-ink-soft">
+          <p className="mt-1 text-micro text-ink-soft">
             The expense account debited when stock in this category is issued. Add accounts in Chart of
             Accounts.
           </p>

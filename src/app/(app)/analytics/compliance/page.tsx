@@ -26,7 +26,7 @@ function Compliance({ query, compareLabel }: { query: string; compareLabel: stri
     <SectionBody resource={resource} compareLabel={compareLabel} kpiCount={7}>
       {(data, refreshing) => (
         <div className="flex flex-col gap-4">
-          <p className="text-[12.5px] text-ink-soft">
+          <p className="text-caption text-ink-soft">
             Jurisdiction: <span className="font-bold text-ink">{data.country_name}</span>
           </p>
           <ChartGrid>

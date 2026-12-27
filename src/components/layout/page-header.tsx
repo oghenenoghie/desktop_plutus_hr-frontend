@@ -8,12 +8,12 @@ export function PageHeader({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="mb-7 flex flex-col items-start gap-4 border-b border-border/80 pb-5 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mb-6 flex flex-col items-start gap-4 border-b border-border/80 pb-5 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
-        <h1 className="text-xl font-semibold tracking-tight text-ink sm:text-[22px]">
+        <h1 className="text-page font-extrabold leading-tight tracking-tight text-ink text-balance">
           {title}
         </h1>
-        <p className="mt-1.5 max-w-3xl text-sm leading-6 text-ink-soft">
+        <p className="mt-1.5 max-w-3xl text-body font-semibold leading-6 text-ink-soft">
           {subtitle}
         </p>
       </div>

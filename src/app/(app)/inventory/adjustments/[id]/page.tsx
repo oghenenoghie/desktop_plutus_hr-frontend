@@ -177,7 +177,7 @@ export default function StockAdjustmentDetailPage({ params }: { params: Promise<
 
       <div className="flex flex-col gap-6">
         <Card>
-          <div className="grid grid-cols-2 gap-4 text-[13px] sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-4 text-body sm:grid-cols-4">
             <Field label="Status">
               <StatusBadge status={data.status} />
             </Field>
@@ -218,9 +218,9 @@ export default function StockAdjustmentDetailPage({ params }: { params: Promise<
                   <Td>{line.line_no}</Td>
                   <Td>
                     <div className="font-bold">{line.item_sku}</div>
-                    <div className="text-[11px] text-ink-soft">{line.item_name}</div>
+                    <div className="text-micro text-ink-soft">{line.item_name}</div>
                     {line.lot_number ? (
-                      <div className="text-[11px] text-ink-soft">
+                      <div className="text-micro text-ink-soft">
                         Lot {line.lot_number}
                         {line.expiry_date ? ` · expires ${formatDate(line.expiry_date)}` : ""}
                       </div>
@@ -230,7 +230,7 @@ export default function StockAdjustmentDetailPage({ params }: { params: Promise<
                     <span className={Number(line.quantity) > 0 ? "font-bold text-good-ink" : "font-bold text-bad"}>
                       {formatSignedQuantity(line.quantity)}
                     </span>{" "}
-                    <span className="text-[11px] text-ink-soft">{line.unit_code}</span>
+                    <span className="text-micro text-ink-soft">{line.unit_code}</span>
                   </Td>
                   <Td align="right">{formatQuantity(line.quantity_base)}</Td>
                   {showCost ? (
@@ -301,7 +301,7 @@ export default function StockAdjustmentDetailPage({ params }: { params: Promise<
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <div className="text-[11px] font-bold uppercase tracking-[0.03em] text-ink-soft">{label}</div>
+      <div className="text-micro font-bold uppercase tracking-[0.03em] text-ink-soft">{label}</div>
       <div className="mt-1 text-ink">{children}</div>
     </div>
   );
@@ -336,7 +336,7 @@ function ReverseModal({
   return (
     <Modal title={`Reverse ${adjustment.adjustment_number}`} onClose={onClose}>
       <form onSubmit={onSubmit} className="flex flex-1 flex-col gap-4">
-        <p className="text-[13px] text-ink-soft">
+        <p className="text-body text-ink-soft">
           Reversal writes compensating stock movements dated today. The original movements stay in the
           ledger. Stock this adjustment removed comes back at the value it left at; stock it added leaves
           at today&apos;s average cost. It can&apos;t be reversed if that stock has already been used.

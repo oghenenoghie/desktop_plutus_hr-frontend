@@ -60,19 +60,19 @@ export default function RecruitmentPage() {
 
       <section aria-label="Recruitment overview" className="grid gap-3 sm:grid-cols-3">
         <Card className="p-4">
-          <p className="text-[11px] font-bold uppercase tracking-[0.03em] text-ink-soft">Total postings</p>
+          <p className="text-micro font-bold uppercase tracking-[0.03em] text-ink-soft">Total postings</p>
           <p className="mt-2 text-2xl font-extrabold tabular-nums text-ink">{postings.length}</p>
-          <p className="mt-1 text-[12px] text-ink-soft">All recorded vacancies</p>
+          <p className="mt-1 text-caption text-ink-soft">All recorded vacancies</p>
         </Card>
         <Card className="p-4">
-          <p className="text-[11px] font-bold uppercase tracking-[0.03em] text-ink-soft">Open postings</p>
+          <p className="text-micro font-bold uppercase tracking-[0.03em] text-ink-soft">Open postings</p>
           <p className="mt-2 text-2xl font-extrabold tabular-nums text-ink">{openCount}</p>
-          <p className="mt-1 text-[12px] text-ink-soft">Currently accepting candidates</p>
+          <p className="mt-1 text-caption text-ink-soft">Currently accepting candidates</p>
         </Card>
         <Card className="p-4">
-          <p className="text-[11px] font-bold uppercase tracking-[0.03em] text-ink-soft">Closed postings</p>
+          <p className="text-micro font-bold uppercase tracking-[0.03em] text-ink-soft">Closed postings</p>
           <p className="mt-2 text-2xl font-extrabold tabular-nums text-ink">{closedCount}</p>
-          <p className="mt-1 text-[12px] text-ink-soft">No longer accepting candidates</p>
+          <p className="mt-1 text-caption text-ink-soft">No longer accepting candidates</p>
         </Card>
       </section>
 
@@ -97,7 +97,7 @@ export default function RecruitmentPage() {
               <option value="open">Open</option>
               <option value="closed">Closed</option>
             </Select>
-            <span className="whitespace-nowrap text-[12px] font-bold text-ink-soft" aria-live="polite">
+            <span className="whitespace-nowrap text-caption font-bold text-ink-soft" aria-live="polite">
               {filteredPostings.length} of {postings.length} postings
             </span>
             {search || statusFilter !== "all" ? (
@@ -119,8 +119,8 @@ export default function RecruitmentPage() {
       <Card>
         <div className="mb-4 flex items-center justify-between gap-3">
           <div>
-            <h2 className="text-[14px] font-extrabold text-ink">Job postings</h2>
-            <p className="mt-1 text-[12px] text-ink-soft">Select a vacancy to review its candidates and hiring status.</p>
+            <h2 className="text-body font-extrabold text-ink">Job postings</h2>
+            <p className="mt-1 text-caption text-ink-soft">Select a vacancy to review its candidates and hiring status.</p>
           </div>
         </div>
         {jobPostings.loading ? <LoadingState /> : null}

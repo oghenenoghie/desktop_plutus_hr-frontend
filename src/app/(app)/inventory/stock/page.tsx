@@ -107,14 +107,14 @@ export default function StockOnHandPage() {
                     <Td>{row.item_name}</Td>
                     <Td>
                       <div>{row.warehouse_code}</div>
-                      <div className="text-[11px] text-ink-soft">{row.warehouse_name}</div>
+                      <div className="text-micro text-ink-soft">{row.warehouse_name}</div>
                     </Td>
                     <Td align="right">
                       <div className="flex items-center justify-end gap-2">
                         {Number(row.quantity) === 0 ? <Badge tone="bad">Out</Badge> : null}
                         {isLowStock(row.quantity, row.reorder_level) ? <Badge tone="warn">Low</Badge> : null}
                         <span className="font-bold">{formatQuantity(row.quantity)}</span>
-                        <span className="text-[11px] text-ink-soft">{row.base_unit_code}</span>
+                        <span className="text-micro text-ink-soft">{row.base_unit_code}</span>
                       </div>
                     </Td>
                     <Td align="right">{formatQuantity(row.reorder_level)}</Td>
@@ -176,7 +176,7 @@ function LotStockCard({ warehouseId }: { warehouseId: string }) {
             <tr key={`${row.lot_id}-${row.warehouse_id}`}>
               <Td>
                 <div className="font-bold">{row.sku}</div>
-                <div className="text-[11px] text-ink-soft">{row.item_name}</div>
+                <div className="text-micro text-ink-soft">{row.item_name}</div>
               </Td>
               <Td>{row.lot_number}</Td>
               <Td>
@@ -189,7 +189,7 @@ function LotStockCard({ warehouseId }: { warehouseId: string }) {
               </Td>
               <Td>{row.warehouse_code}</Td>
               <Td align="right">
-                {formatQuantity(row.quantity)} <span className="text-[11px] text-ink-soft">{row.base_unit_code}</span>
+                {formatQuantity(row.quantity)} <span className="text-micro text-ink-soft">{row.base_unit_code}</span>
               </Td>
               {showValues ? (
                 <Td align="right">

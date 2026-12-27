@@ -94,7 +94,7 @@ export function VatFields({
             </option>
           ))}
         </Select>
-        {choice.error ? <p className="mt-1 text-[11px] text-bad">{choice.error}</p> : null}
+        {choice.error ? <p className="mt-1 text-micro text-bad">{choice.error}</p> : null}
       </div>
       {choice.treatment === "other" ? (
         <div className="grid grid-cols-[1fr_120px] gap-3">
@@ -120,11 +120,11 @@ export function VatFields({
               required
             />
           </div>
-          <p className="col-span-2 -mt-1 text-[11px] text-ink-soft">{otherHint}</p>
+          <p className="col-span-2 -mt-1 text-micro text-ink-soft">{otherHint}</p>
         </div>
       ) : null}
       {netMinor > 0 ? (
-        <dl className="grid grid-cols-[1fr_auto] gap-y-1 rounded-panel border border-border bg-bg px-3 py-2 text-[13px]">
+        <dl className="grid grid-cols-[1fr_auto] gap-y-1 rounded-panel border border-border bg-bg px-3 py-2 text-body">
           <dt className="text-ink-soft">Amount before VAT</dt>
           <dd className="text-right font-bold">{formatMoney(netMinor)}</dd>
           <dt className="text-ink-soft">{choice.label}</dt>

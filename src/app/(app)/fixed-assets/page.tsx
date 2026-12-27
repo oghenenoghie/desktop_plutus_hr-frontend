@@ -142,7 +142,7 @@ export default function FixedAssetsPage() {
             role="tab"
             aria-selected={register === value}
             onClick={() => setRegister(value)}
-            className={`rounded-md px-3 py-1.5 text-[13px] font-bold ${register === value ? "bg-ink text-white" : "bg-surface text-ink-soft hover:text-ink"}`}
+            className={`rounded-md px-3 py-1.5 text-body font-bold ${register === value ? "bg-ink text-white" : "bg-surface text-ink-soft hover:text-ink"}`}
           >
             {label}
           </button>
@@ -192,12 +192,12 @@ export default function FixedAssetsPage() {
             <tbody>
               {shown.map((asset) => (
                 <tr key={asset.id}>
-                  <Td className="font-mono text-[12px]">{asset.asset_tag}</Td>
+                  <Td className="font-mono text-caption">{asset.asset_tag}</Td>
                   <Td className="font-bold">{asset.name}</Td>
                   <Td>
                     {asset.asset_category_id ? (categoriesById.get(asset.asset_category_id)?.name ?? "—") : asset.category ? titleCase(asset.category) : "—"}
                   </Td>
-                  <Td className="text-[12px]">
+                  <Td className="text-caption">
                     {asset.depreciation_method ? methodSummary(asset) : "—"}
                     {asset.lease_term_months ? <div className="text-ink-soft">Lease term {asset.lease_term_months} months</div> : null}
                   </Td>
@@ -218,7 +218,7 @@ export default function FixedAssetsPage() {
                       type="button"
                       onClick={() => setViewingHistory(asset)}
                       aria-label={`History of ${asset.asset_tag}`}
-                      className="mt-1 cursor-pointer text-[11px] font-bold text-primary underline-offset-2 hover:underline"
+                      className="mt-1 cursor-pointer text-micro font-bold text-primary underline-offset-2 hover:underline"
                     >
                       History
                     </button>
@@ -391,7 +391,7 @@ function DepreciationHistoryModal({ asset, onClose }: { asset: FixedAsset; onClo
 
   return (
     <Modal title={`Depreciation History — ${asset.asset_tag}`} onClose={onClose}>
-      <p className="mb-3 text-[13px] font-bold text-ink">{asset.name}</p>
+      <p className="mb-3 text-body font-bold text-ink">{asset.name}</p>
       <dl className="mb-5 grid grid-cols-3 gap-3">
         {[
           ["Cost", asset.cost_minor],
@@ -399,13 +399,13 @@ function DepreciationHistoryModal({ asset, onClose }: { asset: FixedAsset; onClo
           ["Book value", asset.book_value_minor],
         ].map(([label, minor]) => (
           <div key={label}>
-            <dt className="text-[11px] font-bold uppercase tracking-[0.03em] text-ink-soft">{label}</dt>
-            <dd className="mt-1 text-[14px] font-extrabold text-ink">{formatMoney(Number(minor))}</dd>
+            <dt className="text-micro font-bold uppercase tracking-[0.03em] text-ink-soft">{label}</dt>
+            <dd className="mt-1 text-body font-extrabold text-ink">{formatMoney(Number(minor))}</dd>
           </div>
         ))}
       </dl>
       {asset.status === "disposed" ? (
-        <p className="mb-4 text-[12px] text-ink-soft">
+        <p className="mb-4 text-caption text-ink-soft">
           Disposed {formatDate(asset.disposed_at)}: its cost and accumulated depreciation were taken off the books
           then.
         </p>
@@ -432,7 +432,7 @@ function DepreciationHistoryModal({ asset, onClose }: { asset: FixedAsset; onClo
                 <Td>
                   <div className="font-bold">{EVENT_LABELS[event.kind]}</div>
                   {event.kind !== "depreciation" ? (
-                    <div className="text-[11px] text-ink-soft">{event.description}</div>
+                    <div className="text-micro text-ink-soft">{event.description}</div>
                   ) : null}
                 </Td>
                 <Td align="right" className="whitespace-nowrap">
@@ -447,7 +447,7 @@ function DepreciationHistoryModal({ asset, onClose }: { asset: FixedAsset; onClo
         </Table>
       ) : null}
       {history.data && unexplained !== 0 ? (
-        <p role="note" className="mt-4 rounded-panel bg-warn-tint px-3 py-2.5 text-[12px] text-warn-ink">
+        <p role="note" className="mt-4 rounded-panel bg-warn-tint px-3 py-2.5 text-caption text-warn-ink">
           {unexplained > 0
             ? `${formatMoney(unexplained)} of this asset's accumulated depreciation was recorded without a posting this history can trace, for example when the asset was brought in from another system.`
             : `The postings above come to ${formatMoney(-unexplained)} more than this asset's accumulated depreciation.`}
@@ -566,7 +566,7 @@ function RevalueFixedAssetModal({
   return (
     <Modal title={`Revalue ${asset.name}`} onClose={onClose}>
       <form onSubmit={onSubmit} className="flex flex-1 flex-col gap-4">
-        <p className="text-[13px] text-ink-soft">
+        <p className="text-body text-ink-soft">
           Current book value: <span className="font-bold text-ink">{formatMoney(asset.book_value_minor)}</span>.
           Resets accumulated depreciation and posts the difference to a revaluation surplus/loss account.
         </p>
@@ -891,7 +891,7 @@ function NewFixedAssetModal({ onClose, onCreated }: { onClose: () => void; onCre
             <option value="opening">Already owned before Plutus — opening balance</option>
             <option value="leased">Leased — right of use, against a lease liability</option>
           </Select>
-          <p id="acquisitionSourceHint" className="mt-1 text-[11px] text-ink-soft">
+          <p id="acquisitionSourceHint" className="mt-1 text-micro text-ink-soft">
             {alreadyOwned
               ? "No cash is posted: the asset comes on at cost, less the depreciation it has already built up, against what paid for it (below)."
               : isLeased
@@ -916,7 +916,7 @@ function NewFixedAssetModal({ onClose, onCreated }: { onClose: () => void; onCre
               ))}
               <option value="">Not known yet — hold in Opening Balance Equity</option>
             </Select>
-            <p id="openingFundingHint" className="mt-1 text-[11px] text-ink-soft">
+            <p id="openingFundingHint" className="mt-1 text-micro text-ink-soft">
               Every asset is paid for by the owners or by borrowing. Its book value goes to that account, so the
               balance sheet shows it in Share Capital or as a loan rather than as a reserve.
             </p>
@@ -1000,7 +1000,7 @@ function NewFixedAssetModal({ onClose, onCreated }: { onClose: () => void; onCre
             </div>
           ) : null}
         </div>
-        <p id="depreciationRateHint" className="-mt-2 text-[11px] text-ink-soft">
+        <p id="depreciationRateHint" className="-mt-2 text-micro text-ink-soft">
           {method === "reducing_balance"
             ? "The rate is applied each year to the net book value at the start of the year."
             : method === "write_off"
@@ -1032,7 +1032,7 @@ function NewFixedAssetModal({ onClose, onCreated }: { onClose: () => void; onCre
             />
             <p
               id="openingDepreciationHint"
-              className={`mt-1 text-[11px] ${openingDepreciationError ? "font-bold text-bad" : "text-ink-soft"}`}
+              className={`mt-1 text-micro ${openingDepreciationError ? "font-bold text-bad" : "text-ink-soft"}`}
             >
               {openingDepreciationError ??
                 (cost !== ""
@@ -1134,7 +1134,7 @@ function DisposeFixedAssetModal({
   return (
     <Modal title={`Dispose ${asset.name}`} onClose={onClose}>
       <form onSubmit={onSubmit} className="flex flex-1 flex-col gap-4">
-        <p className="text-[13px] text-ink-soft">
+        <p className="text-body text-ink-soft">
           Current book value: <span className="font-bold text-ink">{formatMoney(asset.book_value_minor)}</span>.
           Any difference between proceeds and book value posts as a gain or loss.
         </p>

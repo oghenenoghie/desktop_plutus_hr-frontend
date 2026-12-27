@@ -27,14 +27,14 @@ export function Tabs({
               role="tab"
               aria-selected={isActive}
               onClick={() => setActiveId(tab.id)}
-              className={`flex items-center gap-1.5 border-b-2 px-3 py-2.5 text-[13px] font-bold transition-colors ${
+              className={`flex items-center gap-1.5 border-b-2 min-h-11 px-3 py-2.5 text-body font-extrabold transition-colors ${
                 isActive ? "border-primary text-ink" : "border-transparent text-ink-soft hover:text-ink"
               }`}
             >
               {tab.label}
               {typeof tab.badge === "number" && tab.badge > 0 && (
                 <span
-                  className={`rounded-badge px-[7px] py-[1px] text-[11px] font-extrabold ${
+                  className={`rounded-badge px-[7px] py-[1px] text-micro font-extrabold ${
                     isActive ? "bg-primary-tint text-primary-dark" : "border border-border text-ink-soft"
                   }`}
                 >

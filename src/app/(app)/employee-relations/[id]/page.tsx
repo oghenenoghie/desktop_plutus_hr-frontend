@@ -78,20 +78,20 @@ export default function DisciplinaryCaseDetailPage({
                 {disciplinaryCase.data.status.replace(/_/g, " ")}
               </Badge>
               {disciplinaryCase.data.reported_by_id ? (
-                <span className="text-[12px] text-ink-soft">
+                <span className="text-caption text-ink-soft">
                   Reported by {employeesById.get(disciplinaryCase.data.reported_by_id)?.full_name ?? "—"}
                 </span>
               ) : null}
             </div>
-            <p className="mt-3 whitespace-pre-wrap text-[13px] text-ink-soft">
+            <p className="mt-3 whitespace-pre-wrap text-body text-ink-soft">
               {disciplinaryCase.data.description}
             </p>
             {disciplinaryCase.data.action_taken ? (
               <div className="mt-4">
-                <div className="text-[11px] font-bold uppercase tracking-[0.03em] text-ink-soft">
+                <div className="text-micro font-bold uppercase tracking-[0.03em] text-ink-soft">
                   Action Taken
                 </div>
-                <p className="mt-1 text-[13px] text-ink-soft">
+                <p className="mt-1 text-body text-ink-soft">
                   {titleCase(disciplinaryCase.data.action_taken)}
                   {disciplinaryCase.data.resolution_date
                     ? ` · ${formatDate(disciplinaryCase.data.resolution_date)}`
@@ -101,10 +101,10 @@ export default function DisciplinaryCaseDetailPage({
             ) : null}
             {disciplinaryCase.data.resolution_notes ? (
               <div className="mt-4">
-                <div className="text-[11px] font-bold uppercase tracking-[0.03em] text-ink-soft">
+                <div className="text-micro font-bold uppercase tracking-[0.03em] text-ink-soft">
                   Resolution Notes
                 </div>
-                <p className="mt-1 whitespace-pre-wrap text-[13px] text-ink-soft">
+                <p className="mt-1 whitespace-pre-wrap text-body text-ink-soft">
                   {disciplinaryCase.data.resolution_notes}
                 </p>
               </div>

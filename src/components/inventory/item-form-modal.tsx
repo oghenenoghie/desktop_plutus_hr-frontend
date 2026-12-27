@@ -184,7 +184,7 @@ export function ItemFormModal({
           <Label htmlFor="item-name">Name</Label>
           <Input id="item-name" value={name} onChange={(event) => setName(event.target.value)} maxLength={255} required />
         </div>
-        <p className="-mt-2 text-[11px] text-ink-soft">
+        <p className="-mt-2 text-micro text-ink-soft">
           Stock and consumable items hold stock; non-stock items and services don&apos;t.
           {item ? " Type and base unit are fixed once the item has stock history." : ""}
         </p>
@@ -250,7 +250,7 @@ export function ItemFormModal({
                 </Select>
               </div>
             </div>
-            <p className="mt-2 text-[11px] text-ink-soft">
+            <p className="mt-2 text-micro text-ink-soft">
               Group items into as many categories as the business has product lines. Inventory Settings lists them all,
               with the expense account each one&apos;s issues are charged to.
             </p>
@@ -329,7 +329,7 @@ export function ItemFormModal({
         </div>
         {holdsStock ? (
           <div className="flex flex-col gap-2">
-            <label className="flex items-center gap-2 text-[13px] text-ink">
+            <label className="flex items-center gap-2 text-body text-ink">
               <input
                 id="item-track-lots"
                 type="checkbox"
@@ -341,7 +341,7 @@ export function ItemFormModal({
               />
               Track lot (batch) numbers
             </label>
-            <label className="flex items-center gap-2 text-[13px] text-ink">
+            <label className="flex items-center gap-2 text-body text-ink">
               <input
                 id="item-track-expiry"
                 type="checkbox"
@@ -351,7 +351,7 @@ export function ItemFormModal({
               />
               Record an expiry date for each lot
             </label>
-            <p className="text-[11px] text-ink-soft">
+            <p className="text-micro text-ink-soft">
               Stock is then received and counted by lot, issued first-expiry-first-out, and expired lots are never
               issued. These can&apos;t change once the item has stock movements.
             </p>

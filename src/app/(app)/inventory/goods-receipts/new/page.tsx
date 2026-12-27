@@ -78,7 +78,7 @@ function ChooseOrder({ selected, onSelect }: { selected: string; onSelect: (id: 
       {orders.length === 0 && !selected ? (
         <div className="pb-6 text-center">
           <EmptyState label="No purchase orders are waiting for goods. Approve a purchase order first, then receive its goods here." />
-          <Link href="/inventory/purchase-orders" className="text-[13px] font-bold text-primary hover:underline">
+          <Link href="/inventory/purchase-orders" className="text-body font-bold text-primary hover:underline">
             Go to Purchase Orders
           </Link>
         </div>

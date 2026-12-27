@@ -170,6 +170,12 @@ export default function LoginPage() {
             Set up your workspace
           </Link>
         </p>
+        <p className="mt-2 text-center text-caption text-ink-soft">
+          Trouble signing in?{" "}
+          <Link href="/contact" className="font-bold text-primary hover:underline">
+            Contact us
+          </Link>
+        </p>
       </div>
     </div>
   );

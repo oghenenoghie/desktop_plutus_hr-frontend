@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useMemo, useState } from "react";
-import { Building2, ChevronDown, ExternalLink, Headset, LogOut, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
+import { Building2, ChevronDown, ExternalLink, Headset, LogOut, PanelLeftClose, PanelLeftOpen, Phone, X } from "lucide-react";
 
 import { NAV_ICONS, sectionIcon } from "@/components/layout/nav-icons";
 import {
@@ -276,6 +276,10 @@ function OrgCard({ orgName, role }: { orgName: string; role: Role }) {
 function ExpandedFooter({ onSignOut }: { onSignOut: () => void }) {
   return (
     <div className="space-y-0.5 border-t border-white/15 p-3">
+      <Link href="/contact" className={cn(ROW, IDLE)}>
+        <Phone size={18} strokeWidth={2.25} aria-hidden="true" className="shrink-0" />
+        Contact us
+      </Link>
       <a href={HELP_URL} target="_blank" rel="noreferrer" className={cn(ROW, IDLE)}>
         <Headset size={18} strokeWidth={2.25} aria-hidden="true" className="shrink-0" />
         <span className="flex-1">Help and guides</span>
@@ -354,6 +358,11 @@ export function Sidebar({ role, access, orgName, onSignOut }: SidebarProps) {
 
         {rail ? (
           <div className="space-y-1 border-t border-white/15 py-3">
+            <RailTip label="Contact us">
+              <Link href="/contact" aria-label="Contact us" className={cn(RAIL_BUTTON, IDLE)}>
+                <Phone size={20} strokeWidth={2.25} aria-hidden="true" />
+              </Link>
+            </RailTip>
             <RailTip label="Help and guides">
               <a
                 href={HELP_URL}

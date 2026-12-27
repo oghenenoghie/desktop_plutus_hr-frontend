@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Bell, ChevronDown, LogOut, Settings2, ShieldCheck } from "lucide-react";
+import { Bell, ChevronDown, LogOut, Phone, Settings2, ShieldCheck } from "lucide-react";
 
 import { Avatar } from "@/components/ui/avatar";
 import {
@@ -63,7 +63,13 @@ export function UserMenu() {
             </Link>
           </DropdownMenuItem>
         ))}
-        {links.length > 0 ? <DropdownMenuSeparator /> : null}
+        <DropdownMenuItem asChild>
+          <Link href="/contact">
+            <Phone strokeWidth={2.25} aria-hidden="true" />
+            Contact us
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
         <DropdownMenuItem tone="bad" onSelect={logout}>
           <LogOut strokeWidth={2.25} aria-hidden="true" />
           Sign out

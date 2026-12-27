@@ -169,6 +169,23 @@ test("the account menu opens settings, and notifications close on Escape", async
   await expect(page).toHaveURL(/\/setup$/);
 });
 
+test("Contact us shows the developer's phone and email, signed in or not", async ({ context, page }) => {
+  await page.goto("/login");
+  await page.getByRole("link", { name: "Contact us" }).click();
+  await expect(page).toHaveURL(/\/contact$/);
+  await expect(page.getByRole("link", { name: "info@plutusng.com" })).toHaveAttribute("href", "mailto:info@plutusng.com");
+  await expect(page.locator('a[href^="tel:+"]')).toHaveCount(3);
+  await expect(page.getByRole("link", { name: "Back to sign in" })).toBeVisible();
+
+  await signIn(context, "employee");
+  await page.goto("/me");
+  await page.getByRole("button", { name: "Account menu for Ada Obi" }).click();
+  await page.getByRole("menuitem", { name: "Contact us" }).click();
+  await expect(page.getByRole("heading", { name: "Contact Plutus Technologies" })).toBeVisible();
+  await page.getByRole("link", { name: "Back to Plutus" }).click();
+  await expect(page).toHaveURL(/\/me$/);
+});
+
 test("an employee's own page has an account menu and no admin menu", async ({ context, page }) => {
   await signIn(context, "employee");
   await page.goto("/me");

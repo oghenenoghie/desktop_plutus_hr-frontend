@@ -280,7 +280,7 @@ export function Field({
   children: React.ReactNode;
 }) {
   const heading = (
-    <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-[0.03em] text-ink-soft">
+    <span className="mb-1.5 block text-micro font-bold uppercase tracking-[0.03em] text-ink-soft">
       {label}
       {required ? " *" : ""}
     </span>
@@ -298,7 +298,7 @@ export function Field({
           {children}
         </label>
       )}
-      {hint ? <div className="mt-1 text-[11px] text-ink-soft">{hint}</div> : null}
+      {hint ? <div className="mt-1 text-micro text-ink-soft">{hint}</div> : null}
     </div>
   );
 }

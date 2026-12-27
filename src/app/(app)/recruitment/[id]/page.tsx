@@ -83,13 +83,13 @@ export default function JobPostingDetailPage({ params }: { params: Promise<{ id:
           <Card className="mb-6">
             <div className="flex items-center gap-3">
               <StatusBadge status={posting.data.status} />
-              <span className="text-[12px] text-ink-soft">
+              <span className="text-caption text-ink-soft">
                 Opened {formatDate(posting.data.opened_date)}
                 {posting.data.closed_date ? ` · Closed ${formatDate(posting.data.closed_date)}` : ""}
               </span>
             </div>
             {posting.data.description ? (
-              <p className="mt-3 whitespace-pre-wrap text-[13px] text-ink-soft">{posting.data.description}</p>
+              <p className="mt-3 whitespace-pre-wrap text-body text-ink-soft">{posting.data.description}</p>
             ) : null}
           </Card>
 

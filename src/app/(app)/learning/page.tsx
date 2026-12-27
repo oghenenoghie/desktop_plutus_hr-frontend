@@ -44,19 +44,19 @@ export default function LearningPage() {
 
       <section aria-label="Learning catalogue overview" className="grid gap-3 sm:grid-cols-3">
         <Card className="p-4">
-          <p className="text-[11px] font-bold uppercase tracking-[0.03em] text-ink-soft">Total courses</p>
+          <p className="text-micro font-bold uppercase tracking-[0.03em] text-ink-soft">Total courses</p>
           <p className="mt-2 text-2xl font-extrabold tabular-nums text-ink">{courseList.length}</p>
-          <p className="mt-1 text-[12px] text-ink-soft">Courses in the catalogue</p>
+          <p className="mt-1 text-caption text-ink-soft">Courses in the catalogue</p>
         </Card>
         <Card className="p-4">
-          <p className="text-[11px] font-bold uppercase tracking-[0.03em] text-ink-soft">Providers recorded</p>
+          <p className="text-micro font-bold uppercase tracking-[0.03em] text-ink-soft">Providers recorded</p>
           <p className="mt-2 text-2xl font-extrabold tabular-nums text-ink">{providerCount}</p>
-          <p className="mt-1 text-[12px] text-ink-soft">Distinct named providers</p>
+          <p className="mt-1 text-caption text-ink-soft">Distinct named providers</p>
         </Card>
         <Card className="p-4">
-          <p className="text-[11px] font-bold uppercase tracking-[0.03em] text-ink-soft">Duration recorded</p>
+          <p className="text-micro font-bold uppercase tracking-[0.03em] text-ink-soft">Duration recorded</p>
           <p className="mt-2 text-2xl font-extrabold tabular-nums text-ink">{durationTrackedCount}</p>
-          <p className="mt-1 text-[12px] text-ink-soft">Courses with a defined duration</p>
+          <p className="mt-1 text-caption text-ink-soft">Courses with a defined duration</p>
         </Card>
       </section>
 
@@ -71,7 +71,7 @@ export default function LearningPage() {
             />
           </div>
           <div className="flex items-center justify-between gap-3 sm:justify-end">
-            <span className="whitespace-nowrap text-[12px] font-bold text-ink-soft" aria-live="polite">
+            <span className="whitespace-nowrap text-caption font-bold text-ink-soft" aria-live="polite">
               {filteredCourses.length} of {courseList.length} courses
             </span>
             {search ? (
@@ -85,8 +85,8 @@ export default function LearningPage() {
 
       <Card>
         <div className="mb-4">
-          <h2 className="text-[14px] font-extrabold text-ink">Course catalogue</h2>
-          <p className="mt-1 text-[12px] text-ink-soft">Open a course to manage enrollments, materials and assessments.</p>
+          <h2 className="text-body font-extrabold text-ink">Course catalogue</h2>
+          <p className="mt-1 text-caption text-ink-soft">Open a course to manage enrollments, materials and assessments.</p>
         </div>
         {courses.loading ? <LoadingState /> : null}
         {courses.error ? <ErrorState message={courses.error} /> : null}

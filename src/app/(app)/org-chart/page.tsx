@@ -85,8 +85,8 @@ function TreeItem({
       <div className="flex items-center gap-2.5 py-1.5">
         <Avatar name={employee.full_name} />
         <div>
-          <div className="text-[13px] font-bold text-ink">{employee.full_name}</div>
-          <div className="text-[11px] text-ink-soft">
+          <div className="text-body font-bold text-ink">{employee.full_name}</div>
+          <div className="text-micro text-ink-soft">
             {employee.job_title ?? employee.employee_number}
             {department ? ` · ${department.name}` : ""}
           </div>

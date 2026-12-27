@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { BadgeCheck, FilePenLine, HandCoins } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { PageHeader } from "@/components/layout/page-header";
@@ -9,11 +10,18 @@ import { StatusBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/data-state";
+import { SortTh, TablePager } from "@/components/ui/data-table";
+import { Input, Label } from "@/components/ui/input";
+import { KpiTile } from "@/components/ui/kpi-tile";
+import { Select } from "@/components/ui/select";
 import { Table, Td, Th, Thead } from "@/components/ui/table";
 import { payRunsApi } from "@/lib/api/endpoints";
 import { formatDate, formatMoney, titleCase } from "@/lib/format";
 import { useApiResource } from "@/lib/hooks";
 import { payRunStatusLabel } from "@/lib/pay-runs";
+import { useTableView } from "@/lib/table-view";
+import type { PayRun } from "@/lib/types";
+import { useIsPhone } from "@/lib/ui-preferences";
 
 export default function PayrollPage() {
   const router = useRouter();
@@ -34,6 +42,21 @@ export default function PayrollPage() {
   const reviewCount = runs.filter((run) => run.status === "validated").length;
   const unpaidCount = runs.filter((run) => run.status === "locked" && !run.disbursed_at).length;
 
+  const isPhone = useIsPhone();
+  const view = useTableView(filteredRuns, {
+    period: (run) => run.period_start,
+    frequency: (run) => titleCase(run.frequency),
+    employees: (run) => run.employee_count,
+    // Payslips are only written when a run is posted; before that there is
+    // no total to sort by.
+    gross: (run) => (run.locked_at ? run.gross_minor : null),
+    net: (run) => (run.locked_at ? run.net_minor : null),
+    status: (run) => payRunStatusLabel(run),
+    posted: (run) => run.locked_at,
+  });
+  const toggleFilter = (status: string) => setStatusFilter((current) => (current === status ? "all" : status));
+  const openLabel = (run: PayRun) => (run.status === "draft" || run.status === "validated" ? "Review & Post" : "View");
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -47,57 +70,62 @@ export default function PayrollPage() {
       <section aria-labelledby="payroll-workflow-overview" className="space-y-3">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h2 id="payroll-workflow-overview" className="text-sm font-bold text-ink">Run workflow</h2>
-            <p className="mt-0.5 text-xs text-ink-soft">Track each run from draft through validation, posting and payment.</p>
+            <h2 id="payroll-workflow-overview" className="text-title font-extrabold tracking-tight text-ink">Run workflow</h2>
+            <p className="mt-0.5 text-caption font-semibold text-ink-soft">Track each run from draft through validation, posting and payment.</p>
           </div>
-          <span className="text-xs text-ink-soft" aria-live="polite">{runs.length.toLocaleString("en-NG")} total runs</span>
+          <span className="text-caption font-semibold text-ink-soft" aria-live="polite">{runs.length.toLocaleString("en-NG")} total runs</span>
         </div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        {[
-          { label: "Draft runs", value: draftCount, note: "Awaiting validation" },
-          { label: "Ready to post", value: reviewCount, note: "Validated runs" },
-          { label: "Awaiting payment", value: unpaidCount, note: "Posted, not marked paid" },
-        ].map((item) => (
-          <button
-            key={item.label}
-            type="button"
-            aria-pressed={statusFilter === (item.label === "Draft runs" ? "draft" : item.label === "Ready to post" ? "validated" : "awaiting_payment")}
-            onClick={() => setStatusFilter((current) => {
-              const next = item.label === "Draft runs" ? "draft" : item.label === "Ready to post" ? "validated" : "awaiting_payment";
-              return current === next ? "all" : next;
-            })}
-            className={`rounded-panel border px-4 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${statusFilter === (item.label === "Draft runs" ? "draft" : item.label === "Ready to post" ? "validated" : "awaiting_payment") ? "border-primary bg-primary/5" : "border-border bg-surface hover:border-primary/40"}`}
-          >
-            <div className="text-[11px] font-bold uppercase tracking-[0.03em] text-ink-soft">{item.label}</div>
-            <div className="mt-1 text-2xl font-extrabold tabular-nums">{payRuns.loading ? "—" : item.value.toLocaleString("en-NG")}</div>
-            <div className="mt-1 text-xs text-ink-soft">{item.note}</div>
-          </button>
-        ))}
+          <KpiTile
+            icon={FilePenLine}
+            label="Draft runs"
+            value={payRuns.data ? draftCount.toLocaleString("en-NG") : "—"}
+            caption="Awaiting validation"
+            pressed={statusFilter === "draft"}
+            onPress={() => toggleFilter("draft")}
+          />
+          <KpiTile
+            icon={BadgeCheck}
+            label="Ready to post"
+            value={payRuns.data ? reviewCount.toLocaleString("en-NG") : "—"}
+            caption="Validated runs"
+            pressed={statusFilter === "validated"}
+            onPress={() => toggleFilter("validated")}
+          />
+          <KpiTile
+            icon={HandCoins}
+            label="Awaiting payment"
+            value={payRuns.data ? unpaidCount.toLocaleString("en-NG") : "—"}
+            caption="Posted, not marked paid"
+            attention={unpaidCount > 0}
+            pressed={statusFilter === "awaiting_payment"}
+            onPress={() => toggleFilter("awaiting_payment")}
+          />
         </div>
       </section>
 
       <Card>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
           <div>
-            <h2 className="text-sm font-bold text-ink">Pay run register</h2>
-            <p className="mt-0.5 text-xs text-ink-soft">Search, review and open a payroll cycle.</p>
+            <h2 className="text-title font-extrabold tracking-tight text-ink">Pay run register</h2>
+            <p className="mt-0.5 text-caption font-semibold text-ink-soft">Search, review and open a payroll cycle.</p>
           </div>
           {(search || statusFilter !== "all") ? <Button size="sm" variant="ghost" onClick={() => { setSearch(""); setStatusFilter("all"); }}>Clear filters</Button> : null}
         </div>
         <div className="mb-4 grid grid-cols-1 gap-3 border-b border-border pb-4 sm:grid-cols-[minmax(220px,1fr)_190px]">
           <div>
-            <label htmlFor="payroll-search" className="mb-1.5 block text-[11px] font-bold uppercase tracking-[0.03em] text-ink-soft">Find a pay run</label>
-            <input id="payroll-search" type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search frequency, period or status" className="w-full rounded-panel border border-border bg-surface px-[13px] py-[11px] text-[13px] text-ink outline-none placeholder:text-ink-soft focus:border-primary" />
+            <Label htmlFor="payroll-search">Find a pay run</Label>
+            <Input id="payroll-search" type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search frequency, period or status" />
           </div>
           <div>
-            <label htmlFor="payroll-status" className="mb-1.5 block text-[11px] font-bold uppercase tracking-[0.03em] text-ink-soft">Run status</label>
-            <select id="payroll-status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className="w-full rounded-panel border border-border bg-surface px-[13px] py-[11px] text-[13px] text-ink outline-none focus:border-primary">
+            <Label htmlFor="payroll-status">Run status</Label>
+            <Select id="payroll-status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
               <option value="all">All statuses</option>
               <option value="awaiting_payment">Awaiting payment</option>
               {[...new Set(runs.map((run) => run.status))].sort().map((status) => <option key={status} value={status}>{titleCase(status)}</option>)}
-            </select>
+            </Select>
           </div>
-          <p className="text-xs text-ink-soft sm:col-span-2" aria-live="polite">Showing {filteredRuns.length.toLocaleString("en-NG")} of {runs.length.toLocaleString("en-NG")} pay runs</p>
+          <p className="text-caption font-semibold text-ink-soft sm:col-span-2" aria-live="polite">Showing {filteredRuns.length.toLocaleString("en-NG")} of {runs.length.toLocaleString("en-NG")} pay runs</p>
         </div>
         {payRuns.loading ? <LoadingState /> : null}
         {payRuns.error ? <ErrorState message={payRuns.error} /> : null}
@@ -107,24 +135,57 @@ export default function PayrollPage() {
         {payRuns.data && runs.length > 0 && filteredRuns.length === 0 ? (
           <EmptyState label="No pay runs match these filters. Try another search or select all statuses." />
         ) : null}
-        {payRuns.data && filteredRuns.length > 0 ? (
+        {payRuns.data && filteredRuns.length > 0 && isPhone ? (
+          <ul className="divide-y divide-border">
+            {view.rows.map((run) => (
+              <li key={run.id} className="py-4 first:pt-0">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="text-title font-extrabold leading-tight">
+                      {formatDate(run.period_start)} – {formatDate(run.period_end)}
+                    </div>
+                    <div className="mt-0.5 text-caption font-semibold text-ink-soft">
+                      {titleCase(run.frequency)} · {run.employee_count} employee{run.employee_count === 1 ? "" : "s"}
+                    </div>
+                  </div>
+                  <StatusBadge status={run.status} label={payRunStatusLabel(run)} />
+                </div>
+                <div className="mt-3 flex items-end justify-between gap-3">
+                  <div className="text-body font-extrabold">
+                    {run.locked_at ? (
+                      <>
+                        {formatMoney(run.net_minor)} <span className="font-semibold text-ink-soft">net</span>
+                      </>
+                    ) : (
+                      <span className="font-semibold text-ink-soft">Not posted</span>
+                    )}
+                  </div>
+                  <Button variant="secondary" onClick={() => router.push(`/payroll/${run.id}`)}>
+                    {openLabel(run)}
+                  </Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {payRuns.data && filteredRuns.length > 0 && !isPhone ? (
           <Table>
             <Thead>
               <tr>
-                <Th>Period</Th>
-                <Th>Frequency</Th>
-                <Th align="right">Employees</Th>
-                <Th align="right">Gross</Th>
-                <Th align="right">Net</Th>
-                <Th>Status</Th>
-                <Th>Posted</Th>
+                <SortTh view={view} column="period">Period</SortTh>
+                <SortTh view={view} column="frequency">Frequency</SortTh>
+                <SortTh view={view} column="employees" align="right">Employees</SortTh>
+                <SortTh view={view} column="gross" align="right">Gross</SortTh>
+                <SortTh view={view} column="net" align="right">Net</SortTh>
+                <SortTh view={view} column="status">Status</SortTh>
+                <SortTh view={view} column="posted">Posted</SortTh>
                 <Th align="right">Actions</Th>
               </tr>
             </Thead>
             <tbody>
-              {filteredRuns.map((run) => (
+              {view.rows.map((run) => (
                 <tr key={run.id}>
-                  <Td>
+                  <Td className="whitespace-nowrap font-extrabold">
                     {formatDate(run.period_start)} – {formatDate(run.period_end)}
                   </Td>
                   <Td>{titleCase(run.frequency)}</Td>
@@ -138,7 +199,7 @@ export default function PayrollPage() {
                   <Td>{formatDate(run.locked_at)}</Td>
                   <Td align="right">
                     <Button size="md" variant="secondary" onClick={() => router.push(`/payroll/${run.id}`)}>
-                      {run.status === "draft" || run.status === "validated" ? "Review & Post" : "View"}
+                      {openLabel(run)}
                     </Button>
                   </Td>
                 </tr>
@@ -146,6 +207,7 @@ export default function PayrollPage() {
             </tbody>
           </Table>
         ) : null}
+        {payRuns.data ? <TablePager view={view} noun="pay runs" /> : null}
       </Card>
     </div>
   );

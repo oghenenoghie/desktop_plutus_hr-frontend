@@ -87,15 +87,15 @@ export function FiscalYearCloseCard({ canChange }: { canChange: boolean }) {
           />
         </div>
         {!valid && !periods.loading ? (
-          <p className="text-[13px] text-ink-soft">
+          <p className="text-body text-ink-soft">
             Set up a fiscal year above, or enter a fiscal year to inspect its close status.
           </p>
         ) : null}
         {status.loading && !data ? <LoadingState /> : null}
-        {status.error ? <p className="text-[13px] text-ink-soft">{status.error}</p> : null}
+        {status.error ? <p className="text-body text-ink-soft">{status.error}</p> : null}
         {data && !status.error ? (
           <>
-            <p className="text-[13px] text-ink">
+            <p className="text-body text-ink">
               {formatDate(data.start_date)} – {formatDate(data.end_date)} · {data.closed_period_count} of{" "}
               {data.period_count} periods closed
               {data.closing_journal_id ? " · closing journal posted" : ""}
@@ -117,7 +117,7 @@ export function FiscalYearCloseCard({ canChange }: { canChange: boolean }) {
                       action={close}
                     />
                     {openPeriods > 0 ? (
-                      <p className="text-[13px] text-ink-soft">
+                      <p className="text-body text-ink-soft">
                         Every period of the year must be closed first: {openPeriods} still open.
                       </p>
                     ) : null}
@@ -125,7 +125,7 @@ export function FiscalYearCloseCard({ canChange }: { canChange: boolean }) {
                 )}
               </div>
             ) : (
-              <p className="text-[13px] text-ink-soft">Only an admin or an accountant can close or reopen a fiscal year.</p>
+              <p className="text-body text-ink-soft">Only an admin or an accountant can close or reopen a fiscal year.</p>
             )}
           </>
         ) : null}
@@ -178,7 +178,7 @@ function ReopenYearModal({
   return (
     <Modal title={`Reopen fiscal year ${year}`} onClose={onClose} size="sm">
       <form onSubmit={onSubmit} className="flex flex-col gap-4">
-        <p className="text-[13px] text-ink-soft">
+        <p className="text-body text-ink-soft">
           The closing journal is reversed and the year&apos;s profit returns to the profit and loss reserve. Its
           periods stay closed: to post an adjustment, reopen the period it belongs to, then close that period and the
           year again.
@@ -193,7 +193,7 @@ function ReopenYearModal({
             onChange={(event) => setReason(event.target.value)}
             required
           />
-          {reason && tooShort ? <p className="mt-1 text-[12px] text-ink-soft">Give at least 5 characters.</p> : null}
+          {reason && tooShort ? <p className="mt-1 text-caption text-ink-soft">Give at least 5 characters.</p> : null}
         </div>
         {error ? <ErrorState message={error} /> : null}
         <div className="flex justify-end gap-2">

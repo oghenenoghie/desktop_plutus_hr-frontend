@@ -12,6 +12,7 @@ import { Card } from "@/components/ui/card";
 import { Input, Label, Textarea } from "@/components/ui/input";
 import { ConfirmActionButton } from "@/components/ui/confirm-action-button";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/data-state";
+import { SortTh, TablePager } from "@/components/ui/data-table";
 import { Table, Td, Th, Thead } from "@/components/ui/table";
 import { useToast } from "@/components/ui/toast";
 import { ApiError } from "@/lib/api/client";
@@ -19,6 +20,7 @@ import { accountingCategoriesApi, approvalInstancesApi, companyBankAccountsApi, 
 import { currencyLabel, formatDate, formatMoney, fromMinorUnits, toMinorUnits } from "@/lib/format";
 import { useAuth } from "@/lib/auth/auth-context";
 import { useApiResource } from "@/lib/hooks";
+import { useTableView } from "@/lib/table-view";
 import type { AccountingCategory, ApprovalInstance, CompanyBankAccount, Department, DirectExpenditure, DirectExpenditureCreateBody, Expense, ExpenseCreateBody, ExpenseStatus } from "@/lib/types";
 
 const NEXT_ACTION: Partial<Record<ExpenseStatus, { label: string; run: (id: string) => Promise<unknown> }>> = {
@@ -31,6 +33,13 @@ export default function ExpensesPage() {
   const canViewAll = ["admin", "payroll_manager", "accountant", "manager", "auditor"].includes(user?.role ?? "");
   const canManageExpenses = ["admin", "payroll_manager", "accountant"].includes(user?.role ?? "");
   const expenses = useApiResource(() => canViewAll ? expensesApi.list() : expensesApi.mine(), [canViewAll]);
+  const view = useTableView(expenses.data ?? [], {
+    category: (expense) => expense.category,
+    description: (expense) => expense.description,
+    date: (expense) => expense.expense_date,
+    amount: (expense) => expense.amount_minor,
+    status: (expense) => expense.status,
+  });
   const directExpenditures = useApiResource(() => canManageExpenses ? directExpendituresApi.list() : Promise.resolve([]), [canManageExpenses]);
   const expenditureCategories = useApiResource(() => canManageExpenses ? accountingCategoriesApi.list("expenditure") : Promise.resolve([]), [canManageExpenses]);
   const companyBankAccounts = useApiResource(() => canManageExpenses ? companyBankAccountsApi.list() : Promise.resolve([]), [canManageExpenses]);
@@ -205,16 +214,16 @@ export default function ExpensesPage() {
           <Table>
             <Thead>
               <tr>
-                <Th>Category</Th>
-                <Th>Description</Th>
-                <Th>Date</Th>
-                <Th align="right">Amount</Th>
-                <Th>Status</Th>
+                <SortTh view={view} column="category">Category</SortTh>
+                <SortTh view={view} column="description">Description</SortTh>
+                <SortTh view={view} column="date">Date</SortTh>
+                <SortTh view={view} column="amount" align="right">Amount</SortTh>
+                <SortTh view={view} column="status">Status</SortTh>
                 <Th align="right">Actions</Th>
               </tr>
             </Thead>
             <tbody>
-              {expenses.data.map((expense: Expense) => {
+              {view.rows.map((expense: Expense) => {
                 const next = NEXT_ACTION[expense.status];
                 return (
                   <Fragment key={expense.id}>
@@ -277,6 +286,7 @@ export default function ExpensesPage() {
             </tbody>
           </Table>
         ) : null}
+        <TablePager view={view} noun="claims" />
       </Card>
     </div>
   );

@@ -143,7 +143,7 @@ export default function ContractorsPage() {
                       <td colSpan={5} className="border-b border-border bg-bg px-4 py-5">
                         <div className="flex flex-col gap-5">
                           {contractor.email || contractor.phone || contractor.engagement_start_date ? (
-                            <div className="text-[12.5px] text-ink-soft">
+                            <div className="text-caption text-ink-soft">
                               {[
                                 contractor.email,
                                 contractor.phone,
@@ -156,12 +156,12 @@ export default function ContractorsPage() {
                             </div>
                           ) : null}
                           <div>
-                            <h3 className="mb-2 text-[11px] font-bold uppercase tracking-[0.03em] text-ink-soft">
+                            <h3 className="mb-2 text-micro font-bold uppercase tracking-[0.03em] text-ink-soft">
                               WHT Payments
                             </h3>
                             {loadingPaymentsId === contractor.id ? <LoadingState /> : null}
                             {payments[contractor.id] && payments[contractor.id]!.length === 0 ? (
-                              <p className="text-[13px] text-ink-soft">No WHT payments recorded yet.</p>
+                              <p className="text-body text-ink-soft">No WHT payments recorded yet.</p>
                             ) : null}
                             {payments[contractor.id] && payments[contractor.id]!.length > 0 ? (
                               <Table>
@@ -192,12 +192,12 @@ export default function ContractorsPage() {
                           </div>
 
                           <div>
-                            <h3 className="mb-2 text-[11px] font-bold uppercase tracking-[0.03em] text-ink-soft">
+                            <h3 className="mb-2 text-micro font-bold uppercase tracking-[0.03em] text-ink-soft">
                               Invoices
                             </h3>
                             {loadingInvoicesId === contractor.id ? <LoadingState /> : null}
                             {invoices[contractor.id] && invoices[contractor.id]!.length === 0 ? (
-                              <p className="text-[13px] text-ink-soft">No invoices raised yet.</p>
+                              <p className="text-body text-ink-soft">No invoices raised yet.</p>
                             ) : null}
                             {invoices[contractor.id] && invoices[contractor.id]!.length > 0 ? (
                               <Table>
@@ -638,7 +638,7 @@ function PayInvoiceModal({
   return (
     <Modal title={`Pay Invoice ${invoice.invoice_number}`} onClose={onClose}>
       <form onSubmit={onSubmit} className="flex flex-1 flex-col gap-4">
-        <p className="text-[13px] text-ink-soft">
+        <p className="text-body text-ink-soft">
           Paying withholds tax at source on {formatMoney(invoice.amount_minor)} and posts the ledger
           entries the same way a direct WHT payment would — the invoice links to the resulting
           certificate once paid.

@@ -185,7 +185,7 @@ export default function ApprovalWorkflowsPage() {
         {configured.loading ? <LoadingState /> : null}
         {configured.error ? <ErrorState message={configured.error} /> : null}
         {!configured.loading && steps.length === 0 ? (
-          <p className="py-6 text-[13px] text-ink-soft">
+          <p className="py-6 text-body text-ink-soft">
             No steps configured — Admin, Payroll Manager or Accountant can decide any request
             {REQUESTERLESS.includes(requestType) || INVENTORY.includes(requestType)
               ? ""
@@ -199,7 +199,7 @@ export default function ApprovalWorkflowsPage() {
                 key={index}
                 className="flex flex-wrap items-center gap-3 rounded-panel border border-border p-3"
               >
-                <span className="w-14 shrink-0 text-[12px] font-bold text-ink-soft">
+                <span className="w-14 shrink-0 text-caption font-bold text-ink-soft">
                   Step {index + 1}
                 </span>
                 <div className="w-56">

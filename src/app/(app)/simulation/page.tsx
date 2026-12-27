@@ -52,7 +52,7 @@ function TabButton({
     <button
       type="button"
       onClick={onClick}
-      className={`rounded-btn px-4 py-2 text-[13px] font-bold transition-colors ${
+      className={`rounded-btn px-4 py-2 text-body font-bold transition-colors ${
         active ? "bg-primary text-white" : "text-ink-soft hover:text-ink"
       }`}
     >
@@ -99,7 +99,7 @@ function EmployeeSimulation() {
         <form onSubmit={onSubmit} className="space-y-4">
           <div>
             <Label htmlFor="employee">Employee</Label>
-            <EmployeePicker value={employeeId} onChange={setEmployeeId} />
+            <EmployeePicker id="employee" value={employeeId} onChange={setEmployeeId} />
           </div>
           <div>
             <Label htmlFor="period">Period End</Label>
@@ -127,7 +127,7 @@ function EmployeeSimulation() {
       <Card>
         <CardHeader title="Derivation" subtitle="Gross → statutory deductions → chargeable income → PAYE → net" />
         {!result ? (
-          <p className="py-8 text-center text-[13px] text-ink-soft">
+          <p className="py-8 text-center text-body text-ink-soft">
             Run a simulation to see the payslip breakdown.
           </p>
         ) : (
@@ -150,8 +150,8 @@ function EmployeeSimulation() {
               <DerivationRow label="Union Dues" value={result.union_dues_deduction_minor} subtract />
             ) : null}
             <div className="!mt-6 flex items-center justify-between border-t-2 border-primary pt-4">
-              <span className="text-[13px] font-extrabold text-ink">Net Pay</span>
-              <span className="text-[20px] font-extrabold text-primary">{formatMoney(result.net_pay_minor)}</span>
+              <span className="text-body font-extrabold text-ink">Net Pay</span>
+              <span className="text-heading font-extrabold text-primary">{formatMoney(result.net_pay_minor)}</span>
             </div>
           </div>
         )}
@@ -250,7 +250,7 @@ function OrgWideSimulation() {
           subtitle="Total gross, employer cost and net pay across every active employee"
         />
         {!before || !after ? (
-          <p className="py-8 text-center text-[13px] text-ink-soft">
+          <p className="py-8 text-center text-body text-ink-soft">
             Run a simulation to compare payroll totals before and after the raise.
           </p>
         ) : (
@@ -278,15 +278,15 @@ function CompareRow({ label, before, after }: { label: string; before: number; a
   return (
     <div className="border-b border-border pb-4">
       <div className="mb-1.5 flex items-center justify-between">
-        <span className="text-[13px] font-bold text-ink">{label}</span>
+        <span className="text-body font-bold text-ink">{label}</span>
         <span
-          className={`text-[12px] font-bold ${delta > 0 ? "text-warn" : delta < 0 ? "text-good" : "text-ink-soft"}`}
+          className={`text-caption font-bold ${delta > 0 ? "text-warn" : delta < 0 ? "text-good" : "text-ink-soft"}`}
         >
           {delta > 0 ? "+" : ""}
           {formatMoney(delta)}
         </span>
       </div>
-      <div className="flex items-center justify-between text-[13px] text-ink-soft">
+      <div className="flex items-center justify-between text-body text-ink-soft">
         <span>Before: {formatMoney(before)}</span>
         <span className="font-extrabold text-ink">After: {formatMoney(after)}</span>
       </div>
@@ -307,8 +307,8 @@ function DerivationRow({
 }) {
   return (
     <div className="flex items-center justify-between border-b border-border pb-3">
-      <span className={`text-[13px] ${muted ? "text-ink-soft" : "font-bold text-ink"}`}>{label}</span>
-      <span className={`text-[13px] font-bold ${subtract ? "text-bad" : "text-ink"}`}>
+      <span className={`text-body ${muted ? "text-ink-soft" : "font-bold text-ink"}`}>{label}</span>
+      <span className={`text-body font-bold ${subtract ? "text-bad" : "text-ink"}`}>
         {subtract ? "− " : ""}
         {formatMoney(value)}
       </span>

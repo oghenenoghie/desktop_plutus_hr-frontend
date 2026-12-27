@@ -50,7 +50,7 @@ function ChartTemplateModal({ onClose }: { onClose: () => void }) {
 
   return (
     <Modal title="Proposed chart of accounts (pending accountant review, not applied)" onClose={onClose} size="xl">
-      <div className="mb-4 flex flex-col gap-2 rounded-panel border border-warn bg-warn-tint px-4 py-3 text-[13px] text-warn-ink">
+      <div className="mb-4 flex flex-col gap-2 rounded-panel border border-warn bg-warn-tint px-4 py-3 text-body text-warn-ink">
         <div className="flex flex-wrap gap-2">
           <Badge tone="warn">Pending accountant review</Badge>
           <Badge tone="neutral">Not applied</Badge>
@@ -79,11 +79,11 @@ function ChartTemplateModal({ onClose }: { onClose: () => void }) {
           <tbody>
             {template.data.accounts.map((account) => (
               <tr key={account.code}>
-                <Td className="font-mono text-[13px] font-bold">{account.account_number}</Td>
+                <Td className="font-mono text-body font-bold">{account.account_number}</Td>
                 <Td>
                   <span className={account.is_posting ? "" : "font-bold"}>{account.name}</span>
-                  <span className="ml-2 font-mono text-[11px] text-ink-soft">{account.code}</span>
-                  {account.note ? <p className="text-[11px] text-ink-soft">{account.note}</p> : null}
+                  <span className="ml-2 font-mono text-micro text-ink-soft">{account.code}</span>
+                  {account.note ? <p className="text-micro text-ink-soft">{account.note}</p> : null}
                 </Td>
                 <Td>{account.category_label}</Td>
                 <Td>{KIND_LABELS[account.kind]}</Td>

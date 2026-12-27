@@ -54,7 +54,7 @@ export function DepartmentCreateModal({
             required
             placeholder="e.g. Finance"
           />
-          <p className="mt-1 text-[11px] text-ink-soft">Assign its manager later on the Departments page.</p>
+          <p className="mt-1 text-micro text-ink-soft">Assign its manager later on the Departments page.</p>
         </div>
         <div className="flex justify-end gap-3 pt-2">
           <Button type="button" variant="secondary" onClick={onClose}>

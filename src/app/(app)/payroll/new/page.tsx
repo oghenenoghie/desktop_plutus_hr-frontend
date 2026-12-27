@@ -118,7 +118,7 @@ export default function NewPayRunPage() {
             title="Run Type"
             subtitle="What this run is for — a bonus or 13th-month run legitimately swings gross pay, unlike a regular run"
           />
-          <Select id="run-type" value={runType} onChange={(e) => setRunType(e.target.value as PayRunType)}>
+          <Select id="run-type" aria-label="Run type" value={runType} onChange={(e) => setRunType(e.target.value as PayRunType)}>
             {RUN_TYPES.map((type) => (
               <option key={type.value} value={type.value}>
                 {type.label}
@@ -130,11 +130,11 @@ export default function NewPayRunPage() {
         <Card>
           <CardHeader title="Employee Scope" />
           <div className="mb-4 flex gap-4">
-            <label className="flex items-center gap-2 text-[13px] font-bold text-ink">
+            <label className="flex items-center gap-2 text-body font-bold text-ink">
               <input type="radio" checked={scope === "all"} onChange={() => setScope("all")} />
               All active employees
             </label>
-            <label className="flex items-center gap-2 text-[13px] font-bold text-ink">
+            <label className="flex items-center gap-2 text-body font-bold text-ink">
               <input type="radio" checked={scope === "selected"} onChange={() => setScope("selected")} />
               Specific employees
             </label>
@@ -147,7 +147,7 @@ export default function NewPayRunPage() {
               {(employees.data ?? []).map((employee) => (
                 <label
                   key={employee.id}
-                  className="flex items-center gap-2.5 rounded-panel px-2 py-2 text-[13px] hover:bg-bg"
+                  className="flex items-center gap-2.5 rounded-panel px-2 py-2 text-body hover:bg-bg"
                 >
                   <input
                     type="checkbox"
@@ -168,7 +168,7 @@ export default function NewPayRunPage() {
             title="Extra Earnings"
             subtitle="One-off taxable amounts for this run only — overtime, bonus, 13th month, arrears"
           />
-          <label className="flex items-center gap-2 text-[13px] font-bold text-ink">
+          <label className="flex items-center gap-2 text-body font-bold text-ink">
             <input
               type="checkbox"
               checked={showExtraEarnings}
@@ -182,14 +182,14 @@ export default function NewPayRunPage() {
               {employees.loading ? <LoadingState /> : null}
               {employees.error ? <ErrorState message={employees.error} /> : null}
               {extraEarningsRoster.length === 0 ? (
-                <p className="p-2 text-[12.5px] text-ink-soft">
+                <p className="p-2 text-caption text-ink-soft">
                   {scope === "selected"
                     ? "Select employees above first."
                     : "No employees to show."}
                 </p>
               ) : null}
               {extraEarningsRoster.map((employee) => (
-                <div key={employee.id} className="flex items-center gap-2.5 rounded-panel px-2 py-2 text-[13px]">
+                <div key={employee.id} className="flex items-center gap-2.5 rounded-panel px-2 py-2 text-body">
                   <Avatar name={employee.full_name} size="sm" />
                   <span className="flex-1 font-bold">{employee.full_name}</span>
                   <span className="text-ink-soft">{employee.employee_number}</span>

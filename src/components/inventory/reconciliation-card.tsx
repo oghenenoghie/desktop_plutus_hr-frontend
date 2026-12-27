@@ -40,7 +40,7 @@ export function ReconciliationCard() {
       {report.loading && !data ? <LoadingState /> : null}
       {report.error ? <ErrorState message={report.error} /> : null}
       {data && !data.post_to_gl ? (
-        <p className="text-[13px] text-ink-soft">
+        <p className="text-body text-ink-soft">
           Inventory isn&apos;t posting to the ledger yet.{" "}
           <Link href="/inventory/settings" className="font-bold text-primary hover:underline">
             Start inventory accounting
@@ -63,7 +63,7 @@ export function ReconciliationCard() {
               <tr>
                 <Td>
                   <div className="font-bold">Inventory value</div>
-                  <div className="text-[11px] text-ink-soft">Stock on hand and in transit, at average cost</div>
+                  <div className="text-micro text-ink-soft">Stock on hand and in transit, at average cost</div>
                 </Td>
                 <Td align="right">{formatMoney(data.stock_value_minor)}</Td>
                 <Td align="right">{formatMoney(data.gl_inventory_minor)}</Td>
@@ -76,7 +76,7 @@ export function ReconciliationCard() {
               <tr>
                 <Td>
                   <div className="font-bold">Goods received, not invoiced</div>
-                  <div className="text-[11px] text-ink-soft">
+                  <div className="text-micro text-ink-soft">
                     {data.unbilled_receipts} receipt{data.unbilled_receipts === 1 ? "" : "s"} awaiting a vendor bill
                   </div>
                 </Td>
@@ -90,7 +90,7 @@ export function ReconciliationCard() {
               </tr>
             </tbody>
           </Table>
-          <p className="mt-3 text-[12px] text-ink-soft">
+          <p className="mt-3 text-caption text-ink-soft">
             {data.lock_date
               ? `The books are locked up to ${formatDate(data.lock_date)}: nothing can be posted on or before it.`
               : "No accounting lock date is set."}{" "}

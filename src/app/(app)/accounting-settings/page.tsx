@@ -55,7 +55,7 @@ export default function AccountingSettingsPage() {
           <ChartTemplateCard />
 
           {settings.data.updated_at ? (
-            <p className="text-[12px] text-ink-soft">Last changed {formatDateTime(settings.data.updated_at)}.</p>
+            <p className="text-caption text-ink-soft">Last changed {formatDateTime(settings.data.updated_at)}.</p>
           ) : null}
         </div>
       ) : null}
@@ -95,7 +95,7 @@ function PostingMappingsCard({ canChange }: { canChange: boolean }) {
         </div>
       ) : null}
       {!canChange ? (
-        <p className="mt-3 text-[13px] text-ink-soft">Only an admin or accountant can change posting mappings.</p>
+        <p className="mt-3 text-body text-ink-soft">Only an admin or accountant can change posting mappings.</p>
       ) : null}
     </Card>
   );
@@ -241,7 +241,7 @@ function LockDateCard({
           </div>
         </form>
       ) : (
-        <p className="text-[13px] text-ink-soft">Only an admin or an accountant can change the lock date.</p>
+        <p className="text-body text-ink-soft">Only an admin or an accountant can change the lock date.</p>
       )}
     </Card>
   );

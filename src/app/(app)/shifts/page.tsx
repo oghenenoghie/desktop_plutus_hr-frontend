@@ -169,7 +169,7 @@ function ShiftModal({
             onChange={(event) => setEndTime(event.target.value)}
             required
           />
-          <p className="mt-1.5 text-[11px] text-ink-soft">
+          <p className="mt-1.5 text-micro text-ink-soft">
             An end time earlier than the start time means an overnight shift.
           </p>
         </div>

@@ -229,7 +229,7 @@ function PolicyLimitModal({
                 maxLength={120}
                 required
               />
-              <p className="mt-1 text-[11px] text-ink-soft">
+              <p className="mt-1 text-micro text-ink-soft">
                 Caps claims filed with exactly this category. Set up expense categories in accounting to choose from a list.
               </p>
             </>

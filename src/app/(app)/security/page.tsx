@@ -99,17 +99,17 @@ function MfaCard() {
 
       {enrollment ? (
         <div className="mt-4 rounded-panel border border-border p-4">
-          <p className="text-[12.5px] text-ink-soft">
+          <p className="text-caption text-ink-soft">
             Add this secret to an authenticator app (Google Authenticator, Authy, 1Password, etc.), then enter
             the 6-digit code it generates to confirm.
             {mfaEnabled
               ? " Your current authenticator stops working the moment you requested this reset — finish this step now, or you won't be able to provide a code on your next sign-in."
               : ""}
           </p>
-          <p className="mt-3 break-all rounded-panel bg-bg p-2.5 font-mono text-[12px] font-bold text-ink">
+          <p className="mt-3 break-all rounded-panel bg-bg p-2.5 font-mono text-caption font-bold text-ink">
             {enrollment.secret}
           </p>
-          <p className="mt-2 break-all text-[11px] text-ink-soft">{enrollment.provisioning_uri}</p>
+          <p className="mt-2 break-all text-micro text-ink-soft">{enrollment.provisioning_uri}</p>
           <form onSubmit={confirm} className="mt-4 flex items-end gap-3">
             <div className="flex-1">
               <Label htmlFor="mfa-code">6-digit code</Label>
@@ -142,7 +142,7 @@ function MfaCard() {
           <Button variant="secondary" disabled={requesting} onClick={startEnrollment}>
             {requesting ? "Starting…" : mfaEnabled ? "Reset MFA Device" : "Enable MFA"}
           </Button>
-          <p className="mt-2 text-[11.5px] text-ink-soft">
+          <p className="mt-2 text-caption text-ink-soft">
             {mfaEnabled
               ? "Use this if you lost your authenticator device or are switching to a new one."
               : "You'll need an authenticator app on your phone (Google Authenticator, Authy, 1Password, etc.)."}

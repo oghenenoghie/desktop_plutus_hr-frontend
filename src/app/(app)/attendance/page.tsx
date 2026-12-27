@@ -25,7 +25,7 @@ export default function AttendancePage() {
 
       <Card className="mb-6">
         <Label htmlFor="employee">Employee</Label>
-        <EmployeePicker value={employeeId} onChange={setEmployeeId} />
+        <EmployeePicker id="employee" value={employeeId} onChange={setEmployeeId} />
       </Card>
 
       {employeeId ? (

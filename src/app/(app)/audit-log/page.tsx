@@ -219,7 +219,7 @@ export default function AuditLogPage() {
           </div>
         </div>
         {rangeInvalid ? (
-          <p className="mt-2 text-[12px] text-bad-ink" role="alert">
+          <p className="mt-2 text-caption text-bad-ink" role="alert">
             The end date is before the start date.
           </p>
         ) : null}
@@ -264,14 +264,14 @@ export default function AuditLogPage() {
                           <div>{actorName ?? (entry.account_id ? "Unlinked account" : "System")}</div>
                         )}
                         {entry.role ? (
-                          <div className="text-[11px] text-ink-soft">{entry.role.replace(/_/g, " ")}</div>
+                          <div className="text-micro text-ink-soft">{entry.role.replace(/_/g, " ")}</div>
                         ) : null}
                       </Td>
-                      <Td className="font-mono text-[12px]">{entry.action}</Td>
+                      <Td className="font-mono text-caption">{entry.action}</Td>
                       <Td>
                         {entry.entity_type.replace(/_/g, " ")}
                         {entry.entity_id ? (
-                          <div className="font-mono text-[11px] text-ink-soft">
+                          <div className="font-mono text-micro text-ink-soft">
                             {entry.entity_id.slice(0, 8)}…
                           </div>
                         ) : null}
@@ -286,14 +286,14 @@ export default function AuditLogPage() {
                             {expandedId === entry.id ? "Hide" : "Details"}
                           </Button>
                         ) : (
-                          <span className="text-[11px] text-ink-soft">—</span>
+                          <span className="text-micro text-ink-soft">—</span>
                         )}
                       </Td>
                     </tr>
                     {expandedId === entry.id ? (
                       <tr>
                         <td colSpan={5} className="border-b border-border bg-bg px-4 py-4">
-                          <pre className="overflow-x-auto rounded-panel border border-border bg-surface px-3 py-2.5 font-mono text-[12px]">
+                          <pre className="overflow-x-auto rounded-panel border border-border bg-surface px-3 py-2.5 font-mono text-caption">
                             {JSON.stringify(entry.event_metadata, null, 2)}
                           </pre>
                         </td>
@@ -307,7 +307,7 @@ export default function AuditLogPage() {
         ) : null}
         {entries.data && (offset > 0 || hasNextPage) ? (
           <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-            <span className="text-[12px] text-ink-soft">
+            <span className="text-caption text-ink-soft">
               {pageCount > 0
                 ? `Showing events ${offset + 1}–${offset + pageCount}`
                 : "No more events"}

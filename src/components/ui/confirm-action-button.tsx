@@ -46,7 +46,7 @@ export function ConfirmActionButton({
         disabled={disabled || isPending}
         className={
           className ??
-          `rounded-btn border border-border px-[14px] py-[7px] text-[12px] font-bold disabled:opacity-50 ${tone === "danger" ? "text-bad" : "text-primary"}`
+          `inline-flex min-h-10 items-center justify-center rounded-btn border border-border bg-surface px-4 py-2 text-body font-extrabold disabled:opacity-50 ${tone === "danger" ? "text-bad-ink hover:bg-bad-tint" : "text-primary hover:bg-primary-tint"}`
         }
       >
         {isPending ? pendingLabel : label}

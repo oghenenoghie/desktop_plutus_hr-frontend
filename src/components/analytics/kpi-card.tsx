@@ -57,7 +57,7 @@ export function KpiCard({
   return (
     <Card padding="compact" className={`flex flex-col gap-2 transition-opacity ${refreshing ? "opacity-50" : ""}`}>
       <div className="flex items-start justify-between gap-2">
-        <div className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-[0.03em] text-ink-soft">
+        <div className="flex items-center gap-1 text-body font-bold text-ink-soft">
           {metric.label}
           <InfoTip text={metric.definition} label={metric.label} />
         </div>
@@ -72,10 +72,10 @@ export function KpiCard({
           </button>
         ) : null}
       </div>
-      <div className={`font-extrabold text-ink ${metric.unit === "text" ? "text-[15px] leading-snug" : "text-[24px] leading-tight"}`}>
+      <div className={`font-extrabold text-ink ${metric.unit === "text" ? "text-title leading-snug" : "text-figure leading-tight tracking-tight"}`}>
         {value}
       </div>
-      <div className="text-[11.5px] leading-snug">
+      <div className="text-caption font-semibold leading-snug">
         {metric.unit === "text" ? (
           metric.href ? (
             <Link href={metric.href} className="font-bold text-primary hover:underline">

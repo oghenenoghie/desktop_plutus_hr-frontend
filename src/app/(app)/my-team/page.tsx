@@ -100,8 +100,8 @@ export default function MyTeamPage() {
           {pendingLeave.map((request) => (
             <RequestRow key={request.id}>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[12.5px] font-bold text-ink">{nameFor(request.employee_id)}</p>
-                <p className="text-[11px] text-ink-soft">
+                <p className="truncate text-caption font-bold text-ink">{nameFor(request.employee_id)}</p>
+                <p className="text-micro text-ink-soft">
                   {titleCase(request.leave_type)} · {formatDate(request.start_date)} –{" "}
                   {formatDate(request.end_date)}
                 </p>
@@ -126,8 +126,8 @@ export default function MyTeamPage() {
             {pendingExpenses.map((expense) => (
               <RequestRow key={expense.id}>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[12.5px] font-bold text-ink">{nameFor(expense.employee_id)}</p>
-                  <p className="text-[11px] text-ink-soft">
+                  <p className="truncate text-caption font-bold text-ink">{nameFor(expense.employee_id)}</p>
+                  <p className="text-micro text-ink-soft">
                     {expense.category} · {formatMoney(expense.amount_minor)}
                   </p>
                 </div>
@@ -152,8 +152,8 @@ export default function MyTeamPage() {
             {pendingOvertime.map((entry) => (
               <RequestRow key={entry.id}>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[12.5px] font-bold text-ink">{nameFor(entry.employee_id)}</p>
-                  <p className="text-[11px] text-ink-soft">
+                  <p className="truncate text-caption font-bold text-ink">{nameFor(entry.employee_id)}</p>
+                  <p className="text-micro text-ink-soft">
                     {formatDate(entry.work_date)} · {entry.hours}h
                   </p>
                 </div>
@@ -182,8 +182,8 @@ export default function MyTeamPage() {
             >
               <Avatar name={employee.full_name} src={employee.photo_url} size="md" />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[13px] font-bold text-ink">{employee.full_name}</p>
-                <p className="truncate text-[11px] text-ink-soft">
+                <p className="truncate text-body font-bold text-ink">{employee.full_name}</p>
+                <p className="truncate text-micro text-ink-soft">
                   {employee.job_title ?? "—"} · {employee.employee_number}
                 </p>
               </div>
@@ -216,7 +216,7 @@ function ApprovalCard({
         title={title}
         subtitle={count > 0 ? `${count} pending` : "Nothing pending"}
         action={
-          <Link href={linkHref} className="text-[11px] font-bold text-primary hover:underline">
+          <Link href={linkHref} className="text-micro font-bold text-primary hover:underline">
             View all
           </Link>
         }

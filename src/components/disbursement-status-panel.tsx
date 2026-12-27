@@ -126,7 +126,7 @@ export function DisbursementStatusPanel({ payRunId }: { payRunId: string }) {
               <tr key={row.payslip_id}>
                 <Td>
                   <span className="font-bold">{row.employee_name}</span>
-                  <span className="block text-[11px] text-ink-soft">{row.employee_number}</span>
+                  <span className="block text-micro text-ink-soft">{row.employee_number}</span>
                 </Td>
                 <Td align="right">{formatMoney(row.net_minor)}</Td>
                 <Td>
@@ -134,8 +134,8 @@ export function DisbursementStatusPanel({ payRunId }: { payRunId: string }) {
                     status={row.status ?? "pending"}
                     label={row.status ? (row.status === "settled" ? "Settled" : "Failed") : "Awaiting outcome"}
                   />
-                  {row.latest_reference ? <span className="mt-1 block text-[11px] text-ink-soft">{row.latest_reference}</span> : null}
-                  {row.latest_note ? <span className="mt-1 block text-[11px] text-ink-soft">{row.latest_note}</span> : null}
+                  {row.latest_reference ? <span className="mt-1 block text-micro text-ink-soft">{row.latest_reference}</span> : null}
+                  {row.latest_note ? <span className="mt-1 block text-micro text-ink-soft">{row.latest_note}</span> : null}
                 </Td>
                 <Td align="right">{row.attempt_count}</Td>
                 <Td>{formatDate(row.last_recorded_at)}</Td>
@@ -144,14 +144,14 @@ export function DisbursementStatusPanel({ payRunId }: { payRunId: string }) {
                     <div className="min-w-52 space-y-2">
                       <input
                         aria-label="Bank transfer reference"
-                        className="w-full rounded-md border border-border bg-bg px-2 py-1.5 text-[12px]"
+                        className="w-full rounded-md border border-border bg-bg px-2 py-1.5 text-caption"
                         placeholder="Bank reference (optional)"
                         value={reference}
                         onChange={(event) => setReference(event.target.value)}
                       />
                       <input
                         aria-label="Payment outcome note"
-                        className="w-full rounded-md border border-border bg-bg px-2 py-1.5 text-[12px]"
+                        className="w-full rounded-md border border-border bg-bg px-2 py-1.5 text-caption"
                         placeholder="Note (optional)"
                         value={note}
                         onChange={(event) => setNote(event.target.value)}
@@ -188,8 +188,8 @@ export function DisbursementStatusPanel({ payRunId }: { payRunId: string }) {
 function Summary({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="text-[11px] font-bold uppercase tracking-[0.03em] text-ink-soft">{label}</p>
-      <p className="mt-1 text-[17px] font-extrabold text-ink">{value}</p>
+      <p className="text-micro font-bold uppercase tracking-[0.03em] text-ink-soft">{label}</p>
+      <p className="mt-1 text-heading font-extrabold text-ink">{value}</p>
     </div>
   );
 }

@@ -187,7 +187,7 @@ export default function StockTransferDetailPage({ params }: { params: Promise<{ 
                 <tr key={line.id}>
                   <Td>
                     <div className="font-bold">{line.item_sku}</div>
-                    <div className="text-[11px] text-ink-soft">{line.item_name}</div>
+                    <div className="text-micro text-ink-soft">{line.item_name}</div>
                   </Td>
                   <Td align="right">
                     {formatQuantity(line.quantity)} {line.unit_code}
@@ -304,7 +304,7 @@ function ReceiveModal({
   return (
     <Modal title={`Receive ${transfer.transfer_number}`} onClose={onClose}>
       <form onSubmit={onSubmit} className="flex flex-1 flex-col gap-4">
-        <p className="text-[13px] text-ink-soft">
+        <p className="text-body text-ink-soft">
           Enter what arrived at {transfer.to_warehouse_code}, in each item&apos;s base unit. Anything short of what was
           dispatched is written off from transit as a loss.
         </p>

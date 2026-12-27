@@ -6,18 +6,29 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ConfirmActionButton } from "@/components/ui/confirm-action-button";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/data-state";
+import { SortTh, TablePager } from "@/components/ui/data-table";
 import { Table, Td, Th, Thead } from "@/components/ui/table";
 import { useToast } from "@/components/ui/toast";
 import { ApiError } from "@/lib/api/client";
 import { employeesApi, loansApi } from "@/lib/api/endpoints";
 import { formatDate, formatMoney } from "@/lib/format";
 import { useApiResource } from "@/lib/hooks";
+import { useTableView } from "@/lib/table-view";
 
 export default function LoansPage() {
   const { showToast } = useToast();
   const loans = useApiResource(() => loansApi.list());
   const employees = useApiResource(() => employeesApi.list());
   const employeeNames = new Map((employees.data ?? []).map((employee) => [employee.id, employee.full_name]));
+  const view = useTableView(loans.data ?? [], {
+    employee: (loan) => employeeNames.get(loan.employee_id),
+    start: (loan) => loan.start_date,
+    principal: (loan) => loan.principal_minor,
+    installment: (loan) => loan.installment_minor,
+    installments: (loan) => loan.num_installments,
+    outstanding: (loan) => loan.outstanding_minor,
+    status: (loan) => loan.status,
+  });
 
   async function cancel(loanId: string) {
     try {
@@ -56,18 +67,18 @@ export default function LoansPage() {
           <Table>
             <Thead>
               <tr>
-                <Th>Employee</Th>
-                <Th>Start</Th>
-                <Th align="right">Principal</Th>
-                <Th align="right">Installment</Th>
-                <Th align="right">Installments</Th>
-                <Th align="right">Outstanding</Th>
-                <Th>Status</Th>
+                <SortTh view={view} column="employee">Employee</SortTh>
+                <SortTh view={view} column="start">Start</SortTh>
+                <SortTh view={view} column="principal" align="right">Principal</SortTh>
+                <SortTh view={view} column="installment" align="right">Installment</SortTh>
+                <SortTh view={view} column="installments" align="right">Installments</SortTh>
+                <SortTh view={view} column="outstanding" align="right">Outstanding</SortTh>
+                <SortTh view={view} column="status">Status</SortTh>
                 <Th align="right">Actions</Th>
               </tr>
             </Thead>
             <tbody>
-              {loans.data.map((loan) => (
+              {view.rows.map((loan) => (
                 <tr key={loan.id}>
                   <Td>{employeeNames.get(loan.employee_id) ?? "Employee " + loan.employee_id.slice(0, 8)}</Td>
                   <Td>{formatDate(loan.start_date)}</Td>
@@ -109,6 +120,7 @@ export default function LoansPage() {
             </tbody>
           </Table>
         ) : null}
+        <TablePager view={view} noun="loans" />
       </Card>
     </div>
   );

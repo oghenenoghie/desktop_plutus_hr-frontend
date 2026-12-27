@@ -226,11 +226,11 @@ function LoginCredentialsDialog({
   return (
     <Modal title="Login Created" onClose={onClose}>
       <div className="flex flex-1 flex-col gap-4">
-        <p className="text-[13px] text-ink-soft">
+        <p className="text-body text-ink-soft">
           Share these sign-in details with <span className="font-bold text-ink">{login.email}</span> now — they
           won&apos;t be shown again.
         </p>
-        <dl className="grid grid-cols-[120px_1fr] gap-y-2.5 text-[13px]">
+        <dl className="grid grid-cols-[120px_1fr] gap-y-2.5 text-body">
           <dt className="text-ink-soft">Email</dt>
           <dd className="font-mono font-bold">{login.email}</dd>
           {login.login_code ? (
@@ -268,7 +268,7 @@ function OverviewTab({ employeeId }: { employeeId: string }) {
     <div className="grid gap-6 lg:grid-cols-2">
       <Card>
         <CardHeader title="Employment" />
-        <dl className="grid grid-cols-[160px_1fr] gap-y-2.5 text-[13px]">
+        <dl className="grid grid-cols-[160px_1fr] gap-y-2.5 text-body">
           <dt className="text-ink-soft">{regionLabel} of Residence</dt>
           <dd className="font-bold">{e.state_of_residence}</dd>
           <dt className="text-ink-soft">{regionLabel} of Origin</dt>
@@ -291,7 +291,7 @@ function OverviewTab({ employeeId }: { employeeId: string }) {
       </Card>
       <Card>
         <CardHeader title="Personal & Contact" />
-        <dl className="grid grid-cols-[160px_1fr] gap-y-2.5 text-[13px]">
+        <dl className="grid grid-cols-[160px_1fr] gap-y-2.5 text-body">
           <dt className="text-ink-soft">Email</dt>
           <dd className="font-bold">{e.email ?? "Not recorded"}</dd>
           <dt className="text-ink-soft">Phone</dt>
@@ -327,7 +327,7 @@ function OverviewTab({ employeeId }: { employeeId: string }) {
         {grossMinor === null ? (
           <Badge tone="neutral">Masked</Badge>
         ) : (
-          <dl className="grid grid-cols-[160px_1fr] gap-y-2.5 text-[13px]">
+          <dl className="grid grid-cols-[160px_1fr] gap-y-2.5 text-body">
             <dt className="text-ink-soft">Basic</dt>
             <dd className="font-bold">{formatMoney(e.basic_minor!)}</dd>
             <dt className="text-ink-soft">Housing</dt>
@@ -402,9 +402,9 @@ function HistoryEventRow({ event }: { event: EmployeeHistoryEvent }) {
         <Badge tone={event.event_type === "status_change" ? "warn" : "neutral"}>
           {titleCase(event.event_type)}
         </Badge>
-        <span className="text-[11px] text-ink-soft">{formatDate(event.effective_date)}</span>
+        <span className="text-micro text-ink-soft">{formatDate(event.effective_date)}</span>
       </div>
-      <pre className="mt-2 overflow-x-auto whitespace-pre-wrap break-words text-[12px] text-ink-soft">
+      <pre className="mt-2 overflow-x-auto whitespace-pre-wrap break-words text-caption text-ink-soft">
         {JSON.stringify(event.detail, null, 2)}
       </pre>
     </div>
@@ -841,7 +841,7 @@ function DocumentsTab({ employeeId }: { employeeId: string }) {
                   <Badge tone="neutral">{titleCase(doc.category)}</Badge>
                 </Td>
                 <Td className="font-bold">{doc.title}</Td>
-                <Td className="text-[12px] text-ink-soft">
+                <Td className="text-caption text-ink-soft">
                   {doc.file_name ? `${doc.file_name} · ${documentSize(doc.size_bytes)}` : "Linked file"}
                 </Td>
                 <Td>{formatDate(doc.expiry_date)}</Td>
@@ -851,7 +851,7 @@ function DocumentsTab({ employeeId }: { employeeId: string }) {
                       href={doc.storage_url}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-[12px] font-bold text-primary hover:underline"
+                      className="text-caption font-bold text-primary hover:underline"
                     >
                       Open
                     </a>
@@ -969,9 +969,9 @@ function NewDocumentModal({
               onChange={(event) => chooseFile(event.target.files?.[0] ?? null)}
               aria-describedby="documentFileHint"
               required
-              className="block w-full cursor-pointer rounded-md border border-border bg-surface px-3 py-2 text-[13px] file:mr-3 file:cursor-pointer file:rounded-md file:border-0 file:bg-primary file:px-3 file:py-1.5 file:text-[12px] file:font-bold file:text-white"
+              className="block w-full cursor-pointer rounded-md border border-border bg-surface px-3 py-2 text-body file:mr-3 file:cursor-pointer file:rounded-md file:border-0 file:bg-primary file:px-3 file:py-1.5 file:text-caption file:font-bold file:text-white"
             />
-            <p id="documentFileHint" className={`mt-1 text-[11px] ${fileError ? "text-bad-ink" : "text-ink-soft"}`}>
+            <p id="documentFileHint" className={`mt-1 text-micro ${fileError ? "text-bad-ink" : "text-ink-soft"}`}>
               {fileError ??
                 (file
                   ? `${file.name} · ${documentSize(file.size)}`

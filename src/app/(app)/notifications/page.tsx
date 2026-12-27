@@ -171,13 +171,13 @@ export default function NotificationsPage() {
               />
               <div className="min-w-0 flex-1">
                 <div className="flex items-baseline justify-between gap-3">
-                  <span className="text-[13px] font-bold text-ink">{notification.title}</span>
-                  <span className="shrink-0 text-[10.5px] text-ink-soft">
+                  <span className="text-body font-bold text-ink">{notification.title}</span>
+                  <span className="shrink-0 text-micro text-ink-soft">
                     {formatDateTime(notification.created_at)}
                   </span>
                 </div>
                 {notification.body ? (
-                  <p className="mt-1 text-[12.5px] text-ink-soft">{notification.body}</p>
+                  <p className="mt-1 text-caption text-ink-soft">{notification.body}</p>
                 ) : null}
               </div>
             </button>

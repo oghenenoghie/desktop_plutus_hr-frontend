@@ -72,19 +72,19 @@ function MultiSelect({
         aria-controls={listId}
         onClick={() => setOpen((v) => !v)}
         disabled={options.length === 0}
-        className={`flex w-full items-center justify-between gap-2 rounded-panel border px-3 py-[9px] text-left text-[12.5px] disabled:opacity-50 ${
+        className={`flex w-full items-center justify-between gap-2 rounded-panel border min-h-11 px-3 py-2 text-left text-body font-bold disabled:opacity-50 ${
           selected.length ? "border-primary bg-primary-tint text-primary-dark" : "border-border bg-surface text-ink"
         }`}
       >
         <span className="truncate">
-          <span className="font-bold">{label}:</span> {summary}
+          <span className="font-extrabold">{label}:</span> {summary}
         </span>
         <ChevronDown size={14} aria-hidden className="shrink-0" />
       </button>
       {open ? (
         <div
           id={listId}
-          className="absolute left-0 top-full z-30 mt-1 max-h-72 w-64 overflow-y-auto rounded-panel border border-border bg-surface p-2 shadow-sm"
+          className="absolute left-0 top-full z-30 mt-1 max-h-72 w-64 overflow-y-auto rounded-card border border-border bg-surface p-1.5 shadow-menu"
         >
           <fieldset>
             <legend className="sr-only">{label}</legend>
@@ -93,7 +93,7 @@ function MultiSelect({
               return (
                 <label
                   key={option.value}
-                  className="flex cursor-pointer items-center gap-2 rounded-chip px-2 py-1.5 text-[12.5px] text-ink hover:bg-bg"
+                  className="flex cursor-pointer items-center gap-2.5 min-h-10 rounded-btn px-3 py-2 text-body font-bold text-ink hover:bg-primary-tint"
                 >
                   <input
                     type="checkbox"
@@ -112,7 +112,7 @@ function MultiSelect({
             <button
               type="button"
               onClick={() => onChange([])}
-              className="mt-1 w-full rounded-chip border-t border-border px-2 pt-2 text-left text-[12px] font-bold text-ink-soft hover:text-ink"
+              className="mt-1 w-full rounded-chip border-t border-border px-2 pt-2 text-left text-caption font-bold text-ink-soft hover:text-ink"
             >
               Clear {label.toLowerCase()}
             </button>
@@ -163,7 +163,7 @@ export function FilterBar({
           <Select
             value={customOpen ? "custom" : preset}
             onChange={(event) => choosePreset(event.target.value as PresetKey)}
-            className="!py-[9px] !text-[12.5px] font-bold"
+            className="px-3"
           >
             {(Object.keys(PRESET_LABELS) as PresetKey[]).map((key) => (
               <option key={key} value={key}>
@@ -183,9 +183,9 @@ export function FilterBar({
               value={filters.from ?? ""}
               max={filters.to ?? undefined}
               onChange={(event) => event.target.value && onChange({ from: event.target.value })}
-              className="w-full rounded-panel border border-border bg-surface px-3 py-[8px] text-[12.5px] text-ink"
+              className="w-full rounded-panel border border-border bg-surface min-h-11 px-3 py-2 text-body font-bold text-ink"
             />
-            <span className="text-[12px] text-ink-soft">to</span>
+            <span className="text-caption text-ink-soft">to</span>
             <label htmlFor={toId} className="sr-only">
               To
             </label>
@@ -195,7 +195,7 @@ export function FilterBar({
               value={filters.to ?? ""}
               min={filters.from ?? undefined}
               onChange={(event) => event.target.value && onChange({ to: event.target.value })}
-              className="w-full rounded-panel border border-border bg-surface px-3 py-[8px] text-[12.5px] text-ink"
+              className="w-full rounded-panel border border-border bg-surface min-h-11 px-3 py-2 text-body font-bold text-ink"
             />
           </div>
         ) : null}
@@ -205,7 +205,7 @@ export function FilterBar({
             <Select
               value={filters.compare}
               onChange={(event) => onChange({ compare: event.target.value as AnalyticsFilterState["compare"] })}
-              className="!py-[9px] !text-[12.5px]"
+              className="px-3"
             >
               <option value="previous_period">vs previous period</option>
               <option value="previous_year">vs same period last year</option>
@@ -261,7 +261,7 @@ export function FilterBar({
               onChange={(event) =>
                 onChange({ payrollStatus: event.target.value as AnalyticsFilterState["payrollStatus"] })
               }
-              className="!py-[9px] !text-[12.5px]"
+              className="px-3"
             >
               {(options?.payroll_statuses ?? [{ value: "locked", label: "Locked runs only" }]).map((o) => (
                 <option key={o.value} value={o.value}>
@@ -277,7 +277,7 @@ export function FilterBar({
             <Select
               value={filters.country}
               onChange={(event) => onChange({ country: event.target.value })}
-              className="!py-[9px] !text-[12.5px]"
+              className="px-3"
             >
               {(options?.countries ?? [{ code: "NG", name: "Nigeria", currency: "NGN", status: "active" }]).map(
                 (country) => (
@@ -297,13 +297,13 @@ export function FilterBar({
               setCustomOpen(false);
               onReset();
             }}
-            className="inline-flex items-center justify-center gap-1.5 rounded-panel px-3 py-[9px] text-[12.5px] font-bold text-ink-soft hover:bg-bg hover:text-ink"
+            className="inline-flex items-center justify-center gap-1.5 rounded-panel px-3 py-[9px] text-caption font-bold text-ink-soft hover:bg-bg hover:text-ink"
           >
             <RotateCcw size={13} aria-hidden /> Reset filters
           </button>
         ) : null}
       </div>
-      {customOpen && rangeHint ? <p className="mt-2 px-1 text-[11.5px] text-ink-soft">{rangeHint}</p> : null}
+      {customOpen && rangeHint ? <p className="mt-2 px-1 text-caption text-ink-soft">{rangeHint}</p> : null}
     </section>
   );
 }

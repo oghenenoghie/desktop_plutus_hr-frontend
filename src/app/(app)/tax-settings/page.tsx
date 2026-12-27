@@ -84,7 +84,7 @@ export default function TaxSettingsPage() {
           {data.rules_problem ? (
             <Card>
               <CardHeader title="These figures don't make usable rules" />
-              <p className="text-[13px] text-bad-ink">{data.rules_problem}</p>
+              <p className="text-body text-bad-ink">{data.rules_problem}</p>
             </Card>
           ) : null}
           <HistoryCard data={data} />
@@ -109,7 +109,7 @@ function RulesCard({ data }: { data: TaxSettings }) {
           </Badge>
         }
       />
-      <div className="space-y-3 text-[13px] text-ink-soft">
+      <div className="space-y-3 text-body text-ink-soft">
         {data.summary.map((paragraph) => (
           <p key={paragraph}>{paragraph}</p>
         ))}
@@ -138,7 +138,7 @@ function MissingCard({ data, canChange }: { data: TaxSettings; canChange: boolea
         }
         action={<Badge tone="warn">{data.missing.length} missing</Badge>}
       />
-      <ul className="list-disc space-y-1 pl-5 text-[13px] text-ink">
+      <ul className="list-disc space-y-1 pl-5 text-body text-ink">
         {data.missing.map((key) => (
           <li key={key}>{labels.get(key) ?? key}</li>
         ))}
@@ -253,7 +253,7 @@ function SettingsCard({
                 />
               </div>
             </div>
-            <p className="text-[12px] text-ink-soft">
+            <p className="text-caption text-ink-soft">
               Pay runs whose period ends on or after this date use the new figures.
               {data.locked_through
                 ? ` Pay runs up to ${formatDate(data.locked_through)} are locked and keep the figures they used.`
@@ -270,7 +270,7 @@ function SettingsCard({
             </div>
           </div>
         ) : (
-          <p className="text-[13px] text-ink-soft">Only an admin can enter these figures.</p>
+          <p className="text-body text-ink-soft">Only an admin can enter these figures.</p>
         )}
       </form>
     </Card>
@@ -336,7 +336,7 @@ function UpcomingCard({
         ))}
         {canChange ? (
           <div className="flex flex-col gap-3 border-t border-border pt-5">
-            <p className="text-[12px] text-ink-soft">Takes effect from {formatDate(earliest)}.</p>
+            <p className="text-caption text-ink-soft">Takes effect from {formatDate(earliest)}.</p>
             <div>
               <Button type="submit" disabled={saving || changed.length === 0}>
                 {saving ? "Saving…" : `Save for ${formatDate(upcoming.effective_from)}`}
@@ -371,7 +371,7 @@ function SettingField({
         <Label htmlFor={id}>{setting.label}</Label>
         {setting.display === null && setting.required ? <Badge tone="warn">Missing</Badge> : null}
       </div>
-      <p className="text-[12px] text-ink-soft">{setting.help}</p>
+      <p className="text-caption text-ink-soft">{setting.help}</p>
       {canChange ? (
         setting.kind === "choice" ? (
           <Select id={id} value={value} onChange={(event) => onChange(event.target.value)} className="sm:max-w-xl">
@@ -392,7 +392,7 @@ function SettingField({
                 onChange={(event) => onChange(event.target.value)}
                 placeholder={setting.kind === "day" ? "1 to 28" : undefined}
               />
-              {unit ? <span className="text-[12px] text-ink-soft">{unit}</span> : null}
+              {unit ? <span className="text-caption text-ink-soft">{unit}</span> : null}
             </div>
             {setting.options.length > 0 ? (
               <div className="flex flex-wrap gap-2">
@@ -401,7 +401,7 @@ function SettingField({
                     key={option.value}
                     type="button"
                     onClick={() => onChange(option.entry)}
-                    className="rounded-badge border border-border bg-bg px-3 py-[5px] text-left text-[12px] text-ink hover:border-primary"
+                    className="rounded-badge border border-border bg-bg px-3 py-[5px] text-left text-caption text-ink hover:border-primary"
                   >
                     Use {option.display}: {option.label} ({option.source})
                   </button>
@@ -409,7 +409,7 @@ function SettingField({
               </div>
             ) : null}
             {setting.minimum || setting.maximum ? (
-              <p className="text-[11px] text-ink-soft">
+              <p className="text-micro text-ink-soft">
                 {setting.minimum && setting.maximum
                   ? `Between ${setting.minimum} and ${setting.maximum}`
                   : setting.minimum
@@ -421,7 +421,7 @@ function SettingField({
           </div>
         )
       ) : null}
-      <p className="text-[12px] text-ink-soft">
+      <p className="text-caption text-ink-soft">
         {setting.display !== null ? (
           <>
             Now: <strong className="text-ink">{setting.display}</strong>, from {formatDate(setting.effective_from)}
@@ -486,7 +486,7 @@ function RulesInForce({ data, rules }: { data: TaxSettings; rules: CountryRules 
         title="The rules as they stand today"
         subtitle="Built from the approved rules and your figures. Pay runs calculate with exactly these."
       />
-      <h3 className="mb-2 text-[13px] font-extrabold text-ink">
+      <h3 className="mb-2 text-body font-extrabold text-ink">
         {tax.name} ({tax.authority}), each month on its own · {tax.due} · {sourceLabel(tax.source, sources)}
       </h3>
       <Table>
@@ -512,7 +512,7 @@ function RulesInForce({ data, rules }: { data: TaxSettings; rules: CountryRules 
           })}
         </tbody>
       </Table>
-      <h3 className="mb-2 mt-6 text-[13px] font-extrabold text-ink">Contributions, levies and reliefs</h3>
+      <h3 className="mb-2 mt-6 text-body font-extrabold text-ink">Contributions, levies and reliefs</h3>
       <Table>
         <Thead>
           <tr>
@@ -531,7 +531,7 @@ function RulesInForce({ data, rules }: { data: TaxSettings; rules: CountryRules 
                 <span className="font-bold">{line.name}</span>
                 <span className="ml-2 text-ink-soft">{line.code}</span>
                 {line.tax_deductible ? (
-                  <span className="block text-[11px] text-ink-soft">Deducted before {tax.name}</span>
+                  <span className="block text-micro text-ink-soft">Deducted before {tax.name}</span>
                 ) : null}
               </Td>
               <Td>
@@ -596,7 +596,7 @@ function SourcesCard({ sources }: { sources: TaxSource[] }) {
         title="Sources"
         subtitle="Where each built-in figure comes from. Official means the law or the authority's own publication."
       />
-      <ul className="space-y-3 text-[13px]">
+      <ul className="space-y-3 text-body">
         {sources.map((source) => (
           <li key={source.id} className="flex flex-col gap-1 sm:flex-row sm:items-start sm:gap-3">
             <span className="shrink-0">

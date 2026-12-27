@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, CalendarDays, ClipboardCheck, Fingerprint, Users, Wallet } from "lucide-react";
+import { ArrowRight, ArrowDownLeft, ArrowUpRight, ClipboardCheck, Landmark, Fingerprint, Users, Wallet } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { ComplianceAlertsCard, PayrollStatusCard, RecentActivityCard } from "@/components/dashboard/activity-cards";
@@ -13,6 +13,7 @@ import { Card, CardHeader } from "@/components/ui/card";
 import { Input, Label, Textarea } from "@/components/ui/input";
 import { KpiTile } from "@/components/ui/kpi-tile";
 import { Modal } from "@/components/ui/modal";
+import { Select } from "@/components/ui/select";
 import { useToast } from "@/components/ui/toast";
 import { analyticsApi } from "@/lib/analytics/api";
 import { useAnalyticsAccess } from "@/lib/analytics/access";
@@ -151,11 +152,11 @@ export default function DashboardPage() {
     <div className="space-y-6">
       <header className="flex flex-col gap-4 border-b border-border/80 pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <p className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-primary">Dashboard</p>
-          <h1 className="mt-1 text-[26px] font-extrabold tracking-tight text-ink sm:text-[30px]">
+          <p className="text-micro font-extrabold uppercase tracking-[0.12em] text-primary">Dashboard</p>
+          <h1 className="mt-1 text-page font-extrabold leading-tight tracking-tight text-ink text-balance sm:text-display">
             Welcome back{name ? `, ${name}` : ""}!
           </h1>
-          <p className="mt-1 text-sm text-ink-soft">
+          <p className="mt-1.5 text-body font-semibold text-ink-soft">
             Here&apos;s what&apos;s happening at {user?.org_name ?? "your organisation"} today.
           </p>
         </div>
@@ -163,29 +164,18 @@ export default function DashboardPage() {
           <label htmlFor="dashboard-period" className="sr-only">
             Period for the headline figures
           </label>
-          <div className="relative">
-            <CalendarDays
-              size={16}
-              strokeWidth={2}
-              aria-hidden="true"
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-primary"
-            />
-            <select
-              id="dashboard-period"
-              value={period}
-              onChange={(event) => setPeriod(event.target.value as PeriodKey)}
-              className="h-10 appearance-none rounded-btn border border-border bg-surface pl-9 pr-9 text-[13px] font-bold text-ink focus:border-primary focus:outline-none"
-            >
-              {PERIODS.map((option) => (
-                <option key={option.key} value={option.key}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-            <span aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-ink-soft">
-              ▼
-            </span>
-          </div>
+          <Select
+            id="dashboard-period"
+            value={period}
+            onChange={(event) => setPeriod(event.target.value as PeriodKey)}
+            className="w-52"
+          >
+            {PERIODS.map((option) => (
+              <option key={option.key} value={option.key}>
+                {option.label}
+              </option>
+            ))}
+          </Select>
         </div>
       </header>
 
@@ -267,7 +257,7 @@ export default function DashboardPage() {
             summary.data ? (
               <>
                 {pages.has("/leave") ? (
-                  <Link href="/leave" className="font-semibold text-ink hover:underline">
+                  <Link href="/leave" className="font-extrabold text-ink underline decoration-ink-soft/60 underline-offset-2 hover:decoration-ink">
                     {pendingLeave} leave
                   </Link>
                 ) : (
@@ -275,7 +265,7 @@ export default function DashboardPage() {
                 )}{" "}
                 ·{" "}
                 {pages.has("/expenses") ? (
-                  <Link href="/expenses" className="font-semibold text-ink hover:underline">
+                  <Link href="/expenses" className="font-extrabold text-ink underline decoration-ink-soft/60 underline-offset-2 hover:decoration-ink">
                     {pendingExpenses} expense{pendingExpenses === 1 ? "" : "s"}
                   </Link>
                 ) : (
@@ -333,7 +323,7 @@ export default function DashboardPage() {
             action={
               <Link
                 href="/general-ledger"
-                className="inline-flex items-center gap-1 text-[12px] font-bold text-primary hover:underline"
+                className="inline-flex items-center gap-1 text-caption font-bold text-primary hover:underline"
               >
                 General Ledger
                 <ArrowRight size={13} strokeWidth={2.5} aria-hidden="true" />
@@ -341,13 +331,15 @@ export default function DashboardPage() {
             }
           />
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <KpiTile label="Cash Balance" value={formatMoney(summary.data.cash_balance_minor)} />
+            <KpiTile icon={Landmark} label="Cash Balance" value={formatMoney(summary.data.cash_balance_minor)} />
             <KpiTile
+              icon={ArrowUpRight}
               label="Accounts Payable"
               value={formatMoney(summary.data.accounts_payable_minor)}
               caption="Owed to vendors"
             />
             <KpiTile
+              icon={ArrowDownLeft}
               label="Accounts Receivable"
               value={formatMoney(summary.data.accounts_receivable_minor)}
               caption="Owed by customers"

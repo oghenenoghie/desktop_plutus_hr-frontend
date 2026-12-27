@@ -97,12 +97,12 @@ export function AccountEditModal({
         </div>
         <AccountNumberField id="edit-account-number" value={number} onChange={setNumber} range={range} problem={problem} />
         {outsideNow ? (
-          <p className="rounded-panel bg-warn-tint px-3 py-2 text-[12px] text-warn-ink">
+          <p className="rounded-panel bg-warn-tint px-3 py-2 text-caption text-warn-ink">
             {account.account_number} is outside the {info.label.toLowerCase()} range ({range.from}–{range.to}), which
             changed after it was numbered. It keeps working as it is; a new number must be in the range.
           </p>
         ) : null}
-        <p className="text-[11px] text-ink-soft">
+        <p className="text-micro text-ink-soft">
           Ledger lines post to the account&apos;s code, <span className="font-mono">{account.code}</span>, which
           never changes: renumbering doesn&apos;t touch past entries.
         </p>

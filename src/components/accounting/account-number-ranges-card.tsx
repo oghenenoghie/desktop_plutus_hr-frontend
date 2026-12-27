@@ -160,9 +160,9 @@ function RangesForm({
               <tr key={entry.category}>
                 <Td>
                   <span className="font-bold">{entry.category_label}</span>
-                  <span className="ml-2 text-[11px] text-ink-soft">{entry.type}</span>
+                  <span className="ml-2 text-micro text-ink-soft">{entry.type}</span>
                   {entry.accounts_outside > 0 ? (
-                    <p className="mt-1 text-[11px] text-warn-ink">
+                    <p className="mt-1 text-micro text-warn-ink">
                       {entry.accounts_outside === 1
                         ? "1 account is numbered outside this range. It keeps its number and keeps working."
                         : `${entry.accounts_outside} accounts are numbered outside this range. They keep their numbers and keep working.`}
@@ -192,7 +192,7 @@ function RangesForm({
                         />
                       </div>
                       {problem ? (
-                        <p role="alert" className="text-[11px] font-bold text-bad-ink">
+                        <p role="alert" className="text-micro font-bold text-bad-ink">
                           {problem}
                         </p>
                       ) : null}
@@ -214,11 +214,11 @@ function RangesForm({
         </tbody>
       </Table>
       {problems.overlap ? (
-        <p role="alert" className="text-[12px] font-bold text-bad-ink">
+        <p role="alert" className="text-caption font-bold text-bad-ink">
           {problems.overlap} Each number can belong to one category only.
         </p>
       ) : null}
-      <p className="text-[12px] text-ink-soft">
+      <p className="text-caption text-ink-soft">
         Changing a range never renumbers an account.
         {outside > 0 ? " Accounts numbered outside their range keep their numbers and keep working." : ""} Only a
         new account&apos;s number, or a number you change, is checked against its category&apos;s range.
@@ -253,7 +253,7 @@ function RangesForm({
           ) : null}
         </div>
       ) : (
-        <p className="text-[13px] text-ink-soft">Only an admin or an accountant can change the ranges.</p>
+        <p className="text-body text-ink-soft">Only an admin or an accountant can change the ranges.</p>
       )}
     </form>
   );

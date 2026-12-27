@@ -86,7 +86,7 @@ export default function TrainingCourseDetailPage({
 
           {course.data.description ? (
             <Card className="mb-6">
-              <p className="whitespace-pre-wrap text-[13px] text-ink-soft">{course.data.description}</p>
+              <p className="whitespace-pre-wrap text-body text-ink-soft">{course.data.description}</p>
             </Card>
           ) : null}
 
@@ -209,7 +209,7 @@ function AttachmentsCard({ courseId }: { courseId: string }) {
                 href={attachment.storage_url}
                 target="_blank"
                 rel="noreferrer"
-                className="text-[13px] font-bold text-primary hover:underline"
+                className="text-body font-bold text-primary hover:underline"
               >
                 {attachment.title}
               </a>
@@ -345,13 +345,13 @@ function QuizDetail({ quiz }: { quiz: Quiz }) {
 
   return (
     <div>
-      <p className="mb-3 text-[13px] text-ink-soft">
+      <p className="mb-3 text-body text-ink-soft">
         <span className="font-bold text-ink">{quiz.title}</span> · passing score {quiz.passing_score}%
       </p>
 
       <div className="mb-4">
         <div className="mb-2 flex items-center justify-between">
-          <span className="text-[11px] font-bold uppercase tracking-[0.03em] text-ink-soft">Questions</span>
+          <span className="text-micro font-bold uppercase tracking-[0.03em] text-ink-soft">Questions</span>
           <Button size="md" variant="secondary" onClick={() => setAddingQuestion(true)}>
             Add Question
           </Button>
@@ -361,11 +361,11 @@ function QuizDetail({ quiz }: { quiz: Quiz }) {
         {questions.data && questions.data.length > 0 ? (
           <ul className="flex flex-col gap-2">
             {questions.data.map((question, index) => (
-              <li key={question.id} className="text-[13px]">
+              <li key={question.id} className="text-body">
                 <span className="font-bold">
                   {index + 1}. {question.question_text}
                 </span>
-                <div className="text-[12px] text-ink-soft">
+                <div className="text-caption text-ink-soft">
                   {question.options.map((option, optionIndex) => (
                     <span key={optionIndex}>
                       {optionIndex === question.correct_option_index ? (
@@ -385,7 +385,7 @@ function QuizDetail({ quiz }: { quiz: Quiz }) {
 
       {attempts.data && attempts.data.length > 0 ? (
         <div>
-          <span className="mb-2 block text-[11px] font-bold uppercase tracking-[0.03em] text-ink-soft">
+          <span className="mb-2 block text-micro font-bold uppercase tracking-[0.03em] text-ink-soft">
             Attempts
           </span>
           <Table>

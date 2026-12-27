@@ -144,7 +144,7 @@ export default function BenefitsPage() {
       <Card className="mb-6">
         <Label htmlFor="employee">Employee</Label>
         <div className="max-w-sm">
-          <EmployeePicker value={employeeId} onChange={setEmployeeId} />
+          <EmployeePicker id="employee" value={employeeId} onChange={setEmployeeId} />
         </div>
       </Card>
 
@@ -174,7 +174,7 @@ export default function BenefitsPage() {
                   <Td>
                     <div className="font-bold">{benefit.name}</div>
                     {benefit.description ? (
-                      <div className="text-[11px] text-ink-soft">{benefit.description}</div>
+                      <div className="text-micro text-ink-soft">{benefit.description}</div>
                     ) : null}
                   </Td>
                   <Td>{titleCase(benefit.frequency)}</Td>

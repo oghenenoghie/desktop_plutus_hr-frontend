@@ -47,7 +47,7 @@ export default function StockIssuesPage() {
           canRequestStock(user?.role) && !issues.error ? (
             <Link
               href="/inventory/issues/new"
-              className="rounded-btn bg-primary px-[22px] py-[11px] text-[13px] font-extrabold text-white hover:bg-primary-dark"
+              className="rounded-btn bg-primary px-[22px] py-[11px] text-body font-extrabold text-white hover:bg-primary-dark"
             >
               {requesterOnly ? "Request Stock" : "New Stock Issue"}
             </Link>

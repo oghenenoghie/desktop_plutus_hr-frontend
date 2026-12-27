@@ -460,10 +460,10 @@ function StatTile({
     tone === "good" ? "text-good" : tone === "warn" ? "text-warn" : "text-ink";
   return (
     <Card padding="compact">
-      <div className="text-[11px] font-bold uppercase tracking-[0.03em] text-ink-soft">
+      <div className="text-micro font-bold uppercase tracking-[0.03em] text-ink-soft">
         {label}
       </div>
-      <div className={`mt-1 text-[20px] font-extrabold ${toneClass}`}>{value}</div>
+      <div className={`mt-1 text-heading font-extrabold ${toneClass}`}>{value}</div>
     </Card>
   );
 }
@@ -698,7 +698,7 @@ function MatchModal({
   return (
     <Modal title={`Match "${line.description}"`} onClose={onClose}>
       <div className="flex flex-1 flex-col gap-4">
-        <div className="rounded-panel border border-border bg-surface-muted p-3 text-[13px]">
+        <div className="rounded-panel border border-border bg-surface-muted p-3 text-body">
           <div className="flex justify-between gap-3">
             <span className="text-ink-soft">Statement amount</span>
             <strong>{formatMoney(line.amount_minor)}</strong>
@@ -720,7 +720,7 @@ function MatchModal({
             {eligible.map((entry) => (
               <label
                 key={entry.id}
-                className="flex cursor-pointer items-center gap-3 rounded-panel border border-border px-3 py-2.5 text-[13px] hover:bg-bg"
+                className="flex cursor-pointer items-center gap-3 rounded-panel border border-border px-3 py-2.5 text-body hover:bg-bg"
               >
                 <input
                   type="checkbox"
@@ -730,7 +730,7 @@ function MatchModal({
                 />
                 <span className="min-w-0 flex-1">
                   <span className="block font-bold">{entry.description ?? "—"}</span>
-                  <span className="block text-[11px] text-ink-soft">{formatDate(entry.created_at)}</span>
+                  <span className="block text-micro text-ink-soft">{formatDate(entry.created_at)}</span>
                 </span>
                 <span className="font-bold">{formatMoney(signedAmount(entry))}</span>
               </label>
@@ -770,7 +770,7 @@ function LedgerAccountHistoryTab() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div role="note" className="rounded-panel border border-warn bg-warn-tint px-4 py-3 text-[13px] text-warn-ink">
+      <div role="note" className="rounded-panel border border-warn bg-warn-tint px-4 py-3 text-body text-warn-ink">
         <p className="font-bold">Reconciliation by ledger account is now read-only.</p>
         <p className="mt-1">
           Bank statements are reconciled per bank account, on the By Bank Account tab. The lines below were
@@ -839,7 +839,7 @@ function LedgerAccountHistoryTab() {
                 ))}
               </Select>
             </div>
-            <label className="flex items-center gap-2 pb-3 text-[13px] text-ink">
+            <label className="flex items-center gap-2 pb-3 text-body text-ink">
               <input
                 type="checkbox"
                 checked={unmatchedOnly}
@@ -879,7 +879,7 @@ function LedgerAccountHistoryTab() {
                       {line.matched_ledger_entry_id ? (
                         <span className="flex flex-wrap items-center gap-2">
                           <Badge tone="good">Matched</Badge>
-                          <span className="text-[11px] text-ink-soft">{formatDate(line.matched_at)}</span>
+                          <span className="text-micro text-ink-soft">{formatDate(line.matched_at)}</span>
                         </span>
                       ) : (
                         <Badge tone="warn">Unmatched</Badge>
@@ -932,7 +932,7 @@ function SplitAllocationModal({
   return (
     <Modal title={`Split match: ${line.description}`} onClose={onClose}>
       <div className="flex flex-1 flex-col gap-4">
-        <p className="text-[13px] text-ink-soft">
+        <p className="text-body text-ink-soft">
           Select at least two unmatched ledger entries whose signed total equals {formatMoney(line.amount_minor)}.
         </p>
         <div className="max-h-72 overflow-y-auto rounded-panel border border-border">
@@ -941,14 +941,14 @@ function SplitAllocationModal({
               <input type="checkbox" checked={selectedIds.includes(entry.id)}
                 onChange={() => setSelectedIds((current) => current.includes(entry.id) ? current.filter((id) => id !== entry.id) : [...current, entry.id])} />
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[13px] font-semibold text-ink">{entry.description ?? entry.account}</span>
-                <span className="block text-[11px] text-ink-soft">{formatDate(entry.created_at)} · {entry.account}</span>
+                <span className="block truncate text-body font-semibold text-ink">{entry.description ?? entry.account}</span>
+                <span className="block text-micro text-ink-soft">{formatDate(entry.created_at)} · {entry.account}</span>
               </span>
-              <span className="text-[13px] font-semibold tabular-nums">{formatMoney(signedAmount(entry))}</span>
+              <span className="text-body font-semibold tabular-nums">{formatMoney(signedAmount(entry))}</span>
             </label>
           ))}
         </div>
-        <div className="flex items-center justify-between rounded-panel bg-surface-muted px-3 py-3 text-[13px]">
+        <div className="flex items-center justify-between rounded-panel bg-surface-muted px-3 py-3 text-body">
           <span>Selected total</span>
           <span className={`font-bold tabular-nums ${exact ? "text-good" : "text-ink"}`}>{formatMoney(total)} / {formatMoney(line.amount_minor)}</span>
         </div>

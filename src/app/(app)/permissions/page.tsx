@@ -103,14 +103,14 @@ export default function PermissionsPage() {
 
       <section aria-label="Access management overview" className="mb-4 grid gap-3 sm:grid-cols-2">
         <Card className="p-4">
-          <p className="text-[11px] font-bold uppercase tracking-[0.03em] text-ink-soft">Workspace members</p>
+          <p className="text-micro font-bold uppercase tracking-[0.03em] text-ink-soft">Workspace members</p>
           <p className="mt-2 text-2xl font-extrabold tabular-nums text-ink">{memberList.length}</p>
-          <p className="mt-1 text-[12px] text-ink-soft">Accounts available for access review</p>
+          <p className="mt-1 text-caption text-ink-soft">Accounts available for access review</p>
         </Card>
         <Card className="p-4">
-          <p className="text-[11px] font-bold uppercase tracking-[0.03em] text-ink-soft">Roles in use</p>
+          <p className="text-micro font-bold uppercase tracking-[0.03em] text-ink-soft">Roles in use</p>
           <p className="mt-2 text-2xl font-extrabold tabular-nums text-ink">{roleCount}</p>
-          <p className="mt-1 text-[12px] text-ink-soft">Distinct assigned role types</p>
+          <p className="mt-1 text-caption text-ink-soft">Distinct assigned role types</p>
         </Card>
       </section>
 
@@ -133,11 +133,11 @@ export default function PermissionsPage() {
                   aria-label="Search workspace members by email or role"
                 />
               </div>
-              <span className="whitespace-nowrap text-[12px] font-bold text-ink-soft" aria-live="polite">
+              <span className="whitespace-nowrap text-caption font-bold text-ink-soft" aria-live="polite">
                 {filteredMembers.length} of {memberList.length} members
               </span>
             </div>
-            <Select id="membership" value={membershipId} onChange={(event) => setMembershipId(event.target.value)}>
+            <Select id="membership" aria-label="Member" value={membershipId} onChange={(event) => setMembershipId(event.target.value)}>
               <option value="">Select a member</option>
               {filteredMembers.map((membership) => (
                 <option key={membership.id} value={membership.id}>
@@ -245,11 +245,11 @@ function RoleChangedDialog({ result, onClose }: { result: MembershipRoleUpdateOu
   return (
     <Modal title="Role Updated" onClose={onClose}>
       <div className="flex flex-1 flex-col gap-4">
-        <p className="text-[13px] text-ink-soft">
+        <p className="text-body text-ink-soft">
           <span className="font-bold text-ink">{result.email}</span> is now{" "}
           <span className="font-bold text-ink">{ROLE_LABELS[result.role]}</span>.
         </p>
-        <p className="text-[12.5px] text-ink-soft">
+        <p className="text-caption text-ink-soft">
           The new role takes effect the next time {result.email} signs in.
         </p>
         <div className="mt-auto flex justify-end pt-4">
@@ -345,17 +345,17 @@ function NewUserCredentialsDialog({
   return (
     <Modal title="User Created" onClose={onClose}>
       <div className="flex flex-1 flex-col gap-4">
-        <p className="text-[13px] text-ink-soft">
+        <p className="text-body text-ink-soft">
           Share these sign-in details with <span className="font-bold text-ink">{membership.email}</span> now —
           they won&apos;t be shown again.
         </p>
-        <dl className="grid grid-cols-[120px_1fr] gap-y-2.5 text-[13px]">
+        <dl className="grid grid-cols-[120px_1fr] gap-y-2.5 text-body">
           <dt className="text-ink-soft">Email</dt>
           <dd className="font-mono font-bold">{membership.email}</dd>
           <dt className="text-ink-soft">Role</dt>
           <dd className="font-bold">{ROLE_LABELS[membership.role]}</dd>
         </dl>
-        <p className="text-[12.5px] text-ink-soft">
+        <p className="text-caption text-ink-soft">
           They can turn on multi-factor authentication anytime from Security &amp; Access.
         </p>
         <div className="mt-auto flex justify-end pt-4">
@@ -415,7 +415,7 @@ function MembershipPermissions({ membershipId, role }: { membershipId: string; r
                 className="flex items-center justify-between rounded-panel border border-border px-3 py-2.5"
               >
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-[12px] text-ink">{permission}</span>
+                  <span className="font-mono text-caption text-ink">{permission}</span>
                   <Badge tone={isGranted ? "good" : "neutral"}>{isGranted ? "Granted" : "Not granted"}</Badge>
                 </div>
                 <div className="flex gap-2">

@@ -71,7 +71,7 @@ function VatReportScreen() {
               </div>
               <Link
                 href={`/print/vat-report?month=${month}`}
-                className="inline-flex items-center rounded-btn border border-border bg-surface px-[22px] py-[11px] text-[13px] font-extrabold text-ink hover:bg-bg"
+                className="inline-flex items-center rounded-btn border border-border bg-surface px-[22px] py-[11px] text-body font-extrabold text-ink hover:bg-bg"
               >
                 Print
               </Link>

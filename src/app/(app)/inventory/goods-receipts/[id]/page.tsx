@@ -115,7 +115,7 @@ export default function GoodsReceiptDetailPage({ params }: { params: Promise<{ i
 
       <div className="flex flex-col gap-6">
         {grn.status === "draft" ? (
-          <div role="status" className="rounded-panel border border-warn bg-warn-tint px-4 py-3 text-[13px] text-warn-ink">
+          <div role="status" className="rounded-panel border border-warn bg-warn-tint px-4 py-3 text-body text-warn-ink">
             <p className="font-bold">Not in stock yet</p>
             <p className="mt-0.5">
               This receipt is a draft, so stock on hand hasn&apos;t changed.{" "}
@@ -149,7 +149,7 @@ export default function GoodsReceiptDetailPage({ params }: { params: Promise<{ i
                 <Link href="/bills" className="font-bold text-primary hover:underline">
                   {grn.bill_number}
                 </Link>{" "}
-                <span className="text-[11px] text-ink-soft">({grn.bill_status})</span>
+                <span className="text-micro text-ink-soft">({grn.bill_status})</span>
               </Field>
             ) : null}
             {grn.reversed_at ? <Field label="Reversed">{formatDateTime(grn.reversed_at)}</Field> : null}
@@ -183,9 +183,9 @@ export default function GoodsReceiptDetailPage({ params }: { params: Promise<{ i
                 <tr key={line.id}>
                   <Td>
                     <div className="font-bold">{line.item_sku}</div>
-                    <div className="text-[11px] text-ink-soft">{line.item_name}</div>
+                    <div className="text-micro text-ink-soft">{line.item_name}</div>
                     {line.lot_number ? (
-                      <div className="text-[11px] text-ink-soft">
+                      <div className="text-micro text-ink-soft">
                         Lot {line.lot_number}
                         {line.expiry_date ? ` · expires ${formatDate(line.expiry_date)}` : ""}
                       </div>

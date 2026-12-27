@@ -110,26 +110,26 @@ export default function ChartOfAccountsPage() {
                 <Fragment key={group.value}>
                   {index === 0 || group.value === "revenue" ? (
                     <tr>
-                      <td colSpan={6} className="bg-surface px-3 pb-1 pt-4 text-[11px] font-extrabold uppercase tracking-[0.06em] text-ink">
+                      <td colSpan={6} className="bg-surface px-3 pb-1 pt-4 text-micro font-extrabold uppercase tracking-[0.06em] text-ink">
                         {group.value === "revenue" ? "Profit and Loss" : "Balance Sheet"}
                       </td>
                     </tr>
                   ) : null}
                   <tr>
-                    <td colSpan={6} className="px-3 pb-1 pt-3 text-[12px] font-bold text-ink-soft">
+                    <td colSpan={6} className="px-3 pb-1 pt-3 text-caption font-bold text-ink-soft">
                       {group.label} · {group.from}–{group.to}
                     </td>
                   </tr>
                   {group.accounts.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="px-3 py-2 text-[12px] text-ink-soft">
+                      <td colSpan={6} className="px-3 py-2 text-caption text-ink-soft">
                         No accounts yet.
                       </td>
                     </tr>
                   ) : null}
                   {group.accounts.map((account) => (
                     <tr key={account.id}>
-                      <Td className="font-mono text-[13px] font-bold">
+                      <Td className="font-mono text-body font-bold">
                         {account.account_number}
                         {ranges.data && !isInRange(account.account_number, group) ? (
                           <span
@@ -145,7 +145,7 @@ export default function ChartOfAccountsPage() {
                           <span className="font-bold">{account.name}</span>
                           {!account.is_posting ? <Badge tone="neutral">Group</Badge> : null}
                         </span>
-                        <span className="ml-2 font-mono text-[11px] text-ink-soft">{account.code}</span>
+                        <span className="ml-2 font-mono text-micro text-ink-soft">{account.code}</span>
                       </Td>
                       <Td>{TYPE_LABELS[account.type]}</Td>
                       <Td>{account.is_system ? "Default" : "Custom"}</Td>

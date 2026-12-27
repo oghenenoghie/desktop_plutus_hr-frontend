@@ -110,7 +110,7 @@ function PayrollRegisterTab() {
                     <tr key={line.employee_id}>
                       <Td className="font-bold">
                         {line.full_name}
-                        <div className="text-[11px] font-normal text-ink-soft">{line.employee_number}</div>
+                        <div className="text-micro font-normal text-ink-soft">{line.employee_number}</div>
                       </Td>
                       <Td align="right">{formatMoney(line.gross_minor)}</Td>
                       {isNigeria ? (
@@ -205,7 +205,7 @@ function StatutorySummaryTab() {
                 <tr key={line.code}>
                   <Td className="font-bold">
                     {line.name}
-                    <div className="text-[11px] font-normal text-ink-soft">{line.code}</div>
+                    <div className="text-micro font-normal text-ink-soft">{line.code}</div>
                   </Td>
                   <Td>{LINE_KIND_LABELS[line.kind]}</Td>
                   <Td>{line.authority}</Td>
@@ -294,7 +294,7 @@ function AnnualReconciliationTab() {
                 <tr key={line.employee_id}>
                   <Td className="font-bold">
                     {line.full_name}
-                    <div className="text-[11px] font-normal text-ink-soft">{line.employee_number}</div>
+                    <div className="text-micro font-normal text-ink-soft">{line.employee_number}</div>
                   </Td>
                   <Td>{line.tin ?? "Missing"}</Td>
                   <Td align="right">{formatMoney(line.total_gross_minor)}</Td>

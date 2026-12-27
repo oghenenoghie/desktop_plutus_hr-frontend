@@ -52,7 +52,7 @@ export function EmailPdfModal({
     <Modal title={title} onClose={onClose}>
       <form onSubmit={onSubmit} className="flex flex-1 flex-col gap-4">
         {description ? (
-          <p className="text-[13px] text-ink-soft">{description}</p>
+          <p className="text-body text-ink-soft">{description}</p>
         ) : null}
         <div>
           <Label htmlFor="emailPdfTo">Recipient Email</Label>

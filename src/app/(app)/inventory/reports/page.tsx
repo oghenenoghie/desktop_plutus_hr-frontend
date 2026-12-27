@@ -138,7 +138,7 @@ function ValuationTab() {
               onChange={(e) => setAsOf(e.target.value || todayInLagos())}
             />
           </div>
-          <label className="flex items-center gap-2 self-end pb-2 text-[13px] text-ink">
+          <label className="flex items-center gap-2 self-end pb-2 text-body text-ink">
             <input type="checkbox" checked={byWarehouse} onChange={(e) => setByWarehouse(e.target.checked)} />
             Split by warehouse
           </label>
@@ -161,16 +161,16 @@ function ValuationTab() {
                 }
               />
               <Card padding="compact">
-                <div className="text-[11px] font-bold uppercase tracking-[0.03em] text-ink-soft">Difference</div>
+                <div className="text-micro font-bold uppercase tracking-[0.03em] text-ink-soft">Difference</div>
                 <div className="mt-2 flex items-center gap-2">
                   {data.difference_minor === null ? (
-                    <span className="text-[13px] text-ink-soft">—</span>
+                    <span className="text-body text-ink-soft">—</span>
                   ) : data.difference_minor === 0 ? (
                     <Badge tone="good">Reconciled</Badge>
                   ) : (
                     <>
                       <Badge tone="bad">Out by {formatMoney(Math.abs(data.difference_minor))}</Badge>
-                      <Link href="/inventory" className="text-[12px] font-bold text-primary hover:underline">
+                      <Link href="/inventory" className="text-caption font-bold text-primary hover:underline">
                         See reconciliation
                       </Link>
                     </>
@@ -197,12 +197,12 @@ function ValuationTab() {
                     <tr key={`${row.item_id}-${row.warehouse_id ?? "all"}`}>
                       <Td>
                         <div className="font-bold">{row.sku}</div>
-                        <div className="text-[11px] text-ink-soft">{row.item_name}</div>
+                        <div className="text-micro text-ink-soft">{row.item_name}</div>
                       </Td>
                       <Td>{row.category_name ?? "—"}</Td>
                       {data.by_warehouse ? <Td>{row.warehouse_code}</Td> : null}
                       <Td align="right">
-                        {formatQuantity(row.quantity)} <span className="text-[11px] text-ink-soft">{row.base_unit_code}</span>
+                        {formatQuantity(row.quantity)} <span className="text-micro text-ink-soft">{row.base_unit_code}</span>
                       </Td>
                       <Td align="right">{row.average_cost_minor === null ? "—" : formatMoney(row.average_cost_minor)}</Td>
                       <Td align="right">{formatMoney(row.value_minor)}</Td>
@@ -294,7 +294,7 @@ function MovementsTab() {
               <tr key={row.item_id}>
                 <Td>
                   <div className="font-bold">{row.sku}</div>
-                  <div className="text-[11px] text-ink-soft">
+                  <div className="text-micro text-ink-soft">
                     {row.item_name} · {row.base_unit_code}
                   </div>
                 </Td>
@@ -417,14 +417,14 @@ function VariancesTab() {
                 <Td>{row.reason ?? MOVEMENT_LABELS[row.movement_type]}</Td>
                 <Td>
                   <div className="font-bold">{row.sku}</div>
-                  <div className="text-[11px] text-ink-soft">
+                  <div className="text-micro text-ink-soft">
                     {row.item_name}
                     {row.lot_number ? ` · lot ${row.lot_number}` : ""}
                   </div>
                 </Td>
                 <Td>{row.warehouse_code}</Td>
                 <Td align="right">
-                  <Signed quantity={row.quantity} /> <span className="text-[11px] text-ink-soft">{row.base_unit_code}</span>
+                  <Signed quantity={row.quantity} /> <span className="text-micro text-ink-soft">{row.base_unit_code}</span>
                 </Td>
                 {showValues ? <Td align="right">{row.value_minor === null ? "—" : formatMoney(row.value_minor)}</Td> : null}
               </tr>
@@ -495,17 +495,17 @@ function ExpiryTab() {
                   {row.expired ? (
                     <Badge tone="bad">Expired</Badge>
                   ) : (
-                    <span className="text-[11px] text-ink-soft">in {row.days_to_expiry} days</span>
+                    <span className="text-micro text-ink-soft">in {row.days_to_expiry} days</span>
                   )}
                 </Td>
                 <Td>
                   <div className="font-bold">{row.sku}</div>
-                  <div className="text-[11px] text-ink-soft">{row.item_name}</div>
+                  <div className="text-micro text-ink-soft">{row.item_name}</div>
                 </Td>
                 <Td>{row.lot_number}</Td>
                 <Td>{row.warehouse_code}</Td>
                 <Td align="right">
-                  {formatQuantity(row.quantity)} <span className="text-[11px] text-ink-soft">{row.base_unit_code}</span>
+                  {formatQuantity(row.quantity)} <span className="text-micro text-ink-soft">{row.base_unit_code}</span>
                 </Td>
                 {showValues ? <Td align="right">{row.value_minor === null ? "—" : formatMoney(row.value_minor)}</Td> : null}
               </tr>
@@ -566,19 +566,19 @@ function OutstandingTab() {
                     >
                       {row.po_number}
                     </Link>
-                    <div className="text-[11px] text-ink-soft">{formatDate(row.order_date)}</div>
+                    <div className="text-micro text-ink-soft">{formatDate(row.order_date)}</div>
                   </Td>
                   <Td>{row.vendor_name}</Td>
                   <Td>{row.expected_date ? formatDate(row.expected_date) : "—"}</Td>
                   <Td>
                     <div className="font-bold">{row.sku}</div>
-                    <div className="text-[11px] text-ink-soft">{row.item_name}</div>
+                    <div className="text-micro text-ink-soft">{row.item_name}</div>
                   </Td>
                   <Td align="right">{formatQuantity(row.ordered)}</Td>
                   <Td align="right">{formatQuantity(row.received)}</Td>
                   <Td align="right">
                     <span className="font-bold">{formatQuantity(row.outstanding)}</span>{" "}
-                    <span className="text-[11px] text-ink-soft">{row.base_unit_code}</span>
+                    <span className="text-micro text-ink-soft">{row.base_unit_code}</span>
                   </Td>
                   <Td align="right">{formatMoney(row.outstanding_value_minor)}</Td>
                 </tr>

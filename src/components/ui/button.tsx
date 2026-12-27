@@ -11,9 +11,9 @@ const VARIANT_CLASSES: Record<Variant, string> = {
 
 const SIZE_CLASSES: Record<Size, string> = {
   // Compact, for a secondary action inside a toolbar (e.g. "Clear filters").
-  sm: "px-3 py-1.5 text-[12px]",
-  md: "px-[22px] py-[11px] text-[13px]",
-  lg: "px-[22px] py-[13px] text-[14px]",
+  sm: "px-3 py-1.5 text-caption",
+  md: "min-h-10 px-4 py-2 text-body",
+  lg: "min-h-12 px-6 py-3 text-title",
 };
 
 export const Button = forwardRef<

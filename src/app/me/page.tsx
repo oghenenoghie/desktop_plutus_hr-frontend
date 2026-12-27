@@ -230,8 +230,8 @@ export default function MyWorkspacePage() {
               onRemove={onMyPhotoRemoved}
             />
             <div>
-              <div className="text-[15px] font-extrabold text-ink">{employee.data.full_name}</div>
-              <div className="text-[12px] text-ink-soft">
+              <div className="text-title font-extrabold text-ink">{employee.data.full_name}</div>
+              <div className="text-caption text-ink-soft">
                 {employee.data.employee_number}
                 {employee.data.job_title ? ` · ${employee.data.job_title}` : ""} · {employee.data.state_of_residence}
               </div>
@@ -306,7 +306,7 @@ export default function MyWorkspacePage() {
           {attendance.loading ? <LoadingState /> : null}
           {attendance.error ? <ErrorState message={attendance.error} /> : null}
           {todayRecord?.clock_in_at && todayRecord.clock_out_at ? (
-            <p className="mb-3 text-[12px] text-ink-soft">
+            <p className="mb-3 text-caption text-ink-soft">
               Clocked in at {formatDateTime(todayRecord.clock_in_at)}, out at{" "}
               {formatDateTime(todayRecord.clock_out_at)}.
             </p>
@@ -830,12 +830,12 @@ export default function MyWorkspacePage() {
                   <div>
                     <div className="font-bold text-ink">{task.title}</div>
                     {task.description ? (
-                      <div className="mt-0.5 text-[12px] text-ink-soft">{task.description}</div>
+                      <div className="mt-0.5 text-caption text-ink-soft">{task.description}</div>
                     ) : null}
                     <div className="mt-1 flex items-center gap-2">
                       <StatusBadge status={task.status} />
                       {task.due_date ? (
-                        <span className="text-[11px] text-ink-soft">Due {formatDate(task.due_date)}</span>
+                        <span className="text-micro text-ink-soft">Due {formatDate(task.due_date)}</span>
                       ) : null}
                     </div>
                   </div>
@@ -910,7 +910,7 @@ export default function MyWorkspacePage() {
                     <span className="font-bold text-ink">{policy.title}</span>
                     {policy.category ? <Badge>{policy.category}</Badge> : null}
                   </div>
-                  <p className="mt-1 line-clamp-2 text-[12px] text-ink-soft">{policy.body}</p>
+                  <p className="mt-1 line-clamp-2 text-caption text-ink-soft">{policy.body}</p>
                 </li>
               ))}
             </ul>
@@ -954,13 +954,13 @@ function PerformanceReviewItem({
         </span>
         <div className="flex items-center gap-2">
           {review.rating != null ? (
-            <span className="text-[12px] text-ink-soft">{review.rating}/5</span>
+            <span className="text-caption text-ink-soft">{review.rating}/5</span>
           ) : null}
           <StatusBadge status={review.status} />
         </div>
       </div>
       {review.manager_comments ? (
-        <p className="mt-1 text-[12px] text-ink-soft">{review.manager_comments}</p>
+        <p className="mt-1 text-caption text-ink-soft">{review.manager_comments}</p>
       ) : null}
       {review.status === "submitted" ? (
         acknowledging ? (
@@ -989,7 +989,7 @@ function PerformanceReviewItem({
         )
       ) : null}
       {review.employee_comments ? (
-        <p className="mt-1 text-[12px] italic text-ink-soft">“{review.employee_comments}”</p>
+        <p className="mt-1 text-caption italic text-ink-soft">“{review.employee_comments}”</p>
       ) : null}
     </li>
   );
@@ -998,8 +998,8 @@ function PerformanceReviewItem({
 function PayslipFigure({ label, value, emphasize }: { label: string; value: number; emphasize?: boolean }) {
   return (
     <div>
-      <div className="text-[11px] font-bold uppercase tracking-[0.03em] text-ink-soft">{label}</div>
-      <div className={`mt-1 text-[15px] font-extrabold ${emphasize ? "text-primary" : "text-ink"}`}>
+      <div className="text-micro font-bold uppercase tracking-[0.03em] text-ink-soft">{label}</div>
+      <div className={`mt-1 text-title font-extrabold ${emphasize ? "text-primary" : "text-ink"}`}>
         {formatMoney(value)}
       </div>
     </div>
@@ -1054,7 +1054,7 @@ function QuizTaker({
   return (
     <div className="mt-4 rounded-panel border border-border p-4">
       <div className="mb-3 flex items-center justify-between">
-        <h3 className="text-[13px] font-extrabold text-ink">Quiz — {courseTitle}</h3>
+        <h3 className="text-body font-extrabold text-ink">Quiz — {courseTitle}</h3>
         <Button size="md" variant="secondary" onClick={onClose}>
           Close
         </Button>
@@ -1062,14 +1062,14 @@ function QuizTaker({
 
       {attachments.data && attachments.data.length > 0 ? (
         <div className="mb-4 flex flex-col gap-1.5">
-          <span className="text-[11px] font-bold uppercase tracking-[0.03em] text-ink-soft">Materials</span>
+          <span className="text-micro font-bold uppercase tracking-[0.03em] text-ink-soft">Materials</span>
           {attachments.data.map((attachment) => (
             <a
               key={attachment.id}
               href={attachment.storage_url}
               target="_blank"
               rel="noreferrer"
-              className="text-[13px] font-bold text-primary hover:underline"
+              className="text-body font-bold text-primary hover:underline"
             >
               {attachment.title}
             </a>
@@ -1088,7 +1088,7 @@ function QuizTaker({
             {result.passed ? "Passed" : "Not Passed"} — Score {result.score}%
           </Badge>
           {!result.passed ? (
-            <p className="text-[12px] text-ink-soft">
+            <p className="text-caption text-ink-soft">
               You can retake the quiz — a new attempt is recorded each time.
             </p>
           ) : null}
@@ -1097,12 +1097,12 @@ function QuizTaker({
         <div className="flex flex-col gap-4">
           {questions.data.map((question, index) => (
             <div key={question.id}>
-              <p className="mb-2 text-[13px] font-bold text-ink">
+              <p className="mb-2 text-body font-bold text-ink">
                 {index + 1}. {question.question_text}
               </p>
               <div className="flex flex-col gap-1.5">
                 {question.options.map((option, optionIndex) => (
-                  <label key={optionIndex} className="flex items-center gap-2 text-[13px] text-ink">
+                  <label key={optionIndex} className="flex items-center gap-2 text-body text-ink">
                     <input
                       type="radio"
                       name={question.id}

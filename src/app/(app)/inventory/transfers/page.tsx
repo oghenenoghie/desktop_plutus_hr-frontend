@@ -42,7 +42,7 @@ export default function StockTransfersPage() {
           canOperateInventory(user?.role) && !transfers.error ? (
             <Link
               href="/inventory/transfers/new"
-              className="rounded-btn bg-primary px-[22px] py-[11px] text-[13px] font-extrabold text-white hover:bg-primary-dark"
+              className="rounded-btn bg-primary px-[22px] py-[11px] text-body font-extrabold text-white hover:bg-primary-dark"
             >
               New Transfer
             </Link>

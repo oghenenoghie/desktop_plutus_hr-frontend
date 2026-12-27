@@ -3,12 +3,14 @@
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 
-import { Sidebar } from "@/components/layout/sidebar";
+import { Breadcrumbs } from "@/components/layout/breadcrumbs";
+import { MobileNav, Sidebar } from "@/components/layout/sidebar";
 import { TopBar } from "@/components/layout/topbar";
 import { EngineOnly, NigeriaOnly, PayrollUnavailable } from "@/components/payroll-unavailable";
 import { useAuth } from "@/lib/auth/auth-context";
 import { AuthGate } from "@/lib/auth/auth-gate";
 import { lockedReason, type CountryAccess } from "@/lib/nav";
+import { useMediaQuery } from "@/lib/ui-preferences";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -29,9 +31,12 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 }
 
 function AppShell({ children }: { children: React.ReactNode }) {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const pathname = usePathname();
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  // Tailwind's `lg`: from here up the sidebar itself is on screen, so a
+  // drawer left open while the window grew goes away.
+  const wide = useMediaQuery("(min-width: 1024px)");
   if (!user) return null;
   // Only an explicit false locks payroll: an API from before /auth/me
   // reported it only ever served Nigeria, where payroll runs.
@@ -53,17 +58,27 @@ function AppShell({ children }: { children: React.ReactNode }) {
         role={user.role}
         access={access}
         orgName={user.org_name}
-        open={sidebarOpen}
-        onClose={() => setSidebarOpen(false)}
+        onSignOut={logout}
+      />
+      <MobileNav
+        role={user.role}
+        access={access}
+        orgName={user.org_name}
+        onSignOut={logout}
+        open={menuOpen && !wide}
+        onOpenChange={setMenuOpen}
       />
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        <TopBar access={access} onMenuClick={() => setSidebarOpen(true)} />
+        <TopBar access={access} onMenuClick={() => setMenuOpen(true)} />
         <main
           id="main-content"
-          tabIndex={-1}
-          className="min-w-0 flex-1 overflow-y-auto px-4 py-5 sm:px-7 sm:py-7 lg:px-8"
+          // Focusable for the skip link, and so the arrow keys scroll a long
+          // page that has no links or buttons of its own.
+          tabIndex={0}
+          className="min-w-0 flex-1 overflow-y-auto focus-visible:-outline-offset-2 px-4 py-5 sm:px-7 sm:py-7 lg:px-8"
         >
           <div className="mx-auto w-full max-w-[1600px]">
+            <Breadcrumbs role={user.role} access={access} />
             {locked === "payroll" ? (
               <PayrollUnavailable countryName={user.country_name} currency={user.currency} />
             ) : locked === "nigeria" ? (

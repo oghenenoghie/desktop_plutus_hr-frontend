@@ -286,7 +286,7 @@ export function PurchaseOrderForm({
                   </Button>
                 ) : null}
               </div>
-              <div className="text-right text-[13px]">
+              <div className="text-right text-body">
                 <div className="text-ink-soft">
                   Net {formatMoney(subtotal)} · Tax estimate {formatMoney(tax)}
                 </div>

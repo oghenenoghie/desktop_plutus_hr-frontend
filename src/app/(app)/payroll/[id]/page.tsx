@@ -294,10 +294,10 @@ export default function PayRunDetailPage({ params }: { params: Promise<{ id: str
                   aria-current={index === currentStep ? "step" : undefined}
                   className={`rounded-panel border px-4 py-3 ${index <= currentStep ? "border-primary bg-surface" : "border-border bg-bg"}`}
                 >
-                  <p className={`text-[12px] font-extrabold ${index <= currentStep ? "text-primary" : "text-ink-soft"}`}>
+                  <p className={`text-caption font-extrabold ${index <= currentStep ? "text-primary" : "text-ink-soft"}`}>
                     {index + 1}. {step.label}
                   </p>
-                  <p className="mt-0.5 text-[11px] text-ink-soft">{step.hint}</p>
+                  <p className="mt-0.5 text-micro text-ink-soft">{step.hint}</p>
                 </li>
               ))}
             </ol>
@@ -305,11 +305,11 @@ export default function PayRunDetailPage({ params }: { params: Promise<{ id: str
 
           {varianceFlags ? (
             <div role="alert" className="mb-6 rounded-panel border border-warn bg-warn-tint px-4 py-3">
-              <p className="text-[13px] font-bold text-warn-ink">
+              <p className="text-body font-bold text-warn-ink">
                 Check these before validating: pay that changed a lot since the last posted run, or employees left out of
                 it.
               </p>
-              <ul className="mt-2 list-disc pl-5 text-[13px] text-warn-ink">
+              <ul className="mt-2 list-disc pl-5 text-body text-warn-ink">
                 {varianceFlags.map((flag) => (
                   <li key={flag.id}>
                     {employeesById.get(flag.employee_id)?.full_name ?? "An employee"}:{" "}
@@ -351,7 +351,7 @@ export default function PayRunDetailPage({ params }: { params: Promise<{ id: str
             ) : null}
             {needsAcknowledgment ? (
               <div className="mt-4 rounded-panel border border-bad bg-bad-tint px-4 py-3">
-                <p className="text-[13px] font-bold text-bad">
+                <p className="text-body font-bold text-bad">
                   This run has statutory liabilities already filed or remitted with a government
                   authority — reversing it cannot undo that filing.
                 </p>
@@ -504,20 +504,20 @@ export default function PayRunDetailPage({ params }: { params: Promise<{ id: str
                                       />
                                     ) : null}
                                     <div className="!mt-6 flex items-center justify-between border-t-2 border-primary pt-4">
-                                      <span className="text-[13px] font-extrabold text-ink">Net Pay</span>
-                                      <span className="text-[20px] font-extrabold text-primary">
+                                      <span className="text-body font-extrabold text-ink">Net Pay</span>
+                                      <span className="text-heading font-extrabold text-primary">
                                         {formatMoney(outputs.net_pay_minor)}
                                       </span>
                                     </div>
                                   </div>
                                   {posted ? (
                                   <div>
-                                    <h3 className="mb-3 text-[11px] font-bold uppercase tracking-[0.03em] text-ink-soft">
+                                    <h3 className="mb-3 text-micro font-bold uppercase tracking-[0.03em] text-ink-soft">
                                       Delivery
                                     </h3>
                                     {loadingDeliveriesId === slip.id ? <LoadingState /> : null}
                                     {deliveries[slip.id] && deliveries[slip.id]!.length === 0 ? (
-                                      <p className="text-[13px] text-ink-soft">Never delivered.</p>
+                                      <p className="text-body text-ink-soft">Never delivered.</p>
                                     ) : null}
                                     {deliveries[slip.id]?.map((delivery) => (
                                       <div
@@ -526,11 +526,11 @@ export default function PayRunDetailPage({ params }: { params: Promise<{ id: str
                                       >
                                         <div>
                                           <StatusBadge status={delivery.status} />
-                                          <p className="mt-1 text-[12px] text-ink-soft">
+                                          <p className="mt-1 text-caption text-ink-soft">
                                             {delivery.recipient_email} · {formatDate(delivery.created_at)}
                                           </p>
                                           {delivery.error ? (
-                                            <p className="mt-1 text-[12px] text-bad">{delivery.error}</p>
+                                            <p className="mt-1 text-caption text-bad">{delivery.error}</p>
                                           ) : null}
                                         </div>
                                       </div>
@@ -547,7 +547,7 @@ export default function PayRunDetailPage({ params }: { params: Promise<{ id: str
                                   ) : null}
                                 </div>
                               ) : (
-                                <p className="text-[13px] text-ink-soft">
+                                <p className="text-body text-ink-soft">
                                   No derivation recorded for this payslip.
                                 </p>
                               )}
@@ -570,8 +570,8 @@ export default function PayRunDetailPage({ params }: { params: Promise<{ id: str
 function SummaryStat({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div>
-      <p className="text-[11px] font-bold uppercase tracking-[0.03em] text-ink-soft">{label}</p>
-      <div className="mt-1 text-[15px] font-extrabold text-ink">{value}</div>
+      <p className="text-micro font-bold uppercase tracking-[0.03em] text-ink-soft">{label}</p>
+      <div className="mt-1 text-title font-extrabold text-ink">{value}</div>
     </div>
   );
 }
@@ -591,7 +591,7 @@ function StatutoryLineRows({ slip }: { slip: Payslip }) {
           muted={line.kind === "employer_contribution"}
         />
       ))}
-      <p className="text-[11px] text-ink-soft">Rule set {slip.rule_version_id}</p>
+      <p className="text-micro text-ink-soft">Rule set {slip.rule_version_id}</p>
     </>
   );
 }
@@ -609,8 +609,8 @@ function DerivationRow({
 }) {
   return (
     <div className="flex items-center justify-between border-b border-border pb-3">
-      <span className={`text-[13px] ${muted ? "text-ink-soft" : "font-bold text-ink"}`}>{label}</span>
-      <span className={`text-[13px] font-bold ${subtract ? "text-bad" : "text-ink"}`}>
+      <span className={`text-body ${muted ? "text-ink-soft" : "font-bold text-ink"}`}>{label}</span>
+      <span className={`text-body font-bold ${subtract ? "text-bad" : "text-ink"}`}>
         {subtract ? "− " : ""}
         {formatMoney(value)}
       </span>
@@ -643,11 +643,11 @@ function ReadinessPanel({ issues }: { issues: PayRunReadinessIssue[] }) {
     <div className="mb-6 space-y-3">
       {blockers.length > 0 ? (
         <div role="alert" className="rounded-panel border border-bad bg-bad-tint px-4 py-3">
-          <p className="text-[13px] font-bold text-bad-ink">
+          <p className="text-body font-bold text-bad-ink">
             This run can&apos;t be validated or posted yet. The figures below are a preview; fix{" "}
             {blockers.length === 1 ? "this" : `these ${blockers.length}`} first:
           </p>
-          <ul className="mt-2 space-y-1 text-[13px] text-bad-ink">
+          <ul className="mt-2 space-y-1 text-body text-bad-ink">
             {blockers.map((issue) => (
               <li key={`${issue.employee_id}-${issue.code}`}>
                 <span className="font-bold">{issue.full_name}</span> ({issue.employee_number}): {issue.message}{" "}
@@ -664,8 +664,8 @@ function ReadinessPanel({ issues }: { issues: PayRunReadinessIssue[] }) {
       ) : null}
       {warnings.length > 0 ? (
         <div className="rounded-panel border border-warn bg-warn-tint px-4 py-3">
-          <p className="text-[13px] font-bold text-warn-ink">Check before posting</p>
-          <ul className="mt-2 space-y-1 text-[13px] text-warn-ink">
+          <p className="text-body font-bold text-warn-ink">Check before posting</p>
+          <ul className="mt-2 space-y-1 text-body text-warn-ink">
             {warnings.map((issue) => (
               <li key={`${issue.employee_id}-${issue.code}`}>
                 <span className="font-bold">{issue.full_name}</span> ({issue.employee_number}): {issue.message}{" "}
@@ -741,7 +741,7 @@ function StatutoryChargesCard({ charges }: { charges: PayRunStatutoryCharges }) 
           </tr>
         </tbody>
       </Table>
-      {charges.note ? <p className="mt-3 text-[12px] text-ink-soft">{charges.note}</p> : null}
+      {charges.note ? <p className="mt-3 text-caption text-ink-soft">{charges.note}</p> : null}
     </Card>
   );
 }
@@ -757,13 +757,13 @@ function PayeWorkingRows({ working }: { working: PayeWorking | undefined }) {
     working.chargeable_income_to_date_minor <= working.first_band_ceiling_minor;
   return (
     <div className="rounded-panel border border-border bg-surface px-3 py-3">
-      <p className="text-[12px] font-extrabold text-ink">How the PAYE was worked out</p>
-      <p className="mt-1 text-[12px] text-ink-soft">
+      <p className="text-caption font-extrabold text-ink">How the PAYE was worked out</p>
+      <p className="mt-1 text-caption text-ink-soft">
         PAYE is charged on the year&apos;s chargeable income so far (
         {formatMoney(working.chargeable_income_to_date_minor)}), band by band, less what earlier
         periods already withheld.
       </p>
-      <table className="mt-2 w-full text-[12px]">
+      <table className="mt-2 w-full text-caption">
         <tbody>
           {working.bands.map((band) => (
             <tr key={band.from_minor}>
@@ -799,7 +799,7 @@ function PayeWorkingRows({ working }: { working: PayeWorking | undefined }) {
         </tbody>
       </table>
       {nil ? (
-        <p className="mt-2 text-[12px] text-ink-soft">
+        <p className="mt-2 text-caption text-ink-soft">
           No PAYE this period: the year&apos;s chargeable income so far is within the first{" "}
           {formatMoney(working.first_band_ceiling_minor ?? 0)}, which is taxed at 0%. PAYE starts once that is
           passed.

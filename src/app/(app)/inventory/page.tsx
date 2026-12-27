@@ -29,7 +29,7 @@ export default function InventoryOverviewPage() {
           canAdjust && summary.data?.enabled ? (
             <Link
               href="/inventory/adjustments/new"
-              className="rounded-btn bg-primary px-[22px] py-[11px] text-[13px] font-extrabold text-white hover:bg-primary-dark"
+              className="rounded-btn bg-primary px-[22px] py-[11px] text-body font-extrabold text-white hover:bg-primary-dark"
             >
               New Adjustment
             </Link>
@@ -93,7 +93,7 @@ export default function InventoryOverviewPage() {
               title="Recent stock movements"
               subtitle="The latest entries in the stock ledger"
               action={
-                <Link href="/inventory/movements" className="text-[13px] font-bold text-primary hover:underline">
+                <Link href="/inventory/movements" className="text-body font-bold text-primary hover:underline">
                   View all
                 </Link>
               }

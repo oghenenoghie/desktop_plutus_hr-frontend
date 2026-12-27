@@ -67,9 +67,9 @@ export default function LoginPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-bg px-4">
       <div className="w-full max-w-[380px] rounded-lg border border-border bg-surface p-8">
-        <div className="mb-1 text-[15px] font-extrabold tracking-tight text-ink">Plutus Technologies</div>
-        <h1 className="mt-3 text-[17px] font-extrabold text-ink">Sign in to your workspace</h1>
-        <p className="mt-1 text-[12.5px] text-ink-soft">
+        <div className="mb-1 text-title font-extrabold tracking-tight text-ink">Plutus Technologies</div>
+        <h1 className="mt-3 text-heading font-extrabold text-ink">Sign in to your workspace</h1>
+        <p className="mt-1 text-caption text-ink-soft">
           The compliance-native payroll platform for Nigeria and Africa.
         </p>
 
@@ -105,7 +105,7 @@ export default function LoginPage() {
           {mfaRequired ? (
             <div>
               <Label htmlFor="totp">Authenticator code</Label>
-              <p className="mb-1.5 text-[11.5px] text-ink-soft">
+              <p className="mb-1.5 text-caption text-ink-soft">
                 Enter the 6-digit code from your authenticator app to finish signing in.
               </p>
               <Input
@@ -125,7 +125,7 @@ export default function LoginPage() {
                   setTotpCode("");
                   setError(null);
                 }}
-                className="mt-1.5 text-[11.5px] font-bold text-primary hover:underline"
+                className="mt-1.5 text-caption font-bold text-primary hover:underline"
               >
                 Use a different account
               </button>
@@ -147,14 +147,14 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={() => setShowOrgField(true)}
-                className="text-[11.5px] font-bold text-primary hover:underline"
+                className="text-caption font-bold text-primary hover:underline"
               >
                 Belong to multiple organisations?
               </button>
             ))}
 
           {error ? (
-            <div className="rounded-panel bg-bad-tint px-3 py-2.5 text-[12.5px] font-bold text-bad-ink">
+            <div className="rounded-panel bg-bad-tint px-3 py-2.5 text-caption font-bold text-bad-ink">
               {error}
             </div>
           ) : null}
@@ -164,7 +164,7 @@ export default function LoginPage() {
           </Button>
         </form>
 
-        <p className="mt-5 text-center text-[12px] text-ink-soft">
+        <p className="mt-5 text-center text-caption text-ink-soft">
           New company?{" "}
           <Link href="/signup" className="font-bold text-primary hover:underline">
             Set up your workspace

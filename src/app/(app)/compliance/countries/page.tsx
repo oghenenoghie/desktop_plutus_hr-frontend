@@ -73,7 +73,7 @@ export default function CountryCompliancePage() {
         ) : null}
       </Card>
 
-      <div className="space-y-2 text-[13px] text-ink-soft">
+      <div className="space-y-2 text-body text-ink-soft">
         <p>
           Only approved, effective-dated rules are used for live calculations or ledger postings.
           Nigeria runs on the rules shown in the Compliance Engine. The Gambia, Rwanda, Kenya, Ghana

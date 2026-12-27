@@ -248,14 +248,14 @@ export default function StocktakeDetailPage({ params }: { params: Promise<{ id: 
             ) : null}
           </div>
           {counting && doc.needs_approval !== null ? (
-            <p className="mt-4 text-[12px] text-ink-soft">
+            <p className="mt-4 text-caption text-ink-soft">
               {doc.needs_approval
                 ? "Submitting will send this count for approval: stock is missing, or the stock found reaches the adjustment approval limit."
                 : "Submitting will approve this count at once: nothing is missing and the stock found is under the approval limit."}
             </p>
           ) : null}
           {counting && uncounted > 0 ? (
-            <p className="mt-4 text-[12px] text-ink-soft">
+            <p className="mt-4 text-caption text-ink-soft">
               {uncounted} line{uncounted === 1 ? "" : "s"} still to count. Enter 0 for stock that isn&apos;t there.
             </p>
           ) : null}
@@ -293,7 +293,7 @@ export default function StocktakeDetailPage({ params }: { params: Promise<{ id: 
                     <Td>{line.line_no}</Td>
                     <Td>
                       <div className="font-bold">{line.sku}</div>
-                      <div className="text-[11px] text-ink-soft">
+                      <div className="text-micro text-ink-soft">
                         {line.item_name}
                         {line.added_during_count ? " · found during the count" : ""}
                       </div>
@@ -303,7 +303,7 @@ export default function StocktakeDetailPage({ params }: { params: Promise<{ id: 
                         <>
                           <div>{line.lot_number}</div>
                           {line.expiry_date ? (
-                            <div className="text-[11px] text-ink-soft">expires {formatDate(line.expiry_date)}</div>
+                            <div className="text-micro text-ink-soft">expires {formatDate(line.expiry_date)}</div>
                           ) : null}
                         </>
                       ) : (
@@ -312,7 +312,7 @@ export default function StocktakeDetailPage({ params }: { params: Promise<{ id: 
                     </Td>
                     <Td align="right">
                       {formatQuantity(line.expected_quantity)}{" "}
-                      <span className="text-[11px] text-ink-soft">{line.base_unit_code}</span>
+                      <span className="text-micro text-ink-soft">{line.base_unit_code}</span>
                     </Td>
                     <Td align="right">
                       {counting && canAct ? (
@@ -367,7 +367,7 @@ export default function StocktakeDetailPage({ params }: { params: Promise<{ id: 
               </tbody>
             </Table>
             {lines.length === 0 ? (
-              <p className="mt-3 text-[12px] text-ink-soft">
+              <p className="mt-3 text-caption text-ink-soft">
                 The books held nothing here at the snapshot. Add anything you find on the shelves.
               </p>
             ) : null}
@@ -487,7 +487,7 @@ function AddFoundLine({
           <div>
             <Label htmlFor="found-expiry">Expiry date</Label>
             <Input id="found-expiry" type="date" value={expiry} onChange={(e) => setExpiry(e.target.value)} />
-            <p className="mt-1 text-[11px] text-ink-soft">Needed for a lot the books don&apos;t know yet.</p>
+            <p className="mt-1 text-micro text-ink-soft">Needed for a lot the books don&apos;t know yet.</p>
           </div>
         ) : null}
         <div>

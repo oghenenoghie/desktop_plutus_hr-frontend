@@ -41,7 +41,7 @@ export function AccountNumberField({
         aria-describedby={helpId}
         className={problem ? "border-bad" : ""}
       />
-      <div id={helpId} className="mt-1 flex flex-col gap-0.5 text-[11px]">
+      <div id={helpId} className="mt-1 flex flex-col gap-0.5 text-micro">
         {problem ? (
           <p role="alert" className="font-bold text-bad-ink">
             {problem}

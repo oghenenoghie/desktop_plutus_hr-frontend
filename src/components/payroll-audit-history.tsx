@@ -50,14 +50,14 @@ export function PayrollAuditHistory({ bankAccountId }: { bankAccountId: string }
                   <Td>{formatDateTime(entry.created_at)}</Td>
                   <Td>
                     <div className="font-medium">{ACTION_LABELS[entry.action] ?? entry.action}</div>
-                    <div className="font-mono text-[11px] text-ink-soft">{entry.entity_type}</div>
+                    <div className="font-mono text-micro text-ink-soft">{entry.entity_type}</div>
                   </Td>
                   <Td>
                     <div>{entry.account_id ?? "System"}</div>
-                    {entry.role ? <div className="text-[11px] text-ink-soft">{entry.role.replace(/_/g, " ")}</div> : null}
+                    {entry.role ? <div className="text-micro text-ink-soft">{entry.role.replace(/_/g, " ")}</div> : null}
                   </Td>
                   <Td>
-                    <pre className="max-w-[360px] overflow-x-auto whitespace-pre-wrap break-all font-mono text-[11px]">
+                    <pre className="max-w-[360px] overflow-x-auto whitespace-pre-wrap break-all font-mono text-micro">
                       {JSON.stringify(entry.event_metadata, null, 2)}
                     </pre>
                   </Td>

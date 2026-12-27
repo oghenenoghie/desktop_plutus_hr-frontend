@@ -4,7 +4,7 @@ import { Search, UserRound } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
-import { NAV_ICONS } from "@/components/layout/sidebar";
+import { NAV_ICONS } from "@/components/layout/nav-icons";
 import { employeesApi } from "@/lib/api/endpoints";
 import { navGroupsForRole, type CountryAccess, type NavItem } from "@/lib/nav";
 import type { Employee, Role } from "@/lib/types";
@@ -182,7 +182,7 @@ export function GlobalSearch({ role, access }: { role: Role; access: CountryAcce
       />
       <kbd
         aria-hidden="true"
-        className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-chip border border-border bg-surface px-1.5 py-0.5 text-[11px] font-semibold text-ink-soft sm:block"
+        className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-chip border border-border bg-surface px-1.5 py-0.5 text-micro font-semibold text-ink-soft sm:block"
       >
         {isMac ? "⌘K" : "Ctrl K"}
       </kbd>
@@ -205,10 +205,10 @@ export function GlobalSearch({ role, access }: { role: Role; access: CountryAcce
               return (
                 <li key={result.id} role="presentation">
                   {index === 0 && result.kind === "page" ? (
-                    <div className="px-3 pb-1 pt-1.5 text-[10px] font-bold uppercase tracking-[0.1em] text-ink-soft">Pages</div>
+                    <div className="px-3 pb-1 pt-1.5 text-micro font-bold uppercase tracking-[0.1em] text-ink-soft">Pages</div>
                   ) : null}
                   {firstEmployee ? (
-                    <div className="px-3 pb-1 pt-2 text-[10px] font-bold uppercase tracking-[0.1em] text-ink-soft">Employees</div>
+                    <div className="px-3 pb-1 pt-2 text-micro font-bold uppercase tracking-[0.1em] text-ink-soft">Employees</div>
                   ) : null}
                   <div
                     id={`${listId}-${result.id}`}

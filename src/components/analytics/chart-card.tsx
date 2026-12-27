@@ -47,7 +47,7 @@ export function InfoTip({ text, label }: { text: string; label: string }) {
         <span
           id={id}
           role="note"
-          className="absolute left-0 top-6 z-20 w-[260px] rounded-panel border border-border bg-surface p-3 text-[12px] font-normal normal-case leading-relaxed tracking-normal text-ink shadow-sm"
+          className="absolute left-0 top-6 z-20 w-[260px] rounded-panel border border-border bg-surface p-3 text-caption font-normal normal-case leading-relaxed tracking-normal text-ink shadow-sm"
         >
           {text}
         </span>
@@ -76,7 +76,7 @@ function ViewToggle({
           role="radio"
           aria-checked={value === option.value}
           onClick={() => onChange(option.value)}
-          className={`rounded-[8px] px-2.5 py-1 text-[11.5px] font-bold transition-colors ${
+          className={`rounded-[8px] px-2.5 py-1 text-caption font-bold transition-colors ${
             value === option.value ? "bg-primary-tint text-primary-dark" : "text-ink-soft hover:text-ink"
           }`}
         >
@@ -118,7 +118,7 @@ function ChartFrame({
             <button
               type="button"
               onClick={() => openRecords(dataset, title)}
-              className="inline-flex items-center gap-1 rounded-panel px-2 py-1 text-[11.5px] font-bold text-ink-soft hover:bg-bg hover:text-ink"
+              className="inline-flex items-center gap-1 rounded-panel px-2 py-1 text-caption font-bold text-ink-soft hover:bg-bg hover:text-ink"
             >
               <ListTree size={13} aria-hidden /> Records
             </button>

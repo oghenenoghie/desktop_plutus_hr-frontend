@@ -21,6 +21,7 @@ import { Modal } from "@/components/ui/modal";
 import { Input, Label, Textarea } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { StatusBadge } from "@/components/ui/badge";
+import { SortTh, TablePager } from "@/components/ui/data-table";
 import { Table, Td, Th, Thead } from "@/components/ui/table";
 import { useToast } from "@/components/ui/toast";
 import { accountLabel, byNumber, canCreateCounterparties } from "@/lib/accounting";
@@ -39,6 +40,7 @@ import {
 import { useAuth } from "@/lib/auth/auth-context";
 import { currencyLabel, formatDate, formatMoney, fromMinorUnits, toMinorUnits } from "@/lib/format";
 import { useApiResource } from "@/lib/hooks";
+import { useTableView } from "@/lib/table-view";
 import { withCreated } from "@/lib/records";
 import type { ApprovalInstance, Bill, BillPayment, ChartAccount, CompanyBankAccount, Department, GoodsReceipt, Vendor } from "@/lib/types";
 
@@ -63,6 +65,14 @@ export default function BillsPage() {
   const vendorById = new Map(
     (vendors.data ?? []).map((vendor) => [vendor.id, vendor]),
   );
+  const view = useTableView(bills.data ?? [], {
+    number: (bill) => bill.bill_number,
+    vendor: (bill) => vendorNameById.get(bill.vendor_id),
+    due: (bill) => bill.due_date,
+    amount: (bill) => bill.amount_minor,
+    net: (bill) => bill.net_payable_minor,
+    status: (bill) => bill.status,
+  });
 
   async function act(action: (id: string) => Promise<Bill>, bill: Bill) {
     try {
@@ -146,17 +156,17 @@ export default function BillsPage() {
           <Table>
             <Thead>
               <tr>
-                <Th>Vendor Bill #</Th>
-                <Th>Vendor</Th>
-                <Th>Due</Th>
-                <Th align="right">Amount</Th>
-                <Th align="right">Net Payable</Th>
-                <Th>Status</Th>
+                <SortTh view={view} column="number">Vendor Bill #</SortTh>
+                <SortTh view={view} column="vendor">Vendor</SortTh>
+                <SortTh view={view} column="due">Due</SortTh>
+                <SortTh view={view} column="amount" align="right">Amount</SortTh>
+                <SortTh view={view} column="net" align="right">Net Payable</SortTh>
+                <SortTh view={view} column="status">Status</SortTh>
                 <Th align="right">Actions</Th>
               </tr>
             </Thead>
             <tbody>
-              {bills.data.map((bill) => (
+              {view.rows.map((bill) => (
                 <Fragment key={bill.id}>
                   <tr>
                     <Td>
@@ -164,7 +174,7 @@ export default function BillsPage() {
                       {bill.goods_receipt_id ? (
                         <Link
                           href={`/inventory/goods-receipts/${bill.goods_receipt_id}`}
-                          className="text-[11px] font-bold text-primary hover:underline"
+                          className="text-micro font-bold text-primary hover:underline"
                         >
                           For a goods receipt
                         </Link>
@@ -177,11 +187,11 @@ export default function BillsPage() {
                       <div className="font-bold">
                         {formatMoney(bill.net_payable_minor)}
                       </div>
-                      <div className="text-[11px] text-ink-soft">
+                      <div className="text-micro text-ink-soft">
                         Paid {formatMoney(bill.paid_minor)} · Due {formatMoney(bill.outstanding_minor)}
                       </div>
                       {bill.vat_minor > 0 || bill.wht_amount_minor > 0 ? (
-                        <div className="text-[11px] text-ink-soft">
+                        <div className="text-micro text-ink-soft">
                           {bill.vat_minor > 0
                             ? `${bill.vat_rate_name ?? "VAT"} ${formatMoney(bill.vat_minor)}`
                             : ""}
@@ -292,6 +302,7 @@ export default function BillsPage() {
             </tbody>
           </Table>
         ) : null}
+        <TablePager view={view} noun="bills" />
       </Card>
 
       {emailingBill ? (
@@ -491,7 +502,7 @@ function NewBillModal({
                 </option>
               ))}
             </Select>
-            <p className="mt-1 text-[11px] text-ink-soft">
+            <p className="mt-1 text-micro text-ink-soft">
               {linked
                 ? `Approving clears the ${formatMoney(linked.accrued_minor ?? 0)} accrued as goods received not invoiced. Any difference from the amount below (a price change, delivery or non-stock lines) goes to the expense account.`
                 : "Link the delivery this bill invoices so approving it clears goods received not invoiced instead of expensing the stock twice."}
@@ -570,7 +581,7 @@ function NewBillModal({
               <option key={category.id} value={category.id}>{category.code} · {category.name}</option>
             ))}
           </Select>
-          <p className="mt-1 text-[11px] text-ink-soft">Selecting a category automatically selects its mapped expense account.</p>
+          <p className="mt-1 text-micro text-ink-soft">Selecting a category automatically selects its mapped expense account.</p>
         </div>
         <div>
           <Label htmlFor="amount">Amount before VAT ({currencyLabel()})</Label>
@@ -588,10 +599,10 @@ function NewBillModal({
             <option value="">Use manual VAT treatment</option>
             {vatTaxCodes.map((code) => <option key={code.id} value={code.id}>{code.code} · {code.name}</option>)}
           </Select>
-          <p className="mt-1 text-[11px] text-ink-soft">A selected code resolves its rate using the bill date and your organisation&apos;s country.</p>
+          <p className="mt-1 text-micro text-ink-soft">A selected code resolves its rate using the bill date and your organisation&apos;s country.</p>
         </div>
         {vatTaxCodeId ? (
-          <p className="text-[11px] text-ink-soft">VAT will be calculated from the selected tax code. Clear the code to enter VAT manually.</p>
+          <p className="text-micro text-ink-soft">VAT will be calculated from the selected tax code. Clear the code to enter VAT manually.</p>
         ) : (
         <div className="flex flex-col gap-1">
           <VatFields
@@ -600,7 +611,7 @@ function NewBillModal({
             totalLabel="Bill total"
             otherHint="For a vendor charging another country's VAT or a special rate. The name is printed on the bill."
           />
-          <p className="text-[11px] text-ink-soft">
+          <p className="text-micro text-ink-soft">
             Enter the VAT shown on the supplier&apos;s invoice here. Goods receipts do not record VAT; link this bill to its goods receipt above when it covers stock already received.
           </p>
         </div>
@@ -626,7 +637,7 @@ function NewBillModal({
             <option value="goods">Goods</option>
             <option value="services">Services</option>
           </Select>
-          <p className="mt-1 text-[11px] text-ink-soft">Withholding tax is worked out on the amount before VAT.</p>
+          <p className="mt-1 text-micro text-ink-soft">Withholding tax is worked out on the amount before VAT.</p>
         </div>
         ) : null}
         <div>
@@ -638,7 +649,7 @@ function NewBillModal({
             rows={2}
           />
         </div>
-        <label className="flex items-start gap-2 text-[13px]">
+        <label className="flex items-start gap-2 text-body">
           <input
             type="checkbox"
             className="mt-0.5"
@@ -647,7 +658,7 @@ function NewBillModal({
           />
           <span>
             Post to the books now (approve)
-            <span className="block text-[11px] text-ink-soft">
+            <span className="block text-micro text-ink-soft">
               Records the expense in the profit and loss account and the amount in accounts payable until it&apos;s paid. Untick to keep it as a draft for someone else to approve.
             </span>
           </span>

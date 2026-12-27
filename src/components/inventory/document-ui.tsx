@@ -32,8 +32,8 @@ export function errorText(err: unknown, fallback = "Action failed."): string {
 export function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <div className="text-[11px] font-bold uppercase tracking-[0.03em] text-ink-soft">{label}</div>
-      <div className="mt-1 text-[13px] text-ink">{children}</div>
+      <div className="text-micro font-bold uppercase tracking-[0.03em] text-ink-soft">{label}</div>
+      <div className="mt-1 text-body text-ink">{children}</div>
     </div>
   );
 }
@@ -136,14 +136,14 @@ const JOURNAL_EVENTS: Record<string, string> = {
 function JournalCard({ journal }: { journal: JournalEntry }) {
   return (
     <div className="rounded-panel border border-border p-3">
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[12px]">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-caption">
         <div className="flex items-center gap-2">
           <span className="font-bold text-ink">{JOURNAL_EVENTS[journal.source_event] ?? journal.source_event}</span>
           {journal.reversal_of_id ? <Badge tone="warn">Reversal</Badge> : null}
         </div>
         <span className="text-ink-soft">{formatDate(journal.entry_date)}</span>
       </div>
-      <p className="mb-2 text-[12px] text-ink-soft">{journal.description}</p>
+      <p className="mb-2 text-caption text-ink-soft">{journal.description}</p>
       <Table>
         <Thead>
           <tr>
@@ -157,7 +157,7 @@ function JournalCard({ journal }: { journal: JournalEntry }) {
             <tr key={line.id}>
               <Td>
                 <div className="font-bold">{line.account_name ?? line.account}</div>
-                <div className="text-[11px] text-ink-soft">{line.account}</div>
+                <div className="text-micro text-ink-soft">{line.account}</div>
               </Td>
               <Td align="right">{line.debit_minor ? formatMoney(line.debit_minor) : ""}</Td>
               <Td align="right">{line.credit_minor ? formatMoney(line.credit_minor) : ""}</Td>
@@ -189,9 +189,9 @@ export function DocumentJournals({
     <Card>
       <CardHeader title="Accounting" subtitle="The journals this document posted to the general ledger" />
       {journals.loading && !journals.data ? <LoadingState /> : null}
-      {journals.error ? <p className="text-[13px] text-ink-soft">{journals.error}</p> : null}
+      {journals.error ? <p className="text-body text-ink-soft">{journals.error}</p> : null}
       {journals.data && journals.data.length === 0 ? (
-        <p className="text-[13px] text-ink-soft">
+        <p className="text-body text-ink-soft">
           No journal: nothing of value moved, or the document was posted before inventory accounting started.
         </p>
       ) : null}
@@ -238,7 +238,7 @@ export function ReasonModal({
   return (
     <Modal title={title} onClose={onClose}>
       <form onSubmit={onSubmit} className="flex flex-1 flex-col gap-4">
-        <p className="text-[13px] text-ink-soft">{explanation}</p>
+        <p className="text-body text-ink-soft">{explanation}</p>
         <div>
           <Label htmlFor="action-reason">Reason</Label>
           <Textarea

@@ -121,7 +121,7 @@ export default function SegregationOfDutiesPage() {
           </div>
         </div>
         {rangeInvalid ? (
-          <p className="mt-2 text-[12px] text-bad-ink" role="alert">
+          <p className="mt-2 text-caption text-bad-ink" role="alert">
             The end date is before the start date.
           </p>
         ) : null}
@@ -154,16 +154,16 @@ export default function SegregationOfDutiesPage() {
                   <Td>{finding.rule_label}</Td>
                   <Td>
                     <div>{finding.reference ?? "—"}</div>
-                    <div className="text-[11px] text-ink-soft">{finding.entity_type.replace(/_/g, " ")}</div>
+                    <div className="text-micro text-ink-soft">{finding.entity_type.replace(/_/g, " ")}</div>
                   </Td>
                   <Td>{finding.account_email ?? <span className="text-ink-soft">No longer a member</span>}</Td>
                   <Td>
                     <div>{finding.first_step}</div>
-                    <div className="text-[11px] text-ink-soft">{formatDateTime(finding.first_step_at)}</div>
+                    <div className="text-micro text-ink-soft">{formatDateTime(finding.first_step_at)}</div>
                   </Td>
                   <Td>
                     <div>{finding.second_step}</div>
-                    <div className="text-[11px] text-ink-soft">{formatDateTime(finding.second_step_at)}</div>
+                    <div className="text-micro text-ink-soft">{formatDateTime(finding.second_step_at)}</div>
                   </Td>
                 </tr>
               ))}
@@ -188,7 +188,7 @@ export default function SegregationOfDutiesPage() {
                 {data.checks.map((check) => (
                   <tr key={check.rule}>
                     <Td>{check.label}</Td>
-                    <Td className="text-[12px] text-ink-soft">{check.source}</Td>
+                    <Td className="text-caption text-ink-soft">{check.source}</Td>
                     <Td align="right">
                       <Badge tone={check.finding_count > 0 ? "warn" : "good"}>{String(check.finding_count)}</Badge>
                     </Td>

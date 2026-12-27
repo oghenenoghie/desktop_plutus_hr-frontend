@@ -148,21 +148,21 @@ export default function FinancialStatementsPage() {
           <ErrorState message={incomeStatement.error} />
         ) : null}
         {departments.error ? (
-          <p className="mb-4 text-[12px] text-ink-soft">
+          <p className="mb-4 text-caption text-ink-soft">
             Departments couldn&apos;t be loaded, so the statement covers the whole organisation.
           </p>
         ) : null}
         {statement ? (
           <div className="mx-auto max-w-[760px]">
             {statement.department_name ? (
-              <p className="mb-4 rounded-md bg-bg px-3 py-2 text-[12px] text-ink-soft">
+              <p className="mb-4 rounded-md bg-bg px-3 py-2 text-caption text-ink-soft">
                 <span className="font-bold text-ink">{statement.department_name} only.</span>{" "}
                 Counts only ledger lines allocated to this department, such as payroll for its
                 staff. Postings without a department — invoices, bills and depreciation, for
                 example — are left out.
               </p>
             ) : statement.assets_awaiting_depreciation > 0 ? (
-              <p className="mb-4 rounded-md bg-warn-tint px-3 py-2 text-[12px] text-warn-ink">
+              <p className="mb-4 rounded-md bg-warn-tint px-3 py-2 text-caption text-warn-ink">
                 {statement.assets_awaiting_depreciation === 1
                   ? "1 fixed asset has"
                   : `${statement.assets_awaiting_depreciation} fixed assets have`}{" "}

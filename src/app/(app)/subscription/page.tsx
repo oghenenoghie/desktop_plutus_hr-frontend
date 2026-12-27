@@ -64,11 +64,11 @@ export default function SubscriptionPage() {
           <Card>
             <CardHeader title="Current Plan" />
             <div className="flex items-center gap-3">
-              <span className="text-[18px] font-extrabold text-ink">{usage.data.plan_name}</span>
+              <span className="text-heading font-extrabold text-ink">{usage.data.plan_name}</span>
               <StatusBadge status={subscription.data.status} />
               {usage.data.over_limit ? <Badge tone="bad">Over Employee Limit</Badge> : null}
             </div>
-            <dl className="mt-4 grid grid-cols-[160px_1fr] gap-y-2.5 text-[13px]">
+            <dl className="mt-4 grid grid-cols-[160px_1fr] gap-y-2.5 text-body">
               <dt className="text-ink-soft">Monthly Price</dt>
               <dd className="font-bold">{formatMoney(usage.data.monthly_price_minor)}</dd>
               <dt className="text-ink-soft">Employees</dt>
@@ -97,7 +97,7 @@ export default function SubscriptionPage() {
             <CardHeader title="Change Plan" subtitle="Placeholder pricing/limits — configure for real billing separately" />
             <div className="flex items-end gap-3">
               <div className="flex-1">
-                <Select value={changingTo} onChange={(event) => setChangingTo(event.target.value as PlanCode)}>
+                <Select aria-label="New plan" value={changingTo} onChange={(event) => setChangingTo(event.target.value as PlanCode)}>
                   <option value="">Select a plan</option>
                   {PLANS.map((plan) => (
                     <option key={plan} value={plan}>

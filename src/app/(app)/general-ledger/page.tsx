@@ -102,7 +102,7 @@ export default function GeneralLedgerPage() {
           { label: "Difference", value: balanceDifference },
         ].map((item) => (
           <div key={item.label} className="rounded-panel border border-border bg-surface px-4 py-3">
-            <div className="text-[11px] font-bold uppercase tracking-[0.03em] text-ink-soft">{item.label}</div>
+            <div className="text-micro font-bold uppercase tracking-[0.03em] text-ink-soft">{item.label}</div>
             <div className="mt-1 text-xl font-extrabold tabular-nums">{trialBalance.loading || trialBalance.error ? "—" : formatMoney(item.value)}</div>
             <div className="mt-1 text-xs text-ink-soft">{item.label === "Difference" ? (isBalanced ? "Debits and credits agree" : hasTrialBalance ? "Review the trial balance" : "No balances to compare") : positionScope}</div>
           </div>
@@ -137,7 +137,7 @@ export default function GeneralLedgerPage() {
           <EmptyState label={asOf ? `No ledger activity dated on or before ${formatDate(asOf)}.` : "No ledger activity yet."} />
         ) : null}
         {report && hasTrialBalance && !isBalanced ? (
-          <div role="alert" className="mb-3 rounded-panel bg-bad-tint px-4 py-3 text-[13px] text-bad-ink">
+          <div role="alert" className="mb-3 rounded-panel bg-bad-tint px-4 py-3 text-body text-bad-ink">
             <span className="font-bold">Out of balance.</span> Total debits and total credits differ by {formatMoney(balanceDifference)}. Every journal should balance, so review recent postings before relying on these figures.
           </div>
         ) : null}
@@ -157,7 +157,7 @@ export default function GeneralLedgerPage() {
                 return (
                   <Fragment key={group.account_type ?? "unmapped"}>
                     <tr>
-                      <Td colSpan={4} className="bg-bg text-[11px] font-bold uppercase tracking-[0.03em] text-ink-soft">{heading}</Td>
+                      <Td colSpan={4} className="bg-bg text-micro font-bold uppercase tracking-[0.03em] text-ink-soft">{heading}</Td>
                     </tr>
                     {group.lines.map((line) => (
                       <tr key={line.account}>
@@ -411,7 +411,7 @@ function NewJournalEntryModal({
           </Button>
         </div>
 
-        <div className="rounded-panel border border-border bg-bg px-3 py-2.5 text-[12px]">
+        <div className="rounded-panel border border-border bg-bg px-3 py-2.5 text-caption">
           <div className="flex justify-between">
             <span>Total debits</span>
             <span className="font-bold">{formatMoney(totalDebit)}</span>

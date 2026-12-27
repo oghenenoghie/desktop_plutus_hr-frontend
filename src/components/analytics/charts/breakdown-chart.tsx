@@ -66,12 +66,12 @@ export function BreakdownChart({
                 onBlur={() => setActive(null)}
                 className="grid grid-cols-[minmax(84px,34%)_1fr_auto] items-center gap-3 rounded-chip px-1 py-0.5 outline-none hover:bg-bg focus-visible:ring-2 focus-visible:ring-primary"
               >
-                <span className="line-clamp-2 text-[12.5px] leading-tight text-ink" title={row.label}>
+                <span className="line-clamp-2 text-caption leading-tight text-ink" title={row.label}>
                   {row.label}
                 </span>
                 <span className="h-3.5">
                   {row.suppressed ? (
-                    <span className="text-[11.5px] italic text-ink-soft">{SUPPRESSED}</span>
+                    <span className="text-caption italic text-ink-soft">{SUPPRESSED}</span>
                   ) : (
                     <span
                       className="block h-3.5 rounded-r-[4px]"
@@ -82,7 +82,7 @@ export function BreakdownChart({
                     />
                   )}
                 </span>
-                <span className="min-w-[64px] text-right text-[12.5px] font-bold tabular-nums text-ink">
+                <span className="min-w-[64px] text-right text-caption font-bold tabular-nums text-ink">
                   {row.suppressed ? "—" : formatValue(row.value, breakdown.unit, breakdown.currency, { compact: true })}
                 </span>
               </li>
@@ -109,7 +109,7 @@ export function BreakdownChart({
                 {/* The value sits on the column's cap; the plot leaves 16% headroom for it. */}
                 <span className="relative w-full flex-1">
                   {row.suppressed ? (
-                    <span className="absolute inset-x-0 bottom-1 text-center text-[10.5px] italic leading-tight text-ink-soft">
+                    <span className="absolute inset-x-0 bottom-1 text-center text-micro italic leading-tight text-ink-soft">
                       Hidden
                     </span>
                   ) : (
@@ -119,7 +119,7 @@ export function BreakdownChart({
                         style={{ bottom: 0, height: `${Math.max(share * 84, row.value ? 1.5 : 0)}%`, background: SINGLE }}
                       />
                       <span
-                        className="absolute inset-x-0 text-center text-[11.5px] font-bold tabular-nums text-ink"
+                        className="absolute inset-x-0 text-center text-caption font-bold tabular-nums text-ink"
                         style={{ bottom: `calc(${Math.max(share * 84, row.value ? 1.5 : 0)}% + 4px)` }}
                       >
                         {formatValue(row.value, breakdown.unit, breakdown.currency, { compact: true })}
@@ -127,7 +127,7 @@ export function BreakdownChart({
                     </>
                   )}
                 </span>
-                <span className="w-full text-center text-[11px] leading-tight text-ink-soft [overflow-wrap:anywhere]">
+                <span className="w-full text-center text-micro leading-tight text-ink-soft [overflow-wrap:anywhere]">
                   {row.label}
                 </span>
               </li>

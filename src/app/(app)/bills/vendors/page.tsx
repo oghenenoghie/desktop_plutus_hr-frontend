@@ -8,12 +8,20 @@ import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/data-state";
-import { Table, Td, Th, Thead } from "@/components/ui/table";
+import { SortTh, TablePager } from "@/components/ui/data-table";
+import { Table, Td, Thead } from "@/components/ui/table";
 import { vendorsApi } from "@/lib/api/endpoints";
 import { useApiResource } from "@/lib/hooks";
+import { useTableView } from "@/lib/table-view";
 
 export default function VendorsPage() {
   const vendors = useApiResource(() => vendorsApi.list());
+  const view = useTableView(vendors.data ?? [], {
+    name: (vendor) => vendor.name,
+    contact: (vendor) => vendor.contact_email ?? vendor.contact_phone,
+    tin: (vendor) => vendor.tin,
+    address: (vendor) => vendor.address,
+  });
   const [creating, setCreating] = useState(false);
 
   return (
@@ -41,14 +49,14 @@ export default function VendorsPage() {
           <Table>
             <Thead>
               <tr>
-                <Th>Name</Th>
-                <Th>Contact</Th>
-                <Th>Tax ID</Th>
-                <Th>Address</Th>
+                <SortTh view={view} column="name">Name</SortTh>
+                <SortTh view={view} column="contact">Contact</SortTh>
+                <SortTh view={view} column="tin">Tax ID</SortTh>
+                <SortTh view={view} column="address">Address</SortTh>
               </tr>
             </Thead>
             <tbody>
-              {vendors.data.map((vendor) => (
+              {view.rows.map((vendor) => (
                 <tr key={vendor.id}>
                   <Td className="font-bold">{vendor.name}</Td>
                   <Td>
@@ -57,12 +65,13 @@ export default function VendorsPage() {
                     )}
                   </Td>
                   <Td>{vendor.tin ?? <span className="text-ink-soft">—</span>}</Td>
-                  <Td className="max-w-[260px] whitespace-pre-line text-[12px]">{vendor.address ?? <span className="text-ink-soft">—</span>}</Td>
+                  <Td className="max-w-[260px] whitespace-pre-line text-caption">{vendor.address ?? <span className="text-ink-soft">—</span>}</Td>
                 </tr>
               ))}
             </tbody>
           </Table>
         ) : null}
+        <TablePager view={view} noun="vendors" />
       </Card>
 
       {creating ? (

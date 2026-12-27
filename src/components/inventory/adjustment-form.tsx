@@ -318,7 +318,7 @@ export function AdjustmentForm({
                       </Select>
                     </div>
                   ) : (
-                    <div className="text-[12px] font-bold text-ink-soft sm:pb-3">
+                    <div className="text-caption font-bold text-ink-soft sm:pb-3">
                       {adding ? "Adds stock" : "Removes stock"}
                     </div>
                   )}
@@ -364,7 +364,7 @@ export function AdjustmentForm({
                       disabled={!adding}
                     />
                     {value !== null ? (
-                      <div className="mt-1 text-[11px] text-ink-soft">Line value {formatMoney(value)}</div>
+                      <div className="mt-1 text-micro text-ink-soft">Line value {formatMoney(value)}</div>
                     ) : null}
                   </div>
                   {item?.track_lots ? (
@@ -388,7 +388,7 @@ export function AdjustmentForm({
                             value={line.expiry}
                             onChange={(event) => update(line.key, { expiry: event.target.value })}
                           />
-                          <div className="mt-1 text-[11px] text-ink-soft">Needed for a new lot.</div>
+                          <div className="mt-1 text-micro text-ink-soft">Needed for a new lot.</div>
                         </div>
                       ) : null}
                     </div>
@@ -425,7 +425,7 @@ export function AdjustmentForm({
           </div>
         </Card>
 
-        <p className="text-right text-[12px] text-ink-soft">
+        <p className="text-right text-caption text-ink-soft">
           Write-offs, and gains at or above the approval limit in Inventory Settings, go for approval
           instead of posting straight away.
         </p>

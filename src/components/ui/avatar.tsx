@@ -1,9 +1,9 @@
 import { initials } from "@/lib/format";
 
 const SIZE_CLASSES = {
-  sm: "h-6 w-6 text-[10px]",
-  md: "h-8 w-8 text-[11px]",
-  lg: "h-11 w-11 text-[16px]",
+  sm: "h-6 w-6 text-micro",
+  md: "h-8 w-8 text-micro",
+  lg: "h-11 w-11 text-title",
 };
 
 export function Avatar({

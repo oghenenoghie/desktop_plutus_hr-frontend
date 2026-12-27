@@ -37,7 +37,7 @@ export function InventoryOffNotice({ canManage }: { canManage: boolean }) {
     <Card>
       <div className="flex flex-col items-start gap-3">
         <h2 className="text-sm font-extrabold text-ink">Inventory is switched off</h2>
-        <p className="text-[13px] text-ink-soft">
+        <p className="text-body text-ink-soft">
           Inventory tracks stock items, warehouses, stock on hand and every stock movement at
           weighted-average cost. It is off until an administrator switches it on for the
           organisation.
@@ -45,12 +45,12 @@ export function InventoryOffNotice({ canManage }: { canManage: boolean }) {
         {canManage ? (
           <Link
             href="/inventory/settings"
-            className="rounded-btn bg-primary px-[22px] py-[11px] text-[13px] font-extrabold text-white hover:bg-primary-dark"
+            className="rounded-btn bg-primary px-[22px] py-[11px] text-body font-extrabold text-white hover:bg-primary-dark"
           >
             Set up inventory
           </Link>
         ) : (
-          <p className="text-[13px] text-ink-soft">Ask an administrator to switch it on.</p>
+          <p className="text-body text-ink-soft">Ask an administrator to switch it on.</p>
         )}
       </div>
     </Card>
@@ -98,9 +98,9 @@ export function MovementsTable({
             <Td>{formatDate(movement.entry_date)}</Td>
             <Td>
               <div className="font-bold">{movement.sku}</div>
-              <div className="text-[11px] text-ink-soft">{movement.item_name}</div>
+              <div className="text-micro text-ink-soft">{movement.item_name}</div>
               {movement.lot_number ? (
-                <div className="text-[11px] text-ink-soft">Lot {movement.lot_number}</div>
+                <div className="text-micro text-ink-soft">Lot {movement.lot_number}</div>
               ) : null}
             </Td>
             <Td>{movement.warehouse_code}</Td>
@@ -111,7 +111,7 @@ export function MovementsTable({
               <span className={isPositive(movement.quantity) ? "font-bold text-good-ink" : "font-bold text-bad"}>
                 {formatSignedQuantity(movement.quantity)}
               </span>{" "}
-              <span className="text-[11px] text-ink-soft">{movement.base_unit_code}</span>
+              <span className="text-micro text-ink-soft">{movement.base_unit_code}</span>
             </Td>
             {showValues ? (
               <Td align="right">
@@ -135,7 +135,7 @@ export function MovementsTable({
                 (movement.source_number ?? "—")
               )}
               {movement.reason ? (
-                <div className="text-[11px] text-ink-soft">{movement.reason.replace(/_/g, " ")}</div>
+                <div className="text-micro text-ink-soft">{movement.reason.replace(/_/g, " ")}</div>
               ) : null}
             </Td>
           </tr>

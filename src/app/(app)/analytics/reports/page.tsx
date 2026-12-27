@@ -76,13 +76,13 @@ function Reports({ query, access }: PageContext) {
             className="flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:justify-between"
           >
             <div>
-              <div className="text-[13px] font-bold text-ink">
+              <div className="text-body font-bold text-ink">
                 {report.title}
-                <span className="ml-2 rounded-badge border border-border px-2 py-[1px] text-[10.5px] font-bold uppercase tracking-[0.03em] text-ink-soft">
+                <span className="ml-2 rounded-badge border border-border px-2 py-[1px] text-micro font-bold uppercase tracking-[0.03em] text-ink-soft">
                   {report.kind === "section" ? "Summary" : "Records"}
                 </span>
               </div>
-              <p className="mt-0.5 text-[12.5px] text-ink-soft">{report.description}</p>
+              <p className="mt-0.5 text-caption text-ink-soft">{report.description}</p>
             </div>
             <ExportButtons
               label={`Download ${report.title}`}

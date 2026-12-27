@@ -83,7 +83,7 @@ export function WorkforceOverviewCard({
                   aria-pressed={range === option.key}
                   title={option.description}
                   onClick={() => setRange(option.key)}
-                  className={`rounded-[8px] px-3 py-1 text-[12px] font-bold ${
+                  className={`rounded-[8px] px-3 py-1 text-caption font-bold ${
                     range === option.key ? "bg-surface text-primary-dark ring-1 ring-border" : "text-ink-soft hover:text-ink"
                   }`}
                 >
@@ -152,7 +152,7 @@ export function DepartmentDistributionCard({
           <>
             <DonutChart breakdown={breakdown} />
             {onlyUnassigned ? (
-              <p className="mt-3 text-[12px] text-ink-soft">
+              <p className="mt-3 text-caption text-ink-soft">
                 No one is in a department yet.{" "}
                 <Link href="/departments" className="font-bold text-primary hover:underline">
                   Set up departments

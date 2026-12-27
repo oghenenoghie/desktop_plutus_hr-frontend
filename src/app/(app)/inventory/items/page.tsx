@@ -64,7 +64,7 @@ export default function InventoryItemsPage() {
             <div className="flex gap-2">
               <Link
                 href="/inventory/settings#item-categories"
-                className="inline-flex items-center rounded-md border border-border bg-surface px-3 text-[13px] font-bold text-ink hover:bg-bg"
+                className="inline-flex items-center rounded-md border border-border bg-surface px-3 text-body font-bold text-ink hover:bg-bg"
               >
                 Manage Categories
               </Link>
@@ -171,7 +171,7 @@ export default function InventoryItemsPage() {
                           ) : null}
                         </div>
                         {item.units.length > 0 ? (
-                          <div className="text-[11px] text-ink-soft">
+                          <div className="text-micro text-ink-soft">
                             {item.units
                               .map((unit) => `1 ${unit.unit_code} = ${formatQuantity(unit.factor_to_base)} ${item.base_unit_code}`)
                               .join(" · ")}
@@ -188,7 +188,7 @@ export default function InventoryItemsPage() {
                               <Badge tone="warn">Low</Badge>
                             ) : null}
                             <span className="font-bold">{formatQuantity(item.quantity_on_hand)}</span>
-                            <span className="text-[11px] text-ink-soft">{item.base_unit_code}</span>
+                            <span className="text-micro text-ink-soft">{item.base_unit_code}</span>
                           </div>
                         ) : (
                           <span className="text-ink-soft">Not tracked</span>
@@ -309,7 +309,7 @@ function ItemUnitsModal({
   return (
     <Modal title={`Units for ${item.sku}`} onClose={onClose}>
       <form onSubmit={onSubmit} className="flex flex-1 flex-col gap-4">
-        <p className="text-[13px] text-ink-soft">
+        <p className="text-body text-ink-soft">
           Stock is always held in the base unit, <span className="font-bold text-ink">{item.base_unit_code}</span>.
           Add the other units this item is counted or bought in, and how many {item.base_unit_code} each holds.
           Changing a factor never changes stock already posted.

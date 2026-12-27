@@ -92,7 +92,7 @@ export default function TasksPage() {
                   <Td>
                     <div className="font-bold text-ink">{task.title}</div>
                     {task.description ? (
-                      <div className="mt-0.5 text-[12px] text-ink-soft">{task.description}</div>
+                      <div className="mt-0.5 text-caption text-ink-soft">{task.description}</div>
                     ) : null}
                   </Td>
                   <Td>{task.assigned_to_email}</Td>

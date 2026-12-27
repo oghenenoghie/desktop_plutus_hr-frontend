@@ -63,33 +63,33 @@ export default function PerformanceReviewDetailPage({
             <div className="flex items-center gap-3">
               <StatusBadge status={review.data.status} />
               {review.data.rating != null ? (
-                <span className="text-[12px] text-ink-soft">Rating: {review.data.rating}/5</span>
+                <span className="text-caption text-ink-soft">Rating: {review.data.rating}/5</span>
               ) : null}
             </div>
             {review.data.goals ? (
               <div className="mt-4">
-                <div className="text-[11px] font-bold uppercase tracking-[0.03em] text-ink-soft">
+                <div className="text-micro font-bold uppercase tracking-[0.03em] text-ink-soft">
                   Goals
                 </div>
-                <p className="mt-1 whitespace-pre-wrap text-[13px] text-ink-soft">{review.data.goals}</p>
+                <p className="mt-1 whitespace-pre-wrap text-body text-ink-soft">{review.data.goals}</p>
               </div>
             ) : null}
             {review.data.manager_comments ? (
               <div className="mt-4">
-                <div className="text-[11px] font-bold uppercase tracking-[0.03em] text-ink-soft">
+                <div className="text-micro font-bold uppercase tracking-[0.03em] text-ink-soft">
                   Manager Comments
                 </div>
-                <p className="mt-1 whitespace-pre-wrap text-[13px] text-ink-soft">
+                <p className="mt-1 whitespace-pre-wrap text-body text-ink-soft">
                   {review.data.manager_comments}
                 </p>
               </div>
             ) : null}
             {review.data.employee_comments ? (
               <div className="mt-4">
-                <div className="text-[11px] font-bold uppercase tracking-[0.03em] text-ink-soft">
+                <div className="text-micro font-bold uppercase tracking-[0.03em] text-ink-soft">
                   Employee Comments
                 </div>
-                <p className="mt-1 whitespace-pre-wrap text-[13px] text-ink-soft">
+                <p className="mt-1 whitespace-pre-wrap text-body text-ink-soft">
                   {review.data.employee_comments}
                 </p>
               </div>

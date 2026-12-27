@@ -47,7 +47,7 @@ function SettlementPageInner() {
       <Card className="mb-6">
         <Label htmlFor="employee">Employee</Label>
         <div className="max-w-sm">
-          <EmployeePicker value={employeeId} onChange={setEmployeeId} />
+          <EmployeePicker id="employee" value={employeeId} onChange={setEmployeeId} />
         </div>
       </Card>
 
@@ -180,7 +180,7 @@ function ProcessSettlementModal({
             placeholder="e.g. 120000"
           />
         </div>
-        <p className="text-[12px] text-ink-soft">
+        <p className="text-caption text-ink-soft">
           Any outstanding loan balance is recovered automatically and netted against the settlement.
         </p>
         <div className="mt-auto flex justify-end gap-3 pt-4">

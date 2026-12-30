@@ -327,9 +327,10 @@ export const authApi = {
       auth: false,
     }),
   me: () => apiFetch<MeResponse>("/auth/me"),
-  totpSetup: () =>
+  totpSetup: (password: string) =>
     apiFetch<{ secret: string; provisioning_uri: string }>("/auth/totp/setup", {
       method: "POST",
+      body: { password },
     }),
   totpVerify: (code: string) =>
     apiFetch<void>("/auth/totp/verify", { method: "POST", body: { code } }),

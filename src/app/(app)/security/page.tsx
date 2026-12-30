@@ -54,16 +54,21 @@ function MfaCard() {
     null,
   );
   const [code, setCode] = useState("");
+  const [password, setPassword] = useState("");
+  const [askingPassword, setAskingPassword] = useState(false);
   const [requesting, setRequesting] = useState(false);
   const [verifying, setVerifying] = useState(false);
 
   const mfaEnabled = user?.mfa_enabled ?? false;
 
-  async function startEnrollment() {
+  async function startEnrollment(event: React.FormEvent) {
+    event.preventDefault();
     setRequesting(true);
     try {
-      const result = await authApi.totpSetup();
+      const result = await authApi.totpSetup(password);
       setEnrollment(result);
+      setAskingPassword(false);
+      setPassword("");
     } catch (err) {
       showToast(err instanceof ApiError ? String(err.detail ?? err.message) : "Could not start MFA setup.", "bad");
     } finally {
@@ -103,7 +108,7 @@ function MfaCard() {
             Add this secret to an authenticator app (Google Authenticator, Authy, 1Password, etc.), then enter
             the 6-digit code it generates to confirm.
             {mfaEnabled
-              ? " Your current authenticator stops working the moment you requested this reset — finish this step now, or you won't be able to provide a code on your next sign-in."
+              ? " Your current authenticator keeps working until you confirm the new one here."
               : ""}
           </p>
           <p className="mt-3 break-all rounded-panel bg-bg p-2.5 font-mono text-caption font-bold text-ink">
@@ -137,10 +142,37 @@ function MfaCard() {
             </Button>
           </form>
         </div>
+      ) : askingPassword ? (
+        <form onSubmit={startEnrollment} className="mt-4 flex items-end gap-3">
+          <div className="flex-1">
+            <Label htmlFor="mfa-password">Your password</Label>
+            <Input
+              id="mfa-password"
+              type="password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              required
+            />
+          </div>
+          <Button type="submit" disabled={requesting}>
+            {requesting ? "Checking…" : "Continue"}
+          </Button>
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => {
+              setAskingPassword(false);
+              setPassword("");
+            }}
+          >
+            Cancel
+          </Button>
+        </form>
       ) : (
         <div className="mt-4">
-          <Button variant="secondary" disabled={requesting} onClick={startEnrollment}>
-            {requesting ? "Starting…" : mfaEnabled ? "Reset MFA Device" : "Enable MFA"}
+          <Button variant="secondary" onClick={() => setAskingPassword(true)}>
+            {mfaEnabled ? "Reset MFA Device" : "Enable MFA"}
           </Button>
           <p className="mt-2 text-caption text-ink-soft">
             {mfaEnabled

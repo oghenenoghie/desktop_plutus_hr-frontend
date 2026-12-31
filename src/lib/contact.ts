@@ -4,7 +4,7 @@
 // the desktop edition can show them offline.
 export const DEVELOPER_CONTACT = {
   name: "Plutus Technologies",
-  email: "info@plutusng.com",
+  email: "info@aqvessa.org",
   phones: [
     { region: "Nigeria", display: "+234 708 750 1831", value: "+2347087501831" },
     { region: "Nigeria", display: "+234 707 837 1617", value: "+2347078371617" },

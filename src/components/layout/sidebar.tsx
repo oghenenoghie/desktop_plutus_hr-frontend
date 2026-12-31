@@ -28,7 +28,7 @@ import type { Role } from "@/lib/types";
 import { usePreference } from "@/lib/ui-preferences";
 import { cn } from "@/lib/utils";
 
-const HELP_URL = "https://www.plutusng.com/docs";
+const HELP_URL = "https://www.plutusbiztech.com/docs";
 
 // The first section is the way home, so its pages are always on show rather
 // than behind a heading.

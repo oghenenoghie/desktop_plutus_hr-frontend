@@ -173,7 +173,7 @@ test("Contact us shows the developer's phone and email, signed in or not", async
   await page.goto("/login");
   await page.getByRole("link", { name: "Contact us" }).click();
   await expect(page).toHaveURL(/\/contact$/);
-  await expect(page.getByRole("link", { name: "info@plutusng.com" })).toHaveAttribute("href", "mailto:info@plutusng.com");
+  await expect(page.getByRole("link", { name: "info@aqvessa.org" })).toHaveAttribute("href", "mailto:info@aqvessa.org");
   await expect(page.locator('a[href^="tel:+"]')).toHaveCount(3);
   await expect(page.getByRole("link", { name: "Back to sign in" })).toBeVisible();
 
